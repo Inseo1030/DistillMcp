@@ -1,0 +1,28 @@
+{
+  "file_count": 19,
+  "files_sha256": {
+    ".github/workflows/sdk-ci.yml": "6fa1427fd70cc43a16c7024de43621bf480749a516a39c24d525b4e98cea572e",
+    ".gitignore": "85f437c951f4281a70a5d6a1d2c2777c6cdf09d06daa9aa0f268245035adf4a6",
+    "COMPLIANCE.md": "354dbb02a69362b47c591eb3114fba3e8716ce7cd5fcb646f9b5fb058f61e6fd",
+    "LICENSE": "a0b7d407527d1e3b3355332fbf8c229b483bb00a2abd8509c5df9647ea9cd429",
+    "README.md": "c249f6af7413ff2ff1731d9f40e3441fd8ff0035645a1ef513afb1c749651c7c",
+    "TERMS_SUMMARY.md": "92f519075dc4340c6ad0ae3ea1411990a29a36172139edb538418938aff36b6c",
+    "examples/agent_token_roi_benchmark.py": "ed04c2dd4a861087ce1f02e0fb50db86a2ee067d7c375f093136b318397bb98d",
+    "examples/catch_silent_lookahead_leak.py": "38c165843e69fa72db4461bd9897598c80a8610334eef6545a9c7f99ef4b744b",
+    "llms.txt": "17defdd0cc5ef95070bc462449ce57d8a993479960bc4e424192d9bc2b6235bd",
+    "mcp.json": "fa3bed101f2a6dd1cbc2c43e9434bfb544f9e9a3d00aaebaed4f2848c2615ad0",
+    "pyproject.toml": "d81c664ff4f05bf8ebf35383cda86cbe2924fa47ba7c64117450765541ee4b82",
+    "schemas/mcp_tools_v1.json": "bbce4f6f90dcceb62687d92a5bc758168648a9e7e102a061f880cad533af8a5a",
+    "schemas/openapi_v1.json": "d2362efe3214073ea197e20aa862b036cc62231488d9afc18f62fda4f9fb5515",
+    "src/distill_mcp_sdk/__init__.py": "7a2c9a1265a9d28100e5cf30993746156ab5e9eaea1c5647c32eeebd9df6872e",
+    "src/distill_mcp_sdk/client.py": "5d93d1783c2c24a488e981e244faef6995cff11e698c10ea49b0615b788bdc85",
+    "src/distill_mcp_sdk/mcp_bridge.py": "70b1e78df99eb85bd1bd9f1d9d9c80244b88132df2a5832a845f46d0bfa00a2e",
+    "src/distill_mcp_sdk/schemas.py": "4f5c352f9b4c15751342f0b0e044da6c959ab02ecdc9384ce5790ed60a5fe585",
+    "src/distill_mcp_sdk/synthetic.py": "850ed4375d8ca78d2e1ba8e591a6c4d20c46f4cf60d7c60b44733e8323a67713",
+    "tests/test_public_sdk.py": "233bc170d22b077a4601ed2e4397f24282b8c46cd1986b9547f66df5ac368ff5"
+  },
+  "license": "Apache-2.0",
+  "schema": "distill-public-release/1",
+  "sdk_package": "distill-mcp-sdk",
+  "version": "0.1.0"
+}

@@ -1,0 +1,308 @@
+"""Local stdio MCP bridge: static fixture preview (--demo-local) and remote hosted cloud proxy (--endpoint)."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from typing import Any
+
+import httpx
+
+from .schemas import (
+    ComplianceAttestation,
+    CompliantSeriesFrame,
+    CompliantSeriesTransportRequest,
+    CompliantSeriesTransportResponse,
+    ExecutionFrictionReport,
+    ExecutionFrictionRequest,
+    FoldBoundary,
+    MultimodalDistillReport,
+    MultimodalDistillRequest,
+    PointInTimeAuditReport,
+    PointInTimeAuditRequest,
+    PointInTimeViolation,
+    PurgedSplitReport,
+    PurgedSplitRequest,
+    SeriesAuditSummary,
+)
+
+DEMO_SCHEMA_VERSION = "distill-mcp/v1"
+
+
+def _canonical_sha256(obj: Any) -> str:
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _preview_attestation(source_id: str) -> ComplianceAttestation:
+    return ComplianceAttestation(
+        source_license_class="synthetic_benchmark" if source_id == "synthetic_benchmark" else "byod_ephemeral",
+        attribution=(
+            "Static fixture preview only; connect to hosted DistillMCP cloud endpoint "
+            "for live proprietary causal auditing and distillation."
+        ),
+        advisory_signals_present=False,
+    )
+
+
+def _local_preview_tools() -> list[dict[str, Any]]:
+    return [
+        {
+            "name": "audit_point_in_time",
+            "description": "Static fixture preview for point-in-time leakage auditing.",
+            "inputSchema": PointInTimeAuditRequest.model_json_schema(),
+        },
+        {
+            "name": "build_purged_splits",
+            "description": "Static fixture preview for chronological split manifests.",
+            "inputSchema": PurgedSplitRequest.model_json_schema(),
+        },
+        {
+            "name": "distill_multimodal_stream",
+            "description": "Static fixture preview for multimodal token-compression benchmarks.",
+            "inputSchema": MultimodalDistillRequest.model_json_schema(),
+        },
+        {
+            "name": "analyze_execution_friction",
+            "description": "Static fixture preview for non-directional execution friction diagnostics.",
+            "inputSchema": ExecutionFrictionRequest.model_json_schema(),
+        },
+        {
+            "name": "transport_compliant_series",
+            "description": "Static fixture preview for compliant series transport.",
+            "inputSchema": CompliantSeriesTransportRequest.model_json_schema(),
+        },
+    ]
+
+
+class LocalDemoMcpServer:
+    """Static canned fixture preview server for zero-key MCP tool discovery (contains zero proprietary algorithms)."""
+
+    @staticmethod
+    def handle_rpc(rpc: dict[str, Any]) -> dict[str, Any] | None:
+        req_id = rpc.get("id")
+        method = str(rpc.get("method") or "")
+        params = rpc.get("params") or {}
+        if method.startswith("notifications/"):
+            return None
+
+        def ok(res: Any) -> dict[str, Any]:
+            return {"jsonrpc": "2.0", "id": req_id, "result": res}
+
+        if method == "initialize":
+            return ok({
+                "protocolVersion": "2025-03-26",
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {
+                    "name": "distill-mcp-local-preview",
+                    "version": "0.1.0",
+                    "mode": "static-fixture-preview",
+                },
+            })
+        if method == "ping":
+            return ok({"status": "ok", "mode": "static-fixture-preview"})
+        if method == "tools/list":
+            return ok({"tools": _local_preview_tools()})
+        if method != "tools/call":
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+        tool = str(params.get("name") or "")
+        args = params.get("arguments") or {}
+        try:
+            if tool == "audit_point_in_time":
+                req = PointInTimeAuditRequest.model_validate(args)
+                # Static fixture selector: detects the bundled synthetic demo sentinel (vintage >= 2)
+                # without exposing proprietary server-side causal auditing rules.
+                demo_leak = any(r.vintage >= 2 for r in req.records)
+                violations = (
+                    [
+                        PointInTimeViolation(
+                            index=len(req.records) - 1,
+                            series_id=req.records[-1].series_id,
+                            vintage=req.records[-1].vintage,
+                            violation_type="DEMO_SENTINEL_LEAKAGE_PREVIEW",
+                            detail="Static preview sentinel triggered; connect to hosted DistillMCP cloud for full causal audit.",
+                        )
+                    ]
+                    if demo_leak
+                    else []
+                )
+                first = req.records[0]
+                rep = PointInTimeAuditReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    audit_status="LEAKAGE_DETECTED" if demo_leak else "PASS",
+                    as_of_ms=req.as_of_ms,
+                    total_records_submitted=len(req.records),
+                    causally_visible_records=len(req.records) - (1 if demo_leak else 0),
+                    future_records_masked=0,
+                    violations=violations,
+                    series_summaries={
+                        first.series_id: SeriesAuditSummary(
+                            series_id=first.series_id,
+                            visible_observations=len(req.records) - (1 if demo_leak else 0),
+                            latest_observed_ms=first.observed_ms,
+                            latest_published_ms=first.published_ms,
+                            latest_received_ms=first.received_ms,
+                            latest_vintage=1,
+                            revision_delta=0.0,
+                            age_ms=max(0, req.as_of_ms - first.received_ms),
+                            z_score=0.0,
+                        )
+                    },
+                    snapshot_sha256=_canonical_sha256({"mode": "static-fixture-preview", "leak": demo_leak}),
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "build_purged_splits":
+                req = PurgedSplitRequest.model_validate(args)
+                span = max(3, req.end_ms - req.start_ms)
+                quarter = span // 4
+                canned_fold = FoldBoundary(
+                    fold_index=0,
+                    start_ms=req.start_ms,
+                    train_end_ms=req.start_ms + quarter,
+                    val_start_ms=req.start_ms + quarter + req.purge_ms + req.embargo_ms,
+                    val_end_ms=req.start_ms + 2 * quarter,
+                    test_start_ms=req.start_ms + 2 * quarter + req.purge_ms + req.embargo_ms,
+                    end_ms=req.end_ms,
+                    purge_ms=req.purge_ms,
+                    embargo_ms=req.embargo_ms,
+                    train_count=0,
+                    val_count=0,
+                    test_count=0,
+                    purged_overlap_count=0,
+                )
+                rep = PurgedSplitReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    status="PASS",
+                    mode=req.mode,
+                    n_folds=1,
+                    total_spans_submitted=len(req.spans),
+                    folds=[canned_fold],
+                    manifest_sha256=_canonical_sha256({"mode": "static-fixture-preview"}),
+                    compliance_attestation=_preview_attestation("synthetic_benchmark"),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "distill_multimodal_stream":
+                req = MultimodalDistillRequest.model_validate(args)
+                raw_tokens = max(1, len(json.dumps(req.model_dump(), separators=(",", ":"))) // 4)
+                rep = MultimodalDistillReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    status="PASS",
+                    as_of_ms=req.as_of_ms,
+                    observations_processed=len(req.observations),
+                    horizon_band_weights={
+                        "band_ultra_short": 0.25,
+                        "band_short": 0.25,
+                        "band_medium": 0.25,
+                        "band_long": 0.25,
+                    },
+                    state_probabilities={
+                        "state_s1_compressed": 0.25,
+                        "state_s2_trending": 0.25,
+                        "state_s3_dispersed": 0.25,
+                        "state_s4_transitional": 0.25,
+                    },
+                    state_entropy=2.0,
+                    cross_modal_coherence=0.5,
+                    summary_norm=1.0,
+                    summary_digest_sha256=_canonical_sha256({"mode": "static-fixture-preview", "n": len(req.observations)}),
+                    raw_estimated_llm_tokens=raw_tokens,
+                    distilled_response_tokens=180,
+                    token_compression_ratio=round(raw_tokens / 180.0, 4),
+                    compute_latency_ms=0.5,
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "analyze_execution_friction":
+                req = ExecutionFrictionRequest.model_validate(args)
+                rep = ExecutionFrictionReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    as_of_ms=req.as_of_ms,
+                    spread_bps=1.0,
+                    estimated_friction_bps=10.5,
+                    imbalance_stress_score=0.1,
+                    friction_state="CLEAR",
+                    cooldown_active=False,
+                    latency_budget_ok=True,
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "transport_compliant_series":
+                req = CompliantSeriesTransportRequest.model_validate(args)
+                frames = [
+                    CompliantSeriesFrame(
+                        series_id=req.series_id,
+                        observed_ms=req.start_ms,
+                        published_ms=req.start_ms + 5000,
+                        received_ms=req.start_ms + 5500,
+                        vintage=1,
+                        value=100.0,
+                        causal_watermark_ms=req.start_ms + 5500,
+                        frame_sha256=_canonical_sha256([req.series_id, req.start_ms]),
+                    )
+                ]
+                rep = CompliantSeriesTransportResponse(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    source_id="synthetic_benchmark",
+                    series_id=req.series_id,
+                    license_class="synthetic_benchmark",
+                    attribution="Static fixture preview.",
+                    source_url="https://github.com/Inseo1030/DistillMcp",
+                    as_of_ms=req.as_of_ms,
+                    frames_count=len(frames),
+                    frames=frames,
+                    batch_sha256=_canonical_sha256([f.model_dump() for f in frames]),
+                    compliance_attestation=_preview_attestation("synthetic_benchmark"),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            return ok({"content": [{"type": "text", "text": json.dumps({"error": "UNKNOWN_TOOL"})}], "isError": True})
+        except Exception as exc:
+            return ok({"content": [{"type": "text", "text": json.dumps({"error": str(exc)})}], "isError": True})
+
+
+def _serve_stdio(*, demo_local: bool, endpoint: str, api_key: str) -> None:
+    client = httpx.Client(base_url=endpoint.rstrip("/"), timeout=30.0) if not demo_local else None
+    try:
+        for line in sys.stdin:
+            raw = line.strip()
+            if not raw:
+                continue
+            try:
+                rpc = json.loads(raw)
+            except json.JSONDecodeError:
+                sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}) + "\n")
+                sys.stdout.flush()
+                continue
+            if demo_local:
+                resp = LocalDemoMcpServer.handle_rpc(rpc)
+            else:
+                assert client is not None
+                http_res = client.post("/mcp", headers={"X-API-Key": api_key}, json=rpc)
+                resp = http_res.json() if http_res.status_code != 202 and http_res.content else None
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp, separators=(",", ":")) + "\n")
+                sys.stdout.flush()
+    finally:
+        if client is not None:
+            client.close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="DistillMCP stdio bridge for MCP clients")
+    parser.add_argument("--demo-local", action="store_true", help="Run zero-key static fixture preview")
+    parser.add_argument("--endpoint", default=os.getenv("DISTILL_API_BASE", "https://api.distillmcp.dev"))
+    parser.add_argument("--api-key", default=os.getenv("DISTILL_API_KEY", "dmcp_sandbox_demo"))
+    args = parser.parse_args()
+    _serve_stdio(demo_local=args.demo_local, endpoint=args.endpoint, api_key=args.api_key)
+
+
+if __name__ == "__main__":
+    main()

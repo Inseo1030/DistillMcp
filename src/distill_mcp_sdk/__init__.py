@@ -1,0 +1,70 @@
+"""Clean-room Apache-2.0 Python SDK & MCP Bridge for DistillMCP."""
+
+from .client import (
+    ApiComplianceError,
+    AsyncDistillMcpClient,
+    DistillApiError,
+    DistillMcpClient,
+    PaymentChallengeError,
+)
+from .schemas import (
+    AgentPaymentChallenge,
+    ComplianceAttestation,
+    CompliantSeriesFrame,
+    CompliantSeriesTransportRequest,
+    CompliantSeriesTransportResponse,
+    ExecutionFrictionReport,
+    ExecutionFrictionRequest,
+    FoldBoundary,
+    MicroModalObservation,
+    MultimodalDistillReport,
+    MultimodalDistillRequest,
+    PointInTimeAuditReport,
+    PointInTimeAuditRequest,
+    PointInTimeRecord,
+    PricingCatalogResponse,
+    PurgedSplitReport,
+    PurgedSplitRequest,
+    TransitionSpan,
+    UsageReport,
+    ValidationCertificateRequest,
+    ValidationCertificateResponse,
+)
+from .synthetic import (
+    generate_clean_and_leaky_vintages,
+    generate_synthetic_observations,
+)
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "__version__",
+    "AgentPaymentChallenge",
+    "ApiComplianceError",
+    "AsyncDistillMcpClient",
+    "ComplianceAttestation",
+    "CompliantSeriesFrame",
+    "CompliantSeriesTransportRequest",
+    "CompliantSeriesTransportResponse",
+    "DistillApiError",
+    "DistillMcpClient",
+    "ExecutionFrictionReport",
+    "ExecutionFrictionRequest",
+    "FoldBoundary",
+    "MicroModalObservation",
+    "MultimodalDistillReport",
+    "MultimodalDistillRequest",
+    "PaymentChallengeError",
+    "PointInTimeAuditReport",
+    "PointInTimeAuditRequest",
+    "PointInTimeRecord",
+    "PricingCatalogResponse",
+    "PurgedSplitReport",
+    "PurgedSplitRequest",
+    "TransitionSpan",
+    "UsageReport",
+    "ValidationCertificateRequest",
+    "ValidationCertificateResponse",
+    "generate_clean_and_leaky_vintages",
+    "generate_synthetic_observations",
+]
