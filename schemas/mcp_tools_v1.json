@@ -704,7 +704,7 @@
     "name": "transport_compliant_series"
   },
   {
-    "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing.",
+    "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing (x402, GitHub Sponsors, Stripe, Toss).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {},

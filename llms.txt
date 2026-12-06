@@ -6,6 +6,7 @@
 - Raw 1,000-step multimodal streams cost ~42,000 LLM input tokens (~$0.105/call at frontier rates) and frequently hide silent look-ahead leakage.
 - DistillMCP compresses raw streams server-side into ~180 tokens of deterministic horizon band weights, state dispersion entropy, cross-modal coherence, and cryptographic validation certificates at $0.005/call (`~18x–21x` immediate token-cost ROI).
 - Free instant sandbox: up to 64 observations per call (`X-API-Key: dmcp_sandbox_demo`) or local static fixture preview via `python -m distill_mcp_sdk.mcp_bridge --demo-local`.
+- GitHub Sponsors (Instant Developer/Org Compute Credits & Open-Source Support): https://github.com/sponsors/Inseo1030
 
 ## Intellectual Property & Legal Boundary
 - Hosted Black-Box Engine: Core neural/causal distillation weights and algorithms remain strictly server-side; this repository contains thin client SDKs and schemas only.
@@ -14,6 +15,7 @@
 - Transports only verified public-domain government releases (`us_treasury_fiscal`, `cftc_cot`, `frb_announcements_meta`), `synthetic_benchmark`, and caller-owned ephemeral RAM-only inputs (`X-Data-Retention: ephemeral-no-training`).
 
 ## Machine-Readable Schemas & Entrypoints
+- [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030)
 - [MCP Registry Manifest](mcp.json)
 - [OpenAPI v1 Schema](schemas/openapi_v1.json)
 - [MCP Tools v1 JSON Schema](schemas/mcp_tools_v1.json)

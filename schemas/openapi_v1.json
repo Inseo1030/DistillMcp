@@ -947,6 +947,11 @@
             "title": "Data Retention",
             "type": "string"
           },
+          "github_sponsors_url": {
+            "default": "https://github.com/sponsors/Inseo1030",
+            "title": "Github Sponsors Url",
+            "type": "string"
+          },
           "legal_classification": {
             "title": "Legal Classification",
             "type": "string"
@@ -2101,6 +2106,68 @@
           }
         },
         "summary": "Get Usage"
+      }
+    },
+    "/v1/billing/webhooks/github-sponsors": {
+      "post": {
+        "operationId": "github_sponsors_webhook_v1_billing_webhooks_github_sponsors_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Hub-Signature-256",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Hub-Signature-256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-GitHub-Event",
+            "required": false,
+            "schema": {
+              "default": "sponsorship",
+              "title": "X-Github-Event",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-GitHub-Delivery",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Github-Delivery",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Github Sponsors Webhook V1 Billing Webhooks Github Sponsors Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Github Sponsors Webhook"
       }
     },
     "/v1/billing/webhooks/stripe": {

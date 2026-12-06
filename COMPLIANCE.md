@@ -24,3 +24,7 @@
 3. **Non-Custodial / Non-Brokerage / Zero-Training Data Minimization (특금법 · 개인정보보호법 PIPA · GDPR)**
    - The hosted MCP/API platform never accepts customer exchange credentials, never holds customer funds, and never routes customer orders.
    - Customer payloads are held exclusively in volatile memory for the duration of the HTTP/MCP call and are never logged to disk for training.
+
+4. **GitHub Sponsors & Non-Securities Commercial Boundary (자본시장법 · 기부금품법 · 전자상거래법)**
+   - Sponsorships via [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030) represent commercial open-source SDK maintenance support and/or prepaid hosted API compute credits / SaaS tier access (`gh-sponsor-<github_login>`).
+   - They convey zero equity, zero profit-sharing, zero debt/dividend claims, and involve no investment solicitation (자본시장법상 증권형 크라우드펀딩·유사수신 비해당; 기부금품법상 무상 기부금품 모집이 아닌 오픈소스 유지보수 및 API 연산 서비스 대가성 후원·결제). Unused prepaid compute credits remain preserved upon recurring sponsorship cancellation.

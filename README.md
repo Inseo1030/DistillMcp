@@ -3,7 +3,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26-purple.svg)](mcp.json)
 [![Compliance](https://img.shields.io/badge/Compliance-Non--Advisory%20%7C%20Zero--Training-emerald.svg)](COMPLIANCE.md)
-[![Billing](https://img.shields.io/badge/Agent%20Billing-x402%20%7C%20Stripe%20%7C%20Toss-orange.svg)](TERMS_SUMMARY.md)
+[![Billing](https://img.shields.io/badge/Agent%20Billing-x402%20%7C%20GitHub%20Sponsors%20%7C%20Stripe%20%7C%20Toss-orange.svg)](TERMS_SUMMARY.md)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-%E2%9D%A4%20Inseo1030-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Inseo1030)
 
 **Stop feeding raw, bloated, leakage-ridden time-series JSON directly into your LLM context window.**
 
@@ -97,6 +98,15 @@ with DistillMcpClient(
 
 ---
 
+## GitHub Sponsors — Frictionless Developer & Agent Compute Credits
+
+Support open-source SDK maintenance or fund hosted API usage directly through **[GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030)**:
+- **One-time Sponsorships ($5+)**: Automatically credit prepaid `x402` API compute units to your webhook-provisioned tenant (`gh-sponsor-<github_login>`), enabling `1,024+` step stream distillation at `$0.005 / call`.
+- **Monthly Pro SaaS Tier ($99/mo)**: Automatically upgrades `gh-sponsor-<github_login>` to `pro_saas` (`250,000` monthly diagnostic units). If recurring sponsorship is cancelled later, any remaining prepaid credit balance stays intact.
+- **Commercial Non-Equity Notice**: Sponsorships cover commercial open-source software support and hosted API compute credits only—they grant zero equity, profit-sharing, or advisory/trading rights.
+
+---
+
 ## Legal, Regulatory & Zero-Data-Resale Guarantee
 
 DistillMCP is engineered from the ground up for **domestic (South Korea) and international (US / EU)** compliance:
@@ -114,4 +124,4 @@ Full compliance details: [`COMPLIANCE.md`](COMPLIANCE.md) · [`TERMS_SUMMARY.md`
 - **95–99% LLM 입력 토큰 절감**: 수백~수천 스텝의 고빈도 시계열과 거시 릴리스 데이터를 호스팅 서버에서 처리해 약 180토큰의 요약 지표로 압축하여 에이전트 API 비용을 대폭 절감합니다.
 - **조용한 미래참조(Look-Ahead) 누수 탐지**: 공표 지연 미달, 사후 개정판 역전 삽입(Silent Revision Backfill), 중첩 구간 누수를 실행 전 자동으로 적발하고 암호학적 검증 인증서를 발급합니다.
 - **핵심 기술 비공개 보호**: 실제 증류·인과 검증 엔진과 가중치는 운영자 서버 내부(블랙박스)에서만 실행되며, 퍼블릭 저장소에는 얇은 클라이언트 SDK·스키마·정적 프리뷰 브리지만 공개합니다.
-- **국내외 법규 준수 및 에이전트 과금(`x402` 호환 + Stripe / 토스페이먼츠)**: 비자문·비재배포 원칙을 준수하며, 무료 샌드박스(64건 이하) 초과 시 `HTTP 402` ROI 챌린지를 반환합니다.
+- **국내외 법규 준수 및 결제 연동 (`x402` · [GitHub Sponsors](https://github.com/sponsors/Inseo1030) · Stripe · 토스페이먼츠)**: 비자문·비재배포·비지분형 상용 서비스 원칙을 준수하며, GitHub Sponsors 웹훅(`gh-sponsor-<github_login>`)·`HTTP 402` ROI 챌린지·선불 크레딧 연동을 지원합니다.

@@ -292,6 +292,7 @@ class PricingCatalogResponse(StrictModel):
     schema_version: str
     legal_classification: str
     data_retention: str
+    github_sponsors_url: str = "https://github.com/sponsors/Inseo1030"
     plans: list[PlanSpecification]
 
 

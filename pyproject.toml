@@ -22,5 +22,12 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 distill-mcp-bridge = "distill_mcp_sdk.mcp_bridge:main"
 
+[project.urls]
+Homepage = "https://github.com/Inseo1030/DistillMcp"
+Repository = "https://github.com/Inseo1030/DistillMcp"
+Documentation = "https://github.com/Inseo1030/DistillMcp#readme"
+Funding = "https://github.com/sponsors/Inseo1030"
+Sponsor = "https://github.com/sponsors/Inseo1030"
+
 [tool.setuptools.packages.find]
 where = ["src"]

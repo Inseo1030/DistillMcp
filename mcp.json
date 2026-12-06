@@ -18,13 +18,17 @@
       "args": ["-m", "distill_mcp_sdk.mcp_bridge", "--demo-local"]
     }
   ],
+  "funding": {
+    "github_sponsors": "https://github.com/sponsors/Inseo1030"
+  },
   "pricing": {
     "protocol": "x402-compatible/v1",
     "free_sandbox_max_items": 64,
     "agent_metered_call_usd": 0.005,
     "pro_saas_monthly_usd": 99.0,
     "pro_saas_monthly_krw": 139000,
-    "supported_rails": ["agent_credit_receipt", "stripe", "tosspayments"]
+    "github_sponsors_url": "https://github.com/sponsors/Inseo1030",
+    "supported_rails": ["agent_credit_receipt", "github_sponsors", "stripe", "tosspayments"]
   },
   "tools": [
     "audit_point_in_time",

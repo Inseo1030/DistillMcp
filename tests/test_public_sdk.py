@@ -153,3 +153,8 @@ def test_exported_schemas_and_manifests_present():
     assert (SDK_ROOT / "llms.txt").is_file()
     assert (SDK_ROOT / "mcp.json").is_file()
     assert (SDK_ROOT / "COMPLIANCE.md").is_file()
+    funding_yml = SDK_ROOT / ".github" / "FUNDING.yml"
+    assert funding_yml.is_file()
+    assert "Inseo1030" in funding_yml.read_text(encoding="utf-8")
+    mcp_manifest = json.loads((SDK_ROOT / "mcp.json").read_text(encoding="utf-8"))
+    assert mcp_manifest["funding"]["github_sponsors"] == "https://github.com/sponsors/Inseo1030"
