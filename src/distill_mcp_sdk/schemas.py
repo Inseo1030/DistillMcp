@@ -460,3 +460,27 @@ class UsageReport(StrictModel):
     remaining_quota_units: int
     credit_balance_usd_micros: int
     total_tokens_saved_estimate: int
+    daily_spend_cap_usd_micros: int | None = None
+    daily_charged_usd_micros: int = 0
+
+
+class SpendCapUpdateRequest(StrictModel):
+    daily_spend_cap_usd_micros: int | None = Field(default=None, ge=0)
+
+
+class ApiKeyMetadata(StrictModel):
+    key_id: str
+    tenant_id: str
+    label: str
+    revoked: bool
+    created_ns: int
+
+
+class ApiKeyRevokeRequest(StrictModel):
+    key_id: str = Field(..., min_length=6, max_length=64)
+
+
+class ApiKeyRotateRequest(StrictModel):
+    key_id: str = Field(..., min_length=6, max_length=64)
+    label: str = Field(default="rotated", min_length=1, max_length=64)
+    environment: Literal["live", "test"] = "live"

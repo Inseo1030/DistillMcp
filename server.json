@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.Inseo1030/distill-mcp",
+  "title": "DistillMCP: Causal Time-Series & Multi-Agent Diagnostics",
+  "description": "Non-advisory Apache-2.0 MCP stdio fixture bridge and Python SDK schemas for point-in-time leakage checks, purged chronological splits, multimodal stream distillation, and multi-agent echo-chamber auditing. Local --demo-local uses static fixtures; remote hosted deployment is pending verification.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/Inseo1030/DistillMcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "distill-mcp-sdk",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--demo-local",
+          "description": "Run local static fixture preview with zero API key",
+          "isRequired": false
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "DISTILL_API_BASE",
+          "description": "Optional hosted gateway base URL when hosted access is enabled (default https://api.distillmcp.dev)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "DISTILL_API_KEY",
+          "description": "Optional DistillMCP tenant API key for remote cloud gateway mode",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

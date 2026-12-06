@@ -41,8 +41,13 @@ Run the local examples from the repository root:
 python examples/agent_token_roi_benchmark.py
 python examples/catch_silent_lookahead_leak.py
 python examples/catch_multi_agent_echo_chamber.py
+python examples/openai_anthropic_agent_tool_loop.py
+python examples/autonomous_402_budget_and_compliance_guard.py
+python examples/event_burst_shaper_and_panel_hygiene.py
+python examples/walk_forward_purged_splits_pipeline.py
 ```
 
+See [`examples/README.md`](examples/README.md) for OpenAI (`export_openai_function_tools`), Anthropic (`export_anthropic_tools`), and MCP wiring recipes.
 The benchmark estimates raw input tokens by dividing the compact JSON character count by four and uses a fixed 180-token fixture response. This is not a tokenizer measurement. The dollar figures assume $2.50 per million LLM input tokens and an illustrative $0.005 analysis fee. The last column divides estimated LLM savings by that fee; it is not net ROI. None of these figures are hosted measurements, actual costs, or live pricing.
 
 | Observations | Estimated raw tokens | Fixed fixture tokens | Raw / fixture tokens | Estimated LLM savings before fee | Savings / assumed fee |

@@ -54,46 +54,64 @@ def _preview_attestation(source_id: str) -> ComplianceAttestation:
     )
 
 
+def _preview_annotations(title: str) -> dict[str, Any]:
+    return {
+        "title": title,
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+
+
 def _local_preview_tools() -> list[dict[str, Any]]:
     return [
         {
             "name": "audit_point_in_time",
             "description": "Static fixture preview for point-in-time leakage auditing.",
+            "annotations": _preview_annotations("Point-in-Time Leakage Audit"),
             "inputSchema": PointInTimeAuditRequest.model_json_schema(),
         },
         {
             "name": "build_purged_splits",
             "description": "Static fixture preview for chronological split manifests.",
+            "annotations": _preview_annotations("Purged Walk-Forward Split Generator"),
             "inputSchema": PurgedSplitRequest.model_json_schema(),
         },
         {
             "name": "distill_multimodal_stream",
             "description": "Static fixture preview for multimodal token-compression benchmarks.",
+            "annotations": _preview_annotations("Multimodal Stream Distillation"),
             "inputSchema": MultimodalDistillRequest.model_json_schema(),
         },
         {
             "name": "analyze_execution_friction",
             "description": "Static fixture preview for non-directional execution friction diagnostics.",
+            "annotations": _preview_annotations("Execution Friction Diagnostics"),
             "inputSchema": ExecutionFrictionRequest.model_json_schema(),
         },
         {
             "name": "transport_compliant_series",
             "description": "Static fixture preview for compliant series transport.",
+            "annotations": _preview_annotations("Compliant Causal Series Transport"),
             "inputSchema": CompliantSeriesTransportRequest.model_json_schema(),
         },
         {
             "name": "audit_agent_consensus",
             "description": "Static fixture preview for multi-agent echo-chamber consensus auditing.",
+            "annotations": _preview_annotations("Multi-Agent Consensus Audit"),
             "inputSchema": AgentConsensusAuditRequest.model_json_schema(),
         },
         {
             "name": "compress_stream_burst",
             "description": "Static fixture preview for adaptive event-burst stream compression.",
+            "annotations": _preview_annotations("Adaptive Stream Burst Compression"),
             "inputSchema": StreamBurstCompressRequest.model_json_schema(),
         },
         {
             "name": "audit_cross_sectional_panel",
             "description": "Static fixture preview for cross-sectional panel hygiene auditing.",
+            "annotations": _preview_annotations("Cross-Sectional Panel Hygiene Audit"),
             "inputSchema": CrossSectionalHygieneRequest.model_json_schema(),
         },
     ]

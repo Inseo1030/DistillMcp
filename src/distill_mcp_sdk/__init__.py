@@ -1,5 +1,10 @@
 """Clean-room Apache-2.0 Python SDK & MCP Bridge for DistillMCP."""
 
+from .agent_tools import (
+    AgentToolDispatcher,
+    export_anthropic_tools,
+    export_openai_function_tools,
+)
 from .client import (
     ApiComplianceError,
     AsyncDistillMcpClient,
@@ -13,6 +18,9 @@ from .schemas import (
     AgentOpinionSubmission,
     AgentPaymentChallenge,
     AgentTrustSpec,
+    ApiKeyMetadata,
+    ApiKeyRevokeRequest,
+    ApiKeyRotateRequest,
     ComplianceAttestation,
     CompliantSeriesFrame,
     CompliantSeriesTransportRequest,
@@ -33,6 +41,7 @@ from .schemas import (
     PricingCatalogResponse,
     PurgedSplitReport,
     PurgedSplitRequest,
+    SpendCapUpdateRequest,
     SponsorTierSpec,
     StreamBurstCompressReport,
     StreamBurstCompressRequest,
@@ -55,8 +64,12 @@ __all__ = [
     "AgentConsensusAuditRequest",
     "AgentOpinionSubmission",
     "AgentPaymentChallenge",
+    "AgentToolDispatcher",
     "AgentTrustSpec",
     "ApiComplianceError",
+    "ApiKeyMetadata",
+    "ApiKeyRevokeRequest",
+    "ApiKeyRotateRequest",
     "AsyncDistillMcpClient",
     "ComplianceAttestation",
     "CompliantSeriesFrame",
@@ -81,6 +94,7 @@ __all__ = [
     "PricingCatalogResponse",
     "PurgedSplitReport",
     "PurgedSplitRequest",
+    "SpendCapUpdateRequest",
     "SponsorTierSpec",
     "StreamBurstCompressReport",
     "StreamBurstCompressRequest",
@@ -89,6 +103,8 @@ __all__ = [
     "UsageReport",
     "ValidationCertificateRequest",
     "ValidationCertificateResponse",
+    "export_anthropic_tools",
+    "export_openai_function_tools",
     "generate_clean_and_leaky_vintages",
     "generate_synthetic_observations",
 ]

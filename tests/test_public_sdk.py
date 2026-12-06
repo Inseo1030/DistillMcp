@@ -3,13 +3,18 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import runpy
 
 import httpx
+import pytest
 
 from distill_mcp_sdk import (
+    AgentToolDispatcher,
     ApiComplianceError,
     DistillMcpClient,
     PaymentChallengeError,
+    export_anthropic_tools,
+    export_openai_function_tools,
     generate_clean_and_leaky_vintages,
     generate_synthetic_observations,
 )
@@ -25,6 +30,9 @@ def test_local_demo_mcp_tools_and_leak_detection():
     tools = LocalDemoMcpServer.handle_rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     names = {t["name"] for t in tools["result"]["tools"]}
     assert {"audit_point_in_time", "build_purged_splits", "distill_multimodal_stream", "analyze_execution_friction"} <= names
+    for tool_desc in tools["result"]["tools"]:
+        assert tool_desc["annotations"]["readOnlyHint"] is True
+        assert tool_desc["annotations"]["destructiveHint"] is False
 
     as_of_ms, clean, leaky = generate_clean_and_leaky_vintages()
     res_leak = LocalDemoMcpServer.handle_rpc({
@@ -147,18 +155,30 @@ def test_client_x402_autonomous_payment_retry_flow():
 def test_exported_schemas_and_manifests_present():
     openapi = json.loads((SDK_ROOT / "schemas" / "openapi_v1.json").read_text(encoding="utf-8"))
     mcp_tools = json.loads((SDK_ROOT / "schemas" / "mcp_tools_v1.json").read_text(encoding="utf-8"))
+    agent_card = json.loads((SDK_ROOT / "schemas" / "agent_card_v1.json").read_text(encoding="utf-8"))
+    server_manifest = json.loads((SDK_ROOT / "server.json").read_text(encoding="utf-8"))
+
     assert "/v1/analysis/multimodal-distill" in openapi["paths"]
     assert "/v1/analysis/agent-consensus" in openapi["paths"]
     assert "/v1/analysis/stream-shaper" in openapi["paths"]
     assert "/v1/analysis/cross-sectional-hygiene" in openapi["paths"]
     assert "/v1/public/benchmark-proof" in openapi["paths"]
+    assert "/v1/billing/spend-cap" in openapi["paths"]
+    assert "/.well-known/agent-card.json" in openapi["paths"]
     assert "/mcp" in openapi["paths"]
     assert len(mcp_tools) == 10
+    for t in mcp_tools:
+        assert t["annotations"]["readOnlyHint"] is True
+        assert t["annotations"]["destructiveHint"] is False
+
+    assert agent_card["schemaVersion"] == "a2a-agent-card/v1"
+    assert len(agent_card["skills"]) == 10
+    assert server_manifest["name"] == "io.github.Inseo1030/distill-mcp"
     assert (SDK_ROOT / "llms.txt").is_file()
     assert (SDK_ROOT / "mcp.json").is_file()
     assert (SDK_ROOT / "COMPLIANCE.md").is_file()
     assert (SDK_ROOT / "FUNDING_AND_ROADMAP.md").is_file()
-    assert (SDK_ROOT / "examples" / "catch_multi_agent_echo_chamber.py").is_file()
+    assert (SDK_ROOT / "examples" / "README.md").is_file()
     funding_yml = SDK_ROOT / ".github" / "FUNDING.yml"
     assert funding_yml.is_file()
     assert "Inseo1030" in funding_yml.read_text(encoding="utf-8")
@@ -238,3 +258,43 @@ def test_local_preview_and_client_for_consensus_shaper_and_panel():
     })
     assert panel_res["result"]["structuredContent"]["hygiene_status"] == "PASS"
     assert isinstance(DistillMcpClient, type)
+
+
+def test_agent_tools_openai_anthropic_exports_and_dispatcher():
+    oai = export_openai_function_tools()
+    ant = export_anthropic_tools(["audit_point_in_time", "distill_multimodal_stream"])
+    assert len(oai) == 8
+    assert len(ant) == 2
+    assert oai[0]["type"] == "function"
+    assert "parameters" in oai[0]["function"]
+    assert "input_schema" in ant[0]
+
+    dispatcher = AgentToolDispatcher(demo_local=True)
+    as_of_ms, clean, _leaky = generate_clean_and_leaky_vintages()
+    res_dict = dispatcher.call_tool(
+        "audit_point_in_time",
+        {"source_id": "us_treasury_fiscal", "as_of_ms": as_of_ms, "records": [r.model_dump() for r in clean]},
+    )
+    res_json = dispatcher.call_tool(
+        "audit_point_in_time",
+        json.dumps({"source_id": "us_treasury_fiscal", "as_of_ms": as_of_ms, "records": [r.model_dump() for r in clean]}),
+    )
+    assert res_dict["audit_status"] == "PASS"
+    assert res_json == res_dict
+
+
+@pytest.mark.parametrize(
+    "script_name",
+    [
+        "catch_silent_lookahead_leak.py",
+        "catch_multi_agent_echo_chamber.py",
+        "agent_token_roi_benchmark.py",
+        "openai_anthropic_agent_tool_loop.py",
+        "autonomous_402_budget_and_compliance_guard.py",
+        "event_burst_shaper_and_panel_hygiene.py",
+        "walk_forward_purged_splits_pipeline.py",
+    ],
+)
+def test_all_public_examples_run_offline(script_name: str):
+    runpy.run_path(str(SDK_ROOT / "examples" / script_name), run_name="__main__")
+

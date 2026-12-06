@@ -24,6 +24,7 @@ from .schemas import (
     PricingCatalogResponse,
     PurgedSplitReport,
     PurgedSplitRequest,
+    SpendCapUpdateRequest,
     StreamBurstCompressReport,
     StreamBurstCompressRequest,
     UsageReport,
@@ -96,18 +97,32 @@ class DistillMcpClient:
     def close(self) -> None:
         self._client.close()
 
-    def _headers(self, receipt: str | None = None) -> dict[str, str]:
+    def _headers(self, receipt: str | None = None, idempotency_key: str | None = None) -> dict[str, str]:
         hdrs = {"Accept": "application/json", "X-API-Key": self.api_key}
         if receipt:
             hdrs["X-Agent-Payment-Receipt"] = receipt
+        if idempotency_key:
+            hdrs["Idempotency-Key"] = idempotency_key
         return hdrs
 
-    def _request(self, method: str, path: str, *, json_body: dict[str, Any] | None = None) -> dict[str, Any]:
-        resp = self._client.request(method, path, headers=self._headers(), json=json_body)
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json_body: dict[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        resp = self._client.request(method, path, headers=self._headers(idempotency_key=idempotency_key), json=json_body)
         if resp.status_code == 402 and self.on_payment_required is not None:
             challenge = AgentPaymentChallenge.model_validate(resp.json())
             receipt = self.on_payment_required(challenge)
-            resp = self._client.request(method, path, headers=self._headers(receipt), json=json_body)
+            resp = self._client.request(
+                method,
+                path,
+                headers=self._headers(receipt=receipt, idempotency_key=idempotency_key),
+                json=json_body,
+            )
         _raise_for_error(resp)
         return resp.json()
 
@@ -117,20 +132,37 @@ class DistillMcpClient:
     def usage(self) -> UsageReport:
         return UsageReport.model_validate(self._request("GET", "/v1/billing/usage"))
 
-    def audit_point_in_time(self, request: PointInTimeAuditRequest | dict[str, Any]) -> PointInTimeAuditReport:
+    def set_spend_cap(self, daily_spend_cap_usd_micros: int | None) -> UsageReport:
+        req = SpendCapUpdateRequest(daily_spend_cap_usd_micros=daily_spend_cap_usd_micros)
+        return UsageReport.model_validate(self._request("POST", "/v1/billing/spend-cap", json_body=req.model_dump()))
+
+    def audit_point_in_time(
+        self,
+        request: PointInTimeAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> PointInTimeAuditReport:
         req = request if isinstance(request, PointInTimeAuditRequest) else PointInTimeAuditRequest.model_validate(request)
         return PointInTimeAuditReport.model_validate(
-            self._request("POST", "/v1/analysis/point-in-time", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/point-in-time", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
-    def build_purged_splits(self, request: PurgedSplitRequest | dict[str, Any]) -> PurgedSplitReport:
+    def build_purged_splits(
+        self,
+        request: PurgedSplitRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> PurgedSplitReport:
         req = request if isinstance(request, PurgedSplitRequest) else PurgedSplitRequest.model_validate(request)
         return PurgedSplitReport.model_validate(
-            self._request("POST", "/v1/analysis/purged-splits", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/purged-splits", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def issue_validation_certificate(
-        self, request: ValidationCertificateRequest | dict[str, Any]
+        self,
+        request: ValidationCertificateRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> ValidationCertificateResponse:
         req = (
             request
@@ -138,11 +170,19 @@ class DistillMcpClient:
             else ValidationCertificateRequest.model_validate(request)
         )
         return ValidationCertificateResponse.model_validate(
-            self._request("POST", "/v1/analysis/validation-certificate", json_body=req.model_dump())
+            self._request(
+                "POST",
+                "/v1/analysis/validation-certificate",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     def distill_multimodal_stream(
-        self, request: MultimodalDistillRequest | dict[str, Any]
+        self,
+        request: MultimodalDistillRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> MultimodalDistillReport:
         req = (
             request
@@ -150,11 +190,14 @@ class DistillMcpClient:
             else MultimodalDistillRequest.model_validate(request)
         )
         return MultimodalDistillReport.model_validate(
-            self._request("POST", "/v1/analysis/multimodal-distill", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/multimodal-distill", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def analyze_execution_friction(
-        self, request: ExecutionFrictionRequest | dict[str, Any]
+        self,
+        request: ExecutionFrictionRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> ExecutionFrictionReport:
         req = (
             request
@@ -162,11 +205,14 @@ class DistillMcpClient:
             else ExecutionFrictionRequest.model_validate(request)
         )
         return ExecutionFrictionReport.model_validate(
-            self._request("POST", "/v1/analysis/execution-friction", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/execution-friction", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def transport_compliant_series(
-        self, request: CompliantSeriesTransportRequest | dict[str, Any]
+        self,
+        request: CompliantSeriesTransportRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> CompliantSeriesTransportResponse:
         req = (
             request
@@ -174,11 +220,14 @@ class DistillMcpClient:
             else CompliantSeriesTransportRequest.model_validate(request)
         )
         return CompliantSeriesTransportResponse.model_validate(
-            self._request("POST", "/v1/transport/compliant-series", json_body=req.model_dump())
+            self._request("POST", "/v1/transport/compliant-series", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def audit_agent_consensus(
-        self, request: AgentConsensusAuditRequest | dict[str, Any]
+        self,
+        request: AgentConsensusAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> AgentConsensusAuditReport:
         req = (
             request
@@ -186,11 +235,14 @@ class DistillMcpClient:
             else AgentConsensusAuditRequest.model_validate(request)
         )
         return AgentConsensusAuditReport.model_validate(
-            self._request("POST", "/v1/analysis/agent-consensus", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/agent-consensus", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def compress_stream_burst(
-        self, request: StreamBurstCompressRequest | dict[str, Any]
+        self,
+        request: StreamBurstCompressRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> StreamBurstCompressReport:
         req = (
             request
@@ -198,11 +250,14 @@ class DistillMcpClient:
             else StreamBurstCompressRequest.model_validate(request)
         )
         return StreamBurstCompressReport.model_validate(
-            self._request("POST", "/v1/analysis/stream-shaper", json_body=req.model_dump())
+            self._request("POST", "/v1/analysis/stream-shaper", json_body=req.model_dump(), idempotency_key=idempotency_key)
         )
 
     def audit_cross_sectional_panel(
-        self, request: CrossSectionalHygieneRequest | dict[str, Any]
+        self,
+        request: CrossSectionalHygieneRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> CrossSectionalHygieneReport:
         req = (
             request
@@ -210,14 +265,19 @@ class DistillMcpClient:
             else CrossSectionalHygieneRequest.model_validate(request)
         )
         return CrossSectionalHygieneReport.model_validate(
-            self._request("POST", "/v1/analysis/cross-sectional-hygiene", json_body=req.model_dump())
+            self._request(
+                "POST",
+                "/v1/analysis/cross-sectional-hygiene",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     def benchmark_proof(self) -> dict[str, Any]:
         return self._request("GET", "/v1/public/benchmark-proof")
 
-    def mcp_call(self, rpc_payload: dict[str, Any]) -> dict[str, Any]:
-        return self._request("POST", "/mcp", json_body=rpc_payload)
+    def mcp_call(self, rpc_payload: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
+        return self._request("POST", "/mcp", json_body=rpc_payload, idempotency_key=idempotency_key)
 
 
 class AsyncDistillMcpClient:
@@ -246,24 +306,47 @@ class AsyncDistillMcpClient:
     async def close(self) -> None:
         await self._client.aclose()
 
-    def _headers(self, receipt: str | None = None) -> dict[str, str]:
+    def _headers(self, receipt: str | None = None, idempotency_key: str | None = None) -> dict[str, str]:
         hdrs = {"Accept": "application/json", "X-API-Key": self.api_key}
         if receipt:
             hdrs["X-Agent-Payment-Receipt"] = receipt
+        if idempotency_key:
+            hdrs["Idempotency-Key"] = idempotency_key
         return hdrs
 
-    async def _request(self, method: str, path: str, *, json_body: dict[str, Any] | None = None) -> dict[str, Any]:
-        resp = await self._client.request(method, path, headers=self._headers(), json=json_body)
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json_body: dict[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        resp = await self._client.request(method, path, headers=self._headers(idempotency_key=idempotency_key), json=json_body)
         if resp.status_code == 402 and self.on_payment_required is not None:
             challenge = AgentPaymentChallenge.model_validate(resp.json())
             res = self.on_payment_required(challenge)
             receipt = await res if inspect.isawaitable(res) else res
-            resp = await self._client.request(method, path, headers=self._headers(receipt), json=json_body)
+            resp = await self._client.request(
+                method,
+                path,
+                headers=self._headers(receipt=receipt, idempotency_key=idempotency_key),
+                json=json_body,
+            )
         _raise_for_error(resp)
         return resp.json()
 
+    async def set_spend_cap(self, daily_spend_cap_usd_micros: int | None) -> UsageReport:
+        req = SpendCapUpdateRequest(daily_spend_cap_usd_micros=daily_spend_cap_usd_micros)
+        return UsageReport.model_validate(
+            await self._request("POST", "/v1/billing/spend-cap", json_body=req.model_dump())
+        )
+
     async def distill_multimodal_stream(
-        self, request: MultimodalDistillRequest | dict[str, Any]
+        self,
+        request: MultimodalDistillRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> MultimodalDistillReport:
         req = (
             request
@@ -271,11 +354,19 @@ class AsyncDistillMcpClient:
             else MultimodalDistillRequest.model_validate(request)
         )
         return MultimodalDistillReport.model_validate(
-            await self._request("POST", "/v1/analysis/multimodal-distill", json_body=req.model_dump())
+            await self._request(
+                "POST",
+                "/v1/analysis/multimodal-distill",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     async def audit_agent_consensus(
-        self, request: AgentConsensusAuditRequest | dict[str, Any]
+        self,
+        request: AgentConsensusAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> AgentConsensusAuditReport:
         req = (
             request
@@ -283,11 +374,19 @@ class AsyncDistillMcpClient:
             else AgentConsensusAuditRequest.model_validate(request)
         )
         return AgentConsensusAuditReport.model_validate(
-            await self._request("POST", "/v1/analysis/agent-consensus", json_body=req.model_dump())
+            await self._request(
+                "POST",
+                "/v1/analysis/agent-consensus",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     async def compress_stream_burst(
-        self, request: StreamBurstCompressRequest | dict[str, Any]
+        self,
+        request: StreamBurstCompressRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> StreamBurstCompressReport:
         req = (
             request
@@ -295,11 +394,19 @@ class AsyncDistillMcpClient:
             else StreamBurstCompressRequest.model_validate(request)
         )
         return StreamBurstCompressReport.model_validate(
-            await self._request("POST", "/v1/analysis/stream-shaper", json_body=req.model_dump())
+            await self._request(
+                "POST",
+                "/v1/analysis/stream-shaper",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     async def audit_cross_sectional_panel(
-        self, request: CrossSectionalHygieneRequest | dict[str, Any]
+        self,
+        request: CrossSectionalHygieneRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> CrossSectionalHygieneReport:
         req = (
             request
@@ -307,7 +414,12 @@ class AsyncDistillMcpClient:
             else CrossSectionalHygieneRequest.model_validate(request)
         )
         return CrossSectionalHygieneReport.model_validate(
-            await self._request("POST", "/v1/analysis/cross-sectional-hygiene", json_body=req.model_dump())
+            await self._request(
+                "POST",
+                "/v1/analysis/cross-sectional-hygiene",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
         )
 
     async def benchmark_proof(self) -> dict[str, Any]:

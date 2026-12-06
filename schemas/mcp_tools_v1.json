@@ -1,5 +1,12 @@
 [
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Point-in-Time Leakage Audit"
+    },
     "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",
     "inputSchema": {
       "$defs": {
@@ -105,6 +112,13 @@
     "name": "audit_point_in_time"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Purged Walk-Forward Split Generator"
+    },
     "description": "Generate chronological expanding or rolling walk-forward TRAIN/VALIDATION/TEST splits enforcing purge and embargo intervals to prevent overlapping-horizon label leakage.",
     "inputSchema": {
       "$defs": {
@@ -196,6 +210,13 @@
     "name": "build_purged_splits"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Signed Validation Certificate"
+    },
     "description": "Verify train-only feature normalization boundaries and 1-shot sealed test hygiene, issuing an HMAC-SHA256 signed Validation Certificate.",
     "inputSchema": {
       "additionalProperties": false,
@@ -277,6 +298,13 @@
     "name": "issue_validation_certificate"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Multimodal Stream Distillation"
+    },
     "description": "Compress high-frequency multimodal time-series observations and causal macro panels via our proprietary black-box cloud engine into compact horizon band weights, state entropy, and coherence metrics (~95-99% LLM input token reduction). Strictly non-advisory.",
     "inputSchema": {
       "$defs": {
@@ -460,6 +488,13 @@
     "name": "distill_multimodal_stream"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Execution Friction Diagnostics"
+    },
     "description": "Compute objective non-directional execution engineering diagnostics: spread bps, estimated friction bps, imbalance stress score, cooldown state, and latency budget.",
     "inputSchema": {
       "additionalProperties": false,
@@ -575,6 +610,13 @@
     "name": "analyze_execution_friction"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Compliant Causal Series Transport"
+    },
     "description": "Transport causally watermarked, SHA-256 hashed time-series frames strictly from verified PUBLIC_DOMAIN (US Treasury Fiscal, CFTC COT, FRB Meta), SYNTHETIC_BENCHMARK, or caller-attested BYOD sources.",
     "inputSchema": {
       "$defs": {
@@ -704,6 +746,13 @@
     "name": "transport_compliant_series"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Multi-Agent Consensus Audit"
+    },
     "description": "Filter correlated multi-agent echo chambers by deduplicating shared evidence IDs and source groups and abstaining when independent causal group coverage is insufficient or entropy is elevated.",
     "inputSchema": {
       "$defs": {
@@ -919,6 +968,13 @@
     "name": "audit_agent_consensus"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Adaptive Stream Burst Compression"
+    },
     "description": "Conflate high-frequency event bursts into deterministic micro-slots while flushing urgent value jumps, spread shocks, and structural resets without queuing delay (~85-98% LLM token reduction).",
     "inputSchema": {
       "$defs": {
@@ -1076,6 +1132,13 @@
     "name": "compress_stream_burst"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Cross-Sectional Panel Hygiene Audit"
+    },
     "description": "Audit cross-sectional entity panels for point-in-time future bar leakage, hysteresis turnover, concentration (HHI), and correlation-adjusted effective independent sample size.",
     "inputSchema": {
       "$defs": {
@@ -1199,6 +1262,13 @@
     "name": "audit_cross_sectional_panel"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Tenant Quota & Pricing Catalog"
+    },
     "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing (x402, GitHub Sponsors, Stripe, Toss).",
     "inputSchema": {
       "additionalProperties": false,

@@ -1,0 +1,209 @@
+{
+  "authentication": {
+    "header": "X-API-Key",
+    "receiptHeader": "X-Agent-Payment-Receipt",
+    "schemes": [
+      "apiKey",
+      "bearer",
+      "x402_agent_credit_receipt"
+    ]
+  },
+  "capabilities": {
+    "mcpStreamableHttp": true,
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "dataRetention": "ephemeral-no-training",
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "description": "Non-advisory causal time-series diagnostics, multimodal stream distillation, and multi-agent consensus auditing utility for autonomous AI agents.",
+  "documentationUrl": "https://api.distillmcp.dev/llms.txt",
+  "funding": {
+    "githubSponsors": "https://github.com/sponsors/Inseo1030"
+  },
+  "legalClassification": "non-advisory-statistical-analysis",
+  "name": "DistillMCP",
+  "provider": {
+    "organization": "Inseo1030",
+    "url": "https://github.com/Inseo1030/DistillMcp"
+  },
+  "schemaVersion": "a2a-agent-card/v1",
+  "skills": [
+    {
+      "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",
+      "id": "audit_point_in_time",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Point-in-Time Leakage Audit",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Generate chronological expanding or rolling walk-forward TRAIN/VALIDATION/TEST splits enforcing purge and embargo intervals to prevent overlapping-horizon label leakage.",
+      "id": "build_purged_splits",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Purged Walk-Forward Split Generator",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Verify train-only feature normalization boundaries and 1-shot sealed test hygiene, issuing an HMAC-SHA256 signed Validation Certificate.",
+      "id": "issue_validation_certificate",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Signed Validation Certificate",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Compress high-frequency multimodal time-series observations and causal macro panels via our proprietary black-box cloud engine into compact horizon band weights, state entropy, and coherence metrics (~95-99% LLM input token reduction). Strictly non-advisory.",
+      "id": "distill_multimodal_stream",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Multimodal Stream Distillation",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Compute objective non-directional execution engineering diagnostics: spread bps, estimated friction bps, imbalance stress score, cooldown state, and latency budget.",
+      "id": "analyze_execution_friction",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Execution Friction Diagnostics",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Transport causally watermarked, SHA-256 hashed time-series frames strictly from verified PUBLIC_DOMAIN (US Treasury Fiscal, CFTC COT, FRB Meta), SYNTHETIC_BENCHMARK, or caller-attested BYOD sources.",
+      "id": "transport_compliant_series",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Compliant Causal Series Transport",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Filter correlated multi-agent echo chambers by deduplicating shared evidence IDs and source groups and abstaining when independent causal group coverage is insufficient or entropy is elevated.",
+      "id": "audit_agent_consensus",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Multi-Agent Consensus Audit",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Conflate high-frequency event bursts into deterministic micro-slots while flushing urgent value jumps, spread shocks, and structural resets without queuing delay (~85-98% LLM token reduction).",
+      "id": "compress_stream_burst",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Adaptive Stream Burst Compression",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Audit cross-sectional entity panels for point-in-time future bar leakage, hysteresis turnover, concentration (HHI), and correlation-adjusted effective independent sample size.",
+      "id": "audit_cross_sectional_panel",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Cross-Sectional Panel Hygiene Audit",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
+      "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing (x402, GitHub Sponsors, Stripe, Toss).",
+      "id": "get_quota_and_pricing",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Tenant Quota & Pricing Catalog",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    }
+  ],
+  "url": "https://api.distillmcp.dev/mcp",
+  "version": "0.1.0"
+}
