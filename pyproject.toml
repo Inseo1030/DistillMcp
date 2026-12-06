@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mfmat-sdk"
-version = "0.2.0"
-description = "Apache-2.0 Python SDK, schemas, and MCP bridge for MFMAT (Multi-Fundamental Matrix): signed micro-to-macro factor slope snapshots and point-in-time dataset timing audits."
+version = "0.3.0"
+description = "Apache-2.0 Python SDK, CI/CD gate, schemas, and MCP bridge for MFMAT (Multi-Fundamental Matrix): signed micro-to-macro factor slope snapshots and point-in-time / vintage dataset timing audits."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -17,7 +17,9 @@ keywords = [
     "mcp",
     "model-context-protocol",
     "point-in-time",
+    "vintage-data",
     "time-series",
+    "ci-gate",
     "ai-agents",
 ]
 classifiers = [
@@ -41,6 +43,7 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 mfmat-bridge = "mfmat_sdk.mcp_bridge:main"
+mfmat-ci-gate = "mfmat_sdk.ci_gate:main"
 
 [project.urls]
 Homepage = "https://github.com/Inseo1030/MFMAT"

@@ -3,27 +3,33 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any
 
 import httpx
 
 from .schemas import (
+    CallReceipt,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
     SplitOverlapAuditRequest,
+    VintageAsOfAuditReport,
+    VintageAsOfAuditRequest,
 )
 from .synthetic import decode_strict_json
 
 MAX_REQUEST_BYTES = 128 * 1024
 DEFAULT_BASE_URL = "http://127.0.0.1:8765"
+_IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
 ROUTES = {
     "get_factor_matrix": "/v1/factors/matrix",
     "audit_point_in_time": "/v1/quality/point-in-time",
     "audit_split_overlap": "/v1/quality/split-overlap",
+    "audit_vintage_asof": "/v1/quality/vintage-asof",
 }
 
 
@@ -37,7 +43,15 @@ class MfmatApiError(RuntimeError):
 
 
 class MfmatAuthError(MfmatApiError):
-    """Raised on HTTP 401 when Bearer token authentication is missing or invalid."""
+    """Raised on HTTP 401/403 when Bearer credentials are missing, invalid, or lack scope."""
+
+
+class MfmatForbiddenError(MfmatAuthError):
+    """Raised on HTTP 403 when a valid tenant token does not include the requested plan capability."""
+
+
+class MfmatConflictError(MfmatApiError):
+    """Raised on HTTP 409 when an `Idempotency-Key` is reused with a different request payload."""
 
 
 class MfmatValidationError(MfmatApiError):
@@ -45,7 +59,7 @@ class MfmatValidationError(MfmatApiError):
 
 
 class MfmatRateLimitError(MfmatApiError):
-    """Raised on HTTP 429 when the rolling call limit is reached."""
+    """Raised on HTTP 429 when the rolling RPM or period quota limit is reached."""
 
     def __init__(self, message: str, *, retry_after_s: int | None = None) -> None:
         super().__init__(429, message)
@@ -74,17 +88,34 @@ def _encode_body(payload: dict[str, Any]) -> bytes:
     return raw
 
 
-def _build_headers(token: str) -> dict[str, str]:
+def _build_headers(token: str, idempotency_key: str | None = None) -> dict[str, str]:
     headers = {
         "Accept": "application/json",
         "Content-Type": "application/json",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    if idempotency_key is not None:
+        if not isinstance(idempotency_key, str) or _IDEMPOTENCY_KEY_RE.fullmatch(idempotency_key) is None:
+            raise MfmatValidationError(400, "Invalid Idempotency-Key format")
+        headers["Idempotency-Key"] = idempotency_key
     return headers
 
 
-def _parse_response(resp: httpx.Response) -> dict[str, Any]:
+def _extract_receipt(resp: httpx.Response) -> CallReceipt:
+    quota_raw = resp.headers.get("X-Quota-Remaining")
+    quota_val = int(quota_raw) if (quota_raw and quota_raw.isdigit()) else None
+    req_sha = resp.headers.get("X-Request-SHA256")
+    return CallReceipt(
+        request_sha256=req_sha if (req_sha and len(req_sha) == 64) else None,
+        engine_version=resp.headers.get("X-Engine-Version"),
+        idempotent_replay=(resp.headers.get("X-Idempotent-Replay", "").lower() == "true"),
+        quota_remaining=quota_val,
+        data_retention=resp.headers.get("X-Data-Retention"),
+    )
+
+
+def _parse_response(resp: httpx.Response) -> tuple[dict[str, Any], CallReceipt]:
     try:
         parsed = decode_strict_json(resp.content) if resp.content else {}
     except Exception:
@@ -93,11 +124,15 @@ def _parse_response(resp: httpx.Response) -> dict[str, Any]:
     if 200 <= resp.status_code < 300:
         if not isinstance(parsed, dict):
             raise MfmatApiError(resp.status_code, "Expected JSON object response")
-        return parsed
+        return parsed, _extract_receipt(resp)
 
     msg = str(parsed.get("error") if isinstance(parsed, dict) else parsed)
     if resp.status_code == 401:
         raise MfmatAuthError(401, msg)
+    if resp.status_code == 403:
+        raise MfmatForbiddenError(403, msg)
+    if resp.status_code == 409:
+        raise MfmatConflictError(409, msg)
     if resp.status_code in (400, 413, 415, 422):
         raise MfmatValidationError(resp.status_code, msg)
     if resp.status_code == 429:
@@ -110,7 +145,7 @@ def _parse_response(resp: httpx.Response) -> dict[str, Any]:
 
 
 class MfmatClient:
-    """Synchronous MFMAT HTTP client supporting Bearer authentication."""
+    """Synchronous MFMAT HTTP client supporting Bearer auth, Idempotency-Key, and CallReceipt."""
 
     def __init__(
         self,
@@ -122,6 +157,7 @@ class MfmatClient:
     ) -> None:
         self.base_url = _resolve_base_url(base_url)
         self.api_key = _resolve_token(api_key)
+        self.last_receipt: CallReceipt | None = None
         self._client = httpx.Client(base_url=self.base_url, timeout=timeout_s, transport=transport)
 
     def __enter__(self) -> MfmatClient:
@@ -133,39 +169,69 @@ class MfmatClient:
     def close(self) -> None:
         self._client.close()
 
-    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def _post(self, path: str, payload: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
         body = _encode_body(payload)
-        resp = self._client.post(path, content=body, headers=_build_headers(self.api_key))
-        return _parse_response(resp)
+        headers = _build_headers(self.api_key, idempotency_key=idempotency_key)
+        resp = self._client.post(path, content=body, headers=headers)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return parsed
 
     def get_factor_matrix(
         self,
         request: FactorMatrixRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> FactorMatrixSnapshot:
         req = (
             FactorMatrixRequest()
             if request is None
             else (request if isinstance(request, FactorMatrixRequest) else FactorMatrixRequest.model_validate(request))
         )
-        return FactorMatrixSnapshot.model_validate(self._post(ROUTES["get_factor_matrix"], req.model_dump()))
+        return FactorMatrixSnapshot.model_validate(
+            self._post(ROUTES["get_factor_matrix"], req.model_dump(), idempotency_key=idempotency_key)
+        )
 
     def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> PointInTimeAuditReport:
         req = request if isinstance(request, PointInTimeAuditRequest) else PointInTimeAuditRequest.model_validate(request)
-        return PointInTimeAuditReport.model_validate(self._post(ROUTES["audit_point_in_time"], req.model_dump()))
+        return PointInTimeAuditReport.model_validate(
+            self._post(ROUTES["audit_point_in_time"], req.model_dump(), idempotency_key=idempotency_key)
+        )
 
     def audit_split_overlap(
         self,
         request: SplitOverlapAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> SplitOverlapAuditReport:
         req = (
             request
             if isinstance(request, SplitOverlapAuditRequest)
             else SplitOverlapAuditRequest.model_validate(request)
         )
-        return SplitOverlapAuditReport.model_validate(self._post(ROUTES["audit_split_overlap"], req.model_dump()))
+        return SplitOverlapAuditReport.model_validate(
+            self._post(ROUTES["audit_split_overlap"], req.model_dump(), idempotency_key=idempotency_key)
+        )
+
+    def audit_vintage_asof(
+        self,
+        request: VintageAsOfAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> VintageAsOfAuditReport:
+        req = (
+            request
+            if isinstance(request, VintageAsOfAuditRequest)
+            else VintageAsOfAuditRequest.model_validate(request)
+        )
+        return VintageAsOfAuditReport.model_validate(
+            self._post(ROUTES["audit_vintage_asof"], req.model_dump(), idempotency_key=idempotency_key)
+        )
 
 
 class AsyncMfmatClient:
@@ -181,6 +247,7 @@ class AsyncMfmatClient:
     ) -> None:
         self.base_url = _resolve_base_url(base_url)
         self.api_key = _resolve_token(api_key)
+        self.last_receipt: CallReceipt | None = None
         self._client = httpx.AsyncClient(base_url=self.base_url, timeout=timeout_s, transport=transport)
 
     async def __aenter__(self) -> AsyncMfmatClient:
@@ -192,36 +259,66 @@ class AsyncMfmatClient:
     async def close(self) -> None:
         await self._client.aclose()
 
-    async def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async def _post(self, path: str, payload: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
         body = _encode_body(payload)
-        resp = await self._client.post(path, content=body, headers=_build_headers(self.api_key))
-        return _parse_response(resp)
+        headers = _build_headers(self.api_key, idempotency_key=idempotency_key)
+        resp = await self._client.post(path, content=body, headers=headers)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return parsed
 
     async def get_factor_matrix(
         self,
         request: FactorMatrixRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> FactorMatrixSnapshot:
         req = (
             FactorMatrixRequest()
             if request is None
             else (request if isinstance(request, FactorMatrixRequest) else FactorMatrixRequest.model_validate(request))
         )
-        return FactorMatrixSnapshot.model_validate(await self._post(ROUTES["get_factor_matrix"], req.model_dump()))
+        return FactorMatrixSnapshot.model_validate(
+            await self._post(ROUTES["get_factor_matrix"], req.model_dump(), idempotency_key=idempotency_key)
+        )
 
     async def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> PointInTimeAuditReport:
         req = request if isinstance(request, PointInTimeAuditRequest) else PointInTimeAuditRequest.model_validate(request)
-        return PointInTimeAuditReport.model_validate(await self._post(ROUTES["audit_point_in_time"], req.model_dump()))
+        return PointInTimeAuditReport.model_validate(
+            await self._post(ROUTES["audit_point_in_time"], req.model_dump(), idempotency_key=idempotency_key)
+        )
 
     async def audit_split_overlap(
         self,
         request: SplitOverlapAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
     ) -> SplitOverlapAuditReport:
         req = (
             request
             if isinstance(request, SplitOverlapAuditRequest)
             else SplitOverlapAuditRequest.model_validate(request)
         )
-        return SplitOverlapAuditReport.model_validate(await self._post(ROUTES["audit_split_overlap"], req.model_dump()))
+        return SplitOverlapAuditReport.model_validate(
+            await self._post(ROUTES["audit_split_overlap"], req.model_dump(), idempotency_key=idempotency_key)
+        )
+
+    async def audit_vintage_asof(
+        self,
+        request: VintageAsOfAuditRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> VintageAsOfAuditReport:
+        req = (
+            request
+            if isinstance(request, VintageAsOfAuditRequest)
+            else VintageAsOfAuditRequest.model_validate(request)
+        )
+        return VintageAsOfAuditReport.model_validate(
+            await self._post(ROUTES["audit_vintage_asof"], req.model_dump(), idempotency_key=idempotency_key)
+        )

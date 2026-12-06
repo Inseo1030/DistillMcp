@@ -1,0 +1,57 @@
+name: "MFMAT Point-in-Time & Vintage CI Gate"
+description: "Audit non-personal UTC millisecond dataset timestamps and vintage revisions for look-ahead leakage and split overlap."
+author: "Inseo1030"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  input:
+    description: "Path to MFMAT audit JSON request or {'checks': [...]} suite JSON file"
+    required: true
+  tool:
+    description: "Audit tool ('auto', 'audit_point_in_time', 'audit_split_overlap', or 'audit_vintage_asof')"
+    required: false
+    default: "auto"
+  demo-local:
+    description: "Set to 'true' to evaluate locally without calling a remote MFMAT API endpoint"
+    required: false
+    default: "false"
+  endpoint:
+    description: "Authorized MFMAT API base URL when demo-local is 'false'"
+    required: false
+    default: "http://127.0.0.1:8765"
+  api-key:
+    description: "Authorized MFMAT Bearer token when demo-local is 'false'"
+    required: false
+    default: ""
+  output-json:
+    description: "Optional path to write full JSON gate verdict"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install mfmat-sdk
+      shell: bash
+      run: python3 -m pip install --quiet "${GITHUB_ACTION_PATH}"
+
+    - name: Run MFMAT Temporal & Vintage CI Gate
+      shell: bash
+      env:
+        MFMAT_API_BASE: ${{ inputs.endpoint }}
+        MFMAT_API_TOKEN: ${{ inputs.api-key }}
+        INPUT_FILE: ${{ inputs.input }}
+        INPUT_TOOL: ${{ inputs.tool }}
+        INPUT_DEMO_LOCAL: ${{ inputs.demo-local }}
+        INPUT_OUT_JSON: ${{ inputs.output-json }}
+      run: |
+        args=(--input "${INPUT_FILE}" --tool "${INPUT_TOOL}")
+        if [ "${INPUT_DEMO_LOCAL}" = "true" ]; then
+          args+=(--demo-local)
+        fi
+        if [ -n "${INPUT_OUT_JSON}" ]; then
+          args+=(--output-json "${INPUT_OUT_JSON}")
+        fi
+        mfmat-ci-gate "${args[@]}"

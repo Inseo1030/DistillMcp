@@ -497,5 +497,204 @@
       "title": "SplitOverlapAuditReport",
       "type": "object"
     }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Vintage & Revision As-Of Audit"
+    },
+    "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only.",
+    "inputSchema": {
+      "$defs": {
+        "VintageAsOfRow": {
+          "additionalProperties": false,
+          "description": "Non-personal vintage/revision clock metadata for one `(series_key, observed_ms, vintage_seq)` entry.",
+          "properties": {
+            "observed_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Observed Ms",
+              "type": "integer"
+            },
+            "precision": {
+              "enum": [
+                "ms",
+                "date"
+              ],
+              "title": "Precision",
+              "type": "string"
+            },
+            "published_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Published Ms",
+              "type": "integer"
+            },
+            "received_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Received Ms",
+              "type": "integer"
+            },
+            "selected": {
+              "title": "Selected",
+              "type": "boolean"
+            },
+            "series_key": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Series Key",
+              "type": "string"
+            },
+            "vintage_seq": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Vintage Seq",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "series_key",
+            "observed_ms",
+            "vintage_seq",
+            "published_ms",
+            "received_ms",
+            "precision",
+            "selected"
+          ],
+          "title": "VintageAsOfRow",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Input contract for `audit_vintage_asof` / `POST /v1/quality/vintage-asof`.",
+      "properties": {
+        "as_of_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "As Of Ms",
+          "type": "integer"
+        },
+        "availability_basis": {
+          "enum": [
+            "published",
+            "received"
+          ],
+          "title": "Availability Basis",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/VintageAsOfRow"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "authorized"
+          ],
+          "title": "Source Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_basis",
+        "availability_basis",
+        "as_of_ms",
+        "rows"
+      ],
+      "title": "VintageAsOfAuditRequest",
+      "type": "object"
+    },
+    "name": "audit_vintage_asof",
+    "outputSchema": {
+      "additionalProperties": false,
+      "description": "Aggregate-only vintage revision, clock-basis, and date-precision verdict (`PASS` / `FAIL` / `UNKNOWN`).",
+      "properties": {
+        "ambiguous_precision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Ambiguous Precision Rows",
+          "type": "integer"
+        },
+        "future_revision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Future Revision Rows",
+          "type": "integer"
+        },
+        "future_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Future Rows",
+          "type": "integer"
+        },
+        "invalid_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Invalid Rows",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "selected_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Selected Rows",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "superseded_revision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Superseded Revision Rows",
+          "type": "integer"
+        },
+        "total_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Total Rows",
+          "type": "integer"
+        },
+        "visible_selected_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Visible Selected Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total_rows",
+        "selected_rows",
+        "visible_selected_rows",
+        "invalid_rows",
+        "future_rows",
+        "future_revision_rows",
+        "superseded_revision_rows",
+        "ambiguous_precision_rows",
+        "status",
+        "passed"
+      ],
+      "title": "VintageAsOfAuditReport",
+      "type": "object"
+    }
   }
 ]

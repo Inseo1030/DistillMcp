@@ -4,12 +4,14 @@ from __future__ import annotations
 import math
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator
 
 MAX_ROWS = 1000
 MAX_MS = 253_402_300_799_999  # Last millisecond in UTC year 9999.
 MAX_HORIZONS = 32
 MAX_COUNT = 2**53 - 1
+MAX_VINTAGE = 2**31 - 1
+SERIES_KEY_PATTERN = r"^[A-Za-z0-9_.:-]{1,64}$"
 FACTOR_MATRIX_SCHEMA_VERSION = "mfmat.factor-matrix.v1"
 
 INDEX_MACROS: tuple[str, ...] = ("yield_change_index", "liquidity_index", "risk_index")
@@ -31,8 +33,13 @@ SOURCE_SPECIFICATIONS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] =
 BoundedMs = Annotated[StrictInt, Field(ge=0, le=MAX_MS)]
 BoundedCount = Annotated[StrictInt, Field(ge=0, le=MAX_COUNT)]
 PositiveCount = Annotated[StrictInt, Field(ge=1, le=MAX_COUNT)]
+BoundedVintage = Annotated[StrictInt, Field(ge=0, le=MAX_VINTAGE)]
+SeriesKey = Annotated[str, Field(min_length=1, max_length=64, pattern=SERIES_KEY_PATTERN)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 AuditSourceBasis = Literal["synthetic", "authorized"]
+AvailabilityBasis = Literal["published", "received"]
+TimestampPrecision = Literal["ms", "date"]
+AuditVerdictStatus = Literal["PASS", "FAIL", "UNKNOWN"]
 MatrixSourceBasis = Literal["synthetic", "operator_panel", "bls_first_release"]
 ReceiptBasis = Literal["simulated_clock", "recorded_receipt", "archived_publication_time"]
 MicroStatus = Literal["observed", "stale", "missing"]
@@ -42,6 +49,16 @@ class StrictModel(BaseModel):
     """Forbid extra keys, booleans masquerading as ints, and NaN/Inf floats."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class CallReceipt(StrictModel):
+    """Audit receipt headers returned by an MFMAT v0.3+ server on 2xx completions."""
+
+    request_sha256: Sha256Hex | None = None
+    engine_version: str | None = None
+    idempotent_replay: StrictBool = False
+    quota_remaining: BoundedCount | None = None
+    data_retention: str | None = None
 
 
 class FactorMatrixRequest(StrictModel):
@@ -181,7 +198,7 @@ class PointInTimeAuditReport(StrictModel):
     visible_rows: BoundedCount
     future_rows: BoundedCount
     invalid_order_rows: BoundedCount
-    passed: bool
+    passed: StrictBool
 
 
 class SplitSpanRow(StrictModel):
@@ -218,4 +235,40 @@ class SplitOverlapAuditReport(StrictModel):
     train_embargo_rows: BoundedCount
     validation_boundary_rows: BoundedCount
     overlap_pairs: BoundedCount
-    passed: bool
+    passed: StrictBool
+
+
+class VintageAsOfRow(StrictModel):
+    """Non-personal vintage/revision clock metadata for one `(series_key, observed_ms, vintage_seq)` entry."""
+
+    series_key: SeriesKey
+    observed_ms: BoundedMs
+    vintage_seq: BoundedVintage
+    published_ms: BoundedMs
+    received_ms: BoundedMs
+    precision: TimestampPrecision
+    selected: StrictBool
+
+
+class VintageAsOfAuditRequest(StrictModel):
+    """Input contract for `audit_vintage_asof` / `POST /v1/quality/vintage-asof`."""
+
+    source_basis: AuditSourceBasis
+    availability_basis: AvailabilityBasis
+    as_of_ms: BoundedMs
+    rows: list[VintageAsOfRow] = Field(..., min_length=1, max_length=MAX_ROWS)
+
+
+class VintageAsOfAuditReport(StrictModel):
+    """Aggregate-only vintage revision, clock-basis, and date-precision verdict (`PASS` / `FAIL` / `UNKNOWN`)."""
+
+    total_rows: BoundedCount
+    selected_rows: BoundedCount
+    visible_selected_rows: BoundedCount
+    invalid_rows: BoundedCount
+    future_rows: BoundedCount
+    future_revision_rows: BoundedCount
+    superseded_revision_rows: BoundedCount
+    ambiguous_precision_rows: BoundedCount
+    status: AuditVerdictStatus
+    passed: StrictBool

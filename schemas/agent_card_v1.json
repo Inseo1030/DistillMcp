@@ -11,7 +11,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Non-advisory Multi-Fundamental Matrix (mfmat.factor-matrix.v1) slope snapshots and deterministic point-in-time / chronological split hygiene audits.",
+  "description": "Non-advisory Multi-Fundamental Matrix (mfmat.factor-matrix.v1) slope snapshots and deterministic point-in-time, vintage-revision, and chronological split hygiene audits.",
   "legalClassification": "non-advisory-statistical-and-timing-utility",
   "name": "MFMAT",
   "provider": {
@@ -34,7 +34,12 @@
       "description": "Audit closed `[decision_ms, outcome_ms]` intervals across train and validation splits for boundary breaches, embargo `[validation_start_ms - embargo_ms, validation_start_ms)` violations, and cross-split pair overlaps. Returns aggregate counts only.",
       "id": "audit_split_overlap",
       "name": "Chronological Split & Embargo Audit"
+    },
+    {
+      "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only.",
+      "id": "audit_vintage_asof",
+      "name": "Vintage & Revision As-Of Audit"
     }
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   sdk-tests:
-    name: SDK, Wheel, Manifest & Clean-Room Gate (Python ${{ matrix.python-version }})
+    name: SDK, CI Gate, Wheel, Manifest & Clean-Room Gate (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,7 +29,26 @@ jobs:
           python -m pip install -e ".[dev]"
           python -m pip wheel --no-build-isolation --no-deps --wheel-dir "${RUNNER_TEMP}/dist" .
       - name: Run full SDK, clean-room boundary, and manifest SHA-256 test suite
-        run: python -B -m pytest -q tests
+        run: python -B -m pytest -W error -q tests
+      - name: Dogfood mfmat-ci-gate CLI on synthetic suite
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from mfmat_sdk import synthetic_point_in_time_cases, synthetic_split_overlap_cases, synthetic_vintage_asof_cases
+          clean_pit, _ = synthetic_point_in_time_cases()
+          clean_split, _ = synthetic_split_overlap_cases()
+          vintages = synthetic_vintage_asof_cases()
+          suite = {
+              "checks": [
+                  {"name": "point-in-time-clean", "request": clean_pit.model_dump()},
+                  {"name": "split-overlap-clean", "request": clean_split.model_dump()},
+                  {"name": "vintage-s1-published", "request": vintages["s1_published_pass"].model_dump()},
+              ]
+          }
+          Path(os.environ["RUNNER_TEMP"], "gate_suite.json").write_text(json.dumps(suite), encoding="utf-8")
+          PY
+          mfmat-ci-gate --input "${RUNNER_TEMP}/gate_suite.json" --demo-local --output-json "${RUNNER_TEMP}/gate_out.json"
       - name: Verify all offline examples execute cleanly
         run: |
           for script in examples/*.py; do

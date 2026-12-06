@@ -1,8 +1,8 @@
 {
   "schema_version": "mcp-registry/v1",
   "name": "mfmat",
-  "title": "MFMAT: Multi-Fundamental Matrix & Point-in-Time Timing Audits",
-  "version": "0.2.0",
+  "title": "MFMAT: Multi-Fundamental Matrix & Point-in-Time / Vintage Audits",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "legal_classification": "non-advisory-statistical-and-timing-utility",
   "data_retention": "none-no-store",
@@ -17,6 +17,7 @@
   "tools": [
     "get_factor_matrix",
     "audit_point_in_time",
-    "audit_split_overlap"
+    "audit_split_overlap",
+    "audit_vintage_asof"
   ]
 }

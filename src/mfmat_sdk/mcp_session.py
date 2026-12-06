@@ -1,13 +1,11 @@
 """MCP stdio bridge for MFMAT: local synthetic preview (`--demo-local`) and authenticated REST proxy."""
 from __future__ import annotations
 
-import argparse
 from collections import deque
 import json
 import os
 from pathlib import Path
 import stat
-import sys
 from threading import Lock
 import time
 from typing import Any, BinaryIO
@@ -15,7 +13,7 @@ from typing import Any, BinaryIO
 from pydantic import ValidationError
 
 from . import __version__
-from .client import DEFAULT_BASE_URL, MfmatApiError, MfmatClient, MfmatUnavailableError, MfmatValidationError
+from .client import MfmatApiError, MfmatClient, MfmatUnavailableError, MfmatValidationError
 from .schemas import (
     FactorMatrixRequest,
     FactorMatrixSnapshot,
@@ -23,11 +21,14 @@ from .schemas import (
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
     SplitOverlapAuditRequest,
+    VintageAsOfAuditReport,
+    VintageAsOfAuditRequest,
 )
 from .synthetic import (
     decode_strict_json,
     evaluate_point_in_time_local,
     evaluate_split_overlap_local,
+    evaluate_vintage_asof_local,
     synthetic_factor_matrix_snapshot,
 )
 
@@ -46,7 +47,7 @@ def _read_only_annotations(title: str) -> dict[str, Any]:
 
 
 def mcp_tool_definitions() -> list[dict[str, Any]]:
-    """Return the 3 canonical MFMAT MCP tool descriptors with input/output schemas."""
+    """Return the 4 canonical MFMAT MCP tool descriptors with input/output schemas."""
     return [
         {
             "name": "get_factor_matrix",
@@ -80,6 +81,18 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
             "annotations": _read_only_annotations("Chronological Split & Embargo Audit"),
             "inputSchema": SplitOverlapAuditRequest.model_json_schema(),
             "outputSchema": SplitOverlapAuditReport.model_json_schema(),
+        },
+        {
+            "name": "audit_vintage_asof",
+            "description": (
+                "Audit point-in-time vintage selection across official publication (`published`) vs "
+                "collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), "
+                "superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). "
+                "Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only."
+            ),
+            "annotations": _read_only_annotations("Vintage & Revision As-Of Audit"),
+            "inputSchema": VintageAsOfAuditRequest.model_json_schema(),
+            "outputSchema": VintageAsOfAuditReport.model_json_schema(),
         },
     ]
 
@@ -274,6 +287,8 @@ class MfmatMcpSession:
                 return evaluate_point_in_time_local(args).model_dump()
             if name == "audit_split_overlap":
                 return evaluate_split_overlap_local(args).model_dump()
+            if name == "audit_vintage_asof":
+                return evaluate_vintage_asof_local(args).model_dump()
             raise ValueError(f"Unsupported tool: {name}")
 
         assert self.client is not None
@@ -283,6 +298,8 @@ class MfmatMcpSession:
             return self.client.audit_point_in_time(args).model_dump()
         if name == "audit_split_overlap":
             return self.client.audit_split_overlap(args).model_dump()
+        if name == "audit_vintage_asof":
+            return self.client.audit_vintage_asof(args).model_dump()
         raise ValueError(f"Unsupported tool: {name}")
 
 
