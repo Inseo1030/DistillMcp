@@ -31,13 +31,14 @@ Add the bridge to your MCP runner. Set `command` to the Python interpreter where
 }
 ```
 
-The local bridge shows request and response shapes for stream distillation, point-in-time audits, chronological splits, multi-agent consensus, stream-burst conflation, cross-sectional panel hygiene, execution-friction metrics, and data transport. It returns fixture results; it does not run the hosted algorithms or audit real datasets.
+The local bridge shows request and response shapes for multi-fundamental output weight matrices, stream distillation, point-in-time audits, chronological splits, multi-agent consensus, stream-burst conflation, cross-sectional panel hygiene, execution-friction metrics, and data transport. It returns fixture results; it does not run the hosted algorithms or audit real datasets.
 
 ## Synthetic token and cost example
 
 Run the local examples from the repository root:
 
 ```sh
+python examples/multifundamental_matrix_weights_workflow.py
 python examples/agent_token_roi_benchmark.py
 python examples/catch_silent_lookahead_leak.py
 python examples/catch_multi_agent_echo_chamber.py

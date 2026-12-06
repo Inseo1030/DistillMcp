@@ -31,6 +31,7 @@
     "supported_rails": ["agent_credit_receipt", "github_sponsors", "stripe", "tosspayments"]
   },
   "tools": [
+    "analyze_multifundamental_dynamics",
     "audit_point_in_time",
     "build_purged_splits",
     "issue_validation_certificate",

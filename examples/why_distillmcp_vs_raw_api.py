@@ -173,6 +173,46 @@ def main() -> None:
     assert blocked_code == "RESTRICTED_DATA_SOURCE_PROHIBITED"
     assert ok_resp.compliance_attestation.advisory_signals_present is False
 
+    # ------------------------------------------------------------------
+    # 5. Output Matrix Weights vs Raw Unstructured Numeric + Text Feeds
+    # ------------------------------------------------------------------
+    mf_rpc = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "tools/call",
+        "params": {
+            "name": "analyze_multifundamental_dynamics",
+            "arguments": {
+                "source_id": "synthetic_benchmark",
+                "as_of_ms": t0 + 180_000,
+                "dense_matrix": {
+                    "factor_ids": ["rate_spread", "throughput_idx", "inventory_ratio"],
+                    "row_observed_ms": [t0, t0 + 60_000, t0 + 120_000],
+                    "row_received_ms": [t0 + 200, t0 + 60_200, t0 + 120_200],
+                    "values": [[1.0, 2.0, 3.0], [1.1, 2.2, 2.9], [1.2, 2.3, 2.8]],
+                },
+                "text_observations": [
+                    {
+                        "factor_id": "throughput_idx",
+                        "observed_ms": t0 + 90_000,
+                        "published_ms": t0 + 90_100,
+                        "received_ms": t0 + 90_200,
+                        "text_summary": "Port crane dwell times increased sequentially.",
+                        "structural_intensity": 0.65,
+                    }
+                ],
+            },
+        },
+    })["result"]["structuredContent"]
+    dims = f"{len(mf_rpc['coupling_weight_matrix'])}x{len(mf_rpc['coupling_weight_matrix'][0])}"
+    print(f"[5. Matrix Weights] Naive raw API + LLM returns unstructured prose with future-leak risk.")
+    print(
+        f"                    DistillMCP emits typed `{dims}` coupling + `{len(mf_rpc['horizon_weight_matrix'])}x4` "
+        f"horizon weight matrices (sha={mf_rpc['weights_sha256'][:12]}...)"
+    )
+    assert dims == "3x3"
+    assert mf_rpc["text_observations_fused"] == 1
+
 
 if __name__ == "__main__":
     main()

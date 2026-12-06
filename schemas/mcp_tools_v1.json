@@ -5,6 +5,291 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
+      "title": "Multi-Fundamental Dynamics Weight Matrices"
+    },
+    "description": "Primary commercial engine: fuse multi-fundamental numerical matrices/series and text observations causally (<= as_of_ms) to return non-advisory directed coupling_weight_matrix (NxN), horizon_weight_matrix (Nx4), eigen_mode_weights (KxN), and technical dynamics summary.",
+    "inputSchema": {
+      "$defs": {
+        "DenseFundamentalMatrix": {
+          "additionalProperties": false,
+          "properties": {
+            "factor_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 2,
+              "title": "Factor Ids",
+              "type": "array"
+            },
+            "row_observed_ms": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 1024,
+              "minItems": 2,
+              "title": "Row Observed Ms",
+              "type": "array"
+            },
+            "row_received_ms": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 1024,
+              "minItems": 2,
+              "title": "Row Received Ms",
+              "type": "array"
+            },
+            "values": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "maxItems": 1024,
+              "minItems": 2,
+              "title": "Values",
+              "type": "array"
+            }
+          },
+          "required": [
+            "factor_ids",
+            "row_observed_ms",
+            "row_received_ms",
+            "values"
+          ],
+          "title": "DenseFundamentalMatrix",
+          "type": "object"
+        },
+        "FundamentalFactorSeries": {
+          "additionalProperties": false,
+          "properties": {
+            "factor_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Factor Id",
+              "type": "string"
+            },
+            "records": {
+              "items": {
+                "$ref": "#/$defs/PointInTimeRecord"
+              },
+              "maxItems": 512,
+              "minItems": 2,
+              "title": "Records",
+              "type": "array"
+            }
+          },
+          "required": [
+            "factor_id",
+            "records"
+          ],
+          "title": "FundamentalFactorSeries",
+          "type": "object"
+        },
+        "FundamentalTextObservation": {
+          "additionalProperties": false,
+          "properties": {
+            "factor_id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Factor Id",
+              "type": "string"
+            },
+            "observed_ms": {
+              "minimum": 0,
+              "title": "Observed Ms",
+              "type": "integer"
+            },
+            "published_ms": {
+              "minimum": 0,
+              "title": "Published Ms",
+              "type": "integer"
+            },
+            "received_ms": {
+              "minimum": 0,
+              "title": "Received Ms",
+              "type": "integer"
+            },
+            "structural_intensity": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": -1.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Structural Intensity"
+            },
+            "text_summary": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "title": "Text Summary",
+              "type": "string"
+            }
+          },
+          "required": [
+            "factor_id",
+            "observed_ms",
+            "published_ms",
+            "received_ms",
+            "text_summary"
+          ],
+          "title": "FundamentalTextObservation",
+          "type": "object"
+        },
+        "PointInTimeRecord": {
+          "additionalProperties": false,
+          "properties": {
+            "min_release_lag_ms": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Min Release Lag Ms",
+              "type": "integer"
+            },
+            "observed_ms": {
+              "minimum": 0,
+              "title": "Observed Ms",
+              "type": "integer"
+            },
+            "period_start_ms": {
+              "minimum": 0,
+              "title": "Period Start Ms",
+              "type": "integer"
+            },
+            "published_ms": {
+              "minimum": 0,
+              "title": "Published Ms",
+              "type": "integer"
+            },
+            "received_ms": {
+              "minimum": 0,
+              "title": "Received Ms",
+              "type": "integer"
+            },
+            "revisable": {
+              "default": false,
+              "title": "Revisable",
+              "type": "boolean"
+            },
+            "series_id": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Series Id",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            },
+            "vintage": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Vintage",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "series_id",
+            "period_start_ms",
+            "observed_ms",
+            "published_ms",
+            "received_ms",
+            "value"
+          ],
+          "title": "PointInTimeRecord",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "as_of_ms": {
+          "minimum": 0,
+          "title": "As Of Ms",
+          "type": "integer"
+        },
+        "caller_rights_attested": {
+          "default": false,
+          "title": "Caller Rights Attested",
+          "type": "boolean"
+        },
+        "dense_matrix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DenseFundamentalMatrix"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "factor_series": {
+          "items": {
+            "$ref": "#/$defs/FundamentalFactorSeries"
+          },
+          "maxItems": 32,
+          "title": "Factor Series",
+          "type": "array"
+        },
+        "horizon_labels": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Horizon Labels",
+          "type": "array"
+        },
+        "include_narrative_summary": {
+          "default": true,
+          "title": "Include Narrative Summary",
+          "type": "boolean"
+        },
+        "profile": {
+          "default": "standard",
+          "enum": [
+            "standard",
+            "deep"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "source_id": {
+          "default": "byod_ephemeral",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text_observations": {
+          "items": {
+            "$ref": "#/$defs/FundamentalTextObservation"
+          },
+          "maxItems": 64,
+          "title": "Text Observations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "as_of_ms"
+      ],
+      "title": "MultiFundamentalDynamicsRequest",
+      "type": "object"
+    },
+    "name": "analyze_multifundamental_dynamics"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
       "title": "Point-in-Time Leakage Audit"
     },
     "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",

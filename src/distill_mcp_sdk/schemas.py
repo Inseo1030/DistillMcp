@@ -484,3 +484,63 @@ class ApiKeyRotateRequest(StrictModel):
     key_id: str = Field(..., min_length=6, max_length=64)
     label: str = Field(default="rotated", min_length=1, max_length=64)
     environment: Literal["live", "test"] = "live"
+
+
+class FundamentalFactorSeries(StrictModel):
+    factor_id: str = Field(..., min_length=1, max_length=64)
+    records: list[PointInTimeRecord] = Field(..., min_length=2, max_length=512)
+
+
+class DenseFundamentalMatrix(StrictModel):
+    factor_ids: list[str] = Field(..., min_length=2, max_length=32)
+    row_observed_ms: list[int] = Field(..., min_length=2, max_length=1024)
+    row_received_ms: list[int] = Field(..., min_length=2, max_length=1024)
+    values: list[list[float]] = Field(..., min_length=2, max_length=1024)
+
+
+class FundamentalTextObservation(StrictModel):
+    factor_id: str = Field(..., min_length=1, max_length=64)
+    observed_ms: int = Field(..., ge=0)
+    published_ms: int = Field(..., ge=0)
+    received_ms: int = Field(..., ge=0)
+    text_summary: str = Field(..., min_length=1, max_length=1024)
+    structural_intensity: float | None = Field(default=None, ge=-1.0, le=1.0)
+
+
+class MultiFundamentalDynamicsRequest(StrictModel):
+    source_id: str = Field(default="byod_ephemeral", min_length=1, max_length=128)
+    caller_rights_attested: bool = False
+    as_of_ms: int = Field(..., ge=0)
+    factor_series: list[FundamentalFactorSeries] = Field(default_factory=list, max_length=32)
+    dense_matrix: DenseFundamentalMatrix | None = None
+    text_observations: list[FundamentalTextObservation] = Field(default_factory=list, max_length=64)
+    horizon_labels: list[str] = Field(
+        default_factory=lambda: ["h1_immediate", "h2_short", "h3_medium", "h4_structural"],
+        min_length=4,
+        max_length=4,
+    )
+    include_narrative_summary: bool = True
+    profile: Literal["standard", "deep"] = "standard"
+
+
+class MultiFundamentalDynamicsReport(StrictModel):
+    schema_version: str
+    status: Literal["PASS"]
+    as_of_ms: int
+    factor_order: list[str]
+    horizon_labels: list[str]
+    causally_visible_steps: int
+    future_items_masked: int
+    text_observations_fused: int
+    coupling_weight_matrix: list[list[float]]
+    horizon_weight_matrix: list[list[float]]
+    eigen_mode_weights: list[list[float]]
+    singular_values: list[float]
+    spectral_radius: float
+    effective_dynamical_rank: float
+    cross_modal_text_coupling: float
+    technical_dynamics_summary: str
+    weights_sha256: str
+    compute_latency_ms: float
+    compliance_attestation: ComplianceAttestation
+

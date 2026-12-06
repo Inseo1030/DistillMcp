@@ -34,6 +34,23 @@
   "schemaVersion": "a2a-agent-card/v1",
   "skills": [
     {
+      "description": "Primary commercial engine: fuse multi-fundamental numerical matrices/series and text observations causally (<= as_of_ms) to return non-advisory directed coupling_weight_matrix (NxN), horizon_weight_matrix (Nx4), eigen_mode_weights (KxN), and technical dynamics summary.",
+      "id": "analyze_multifundamental_dynamics",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Multi-Fundamental Dynamics Weight Matrices",
+      "outputModes": [
+        "application/json"
+      ],
+      "tags": [
+        "time-series",
+        "causal-audit",
+        "non-advisory",
+        "mcp"
+      ]
+    },
+    {
       "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",
       "id": "audit_point_in_time",
       "inputModes": [

@@ -17,6 +17,8 @@ from .schemas import (
     CrossSectionalHygieneRequest,
     ExecutionFrictionReport,
     ExecutionFrictionRequest,
+    MultiFundamentalDynamicsReport,
+    MultiFundamentalDynamicsRequest,
     MultimodalDistillReport,
     MultimodalDistillRequest,
     PointInTimeAuditReport,
@@ -273,6 +275,26 @@ class DistillMcpClient:
             )
         )
 
+    def analyze_multifundamental_dynamics(
+        self,
+        request: MultiFundamentalDynamicsRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> MultiFundamentalDynamicsReport:
+        req = (
+            request
+            if isinstance(request, MultiFundamentalDynamicsRequest)
+            else MultiFundamentalDynamicsRequest.model_validate(request)
+        )
+        return MultiFundamentalDynamicsReport.model_validate(
+            self._request(
+                "POST",
+                "/v1/analysis/multifundamental-dynamics",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     def benchmark_proof(self) -> dict[str, Any]:
         return self._request("GET", "/v1/public/benchmark-proof")
 
@@ -417,6 +439,26 @@ class AsyncDistillMcpClient:
             await self._request(
                 "POST",
                 "/v1/analysis/cross-sectional-hygiene",
+                json_body=req.model_dump(),
+                idempotency_key=idempotency_key,
+            )
+        )
+
+    async def analyze_multifundamental_dynamics(
+        self,
+        request: MultiFundamentalDynamicsRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> MultiFundamentalDynamicsReport:
+        req = (
+            request
+            if isinstance(request, MultiFundamentalDynamicsRequest)
+            else MultiFundamentalDynamicsRequest.model_validate(request)
+        )
+        return MultiFundamentalDynamicsReport.model_validate(
+            await self._request(
+                "POST",
+                "/v1/analysis/multifundamental-dynamics",
                 json_body=req.model_dump(),
                 idempotency_key=idempotency_key,
             )

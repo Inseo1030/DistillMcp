@@ -158,6 +158,7 @@ def test_exported_schemas_and_manifests_present():
     agent_card = json.loads((SDK_ROOT / "schemas" / "agent_card_v1.json").read_text(encoding="utf-8"))
     server_manifest = json.loads((SDK_ROOT / "server.json").read_text(encoding="utf-8"))
 
+    assert "/v1/analysis/multifundamental-dynamics" in openapi["paths"]
     assert "/v1/analysis/multimodal-distill" in openapi["paths"]
     assert "/v1/analysis/agent-consensus" in openapi["paths"]
     assert "/v1/analysis/stream-shaper" in openapi["paths"]
@@ -166,13 +167,13 @@ def test_exported_schemas_and_manifests_present():
     assert "/v1/billing/spend-cap" in openapi["paths"]
     assert "/.well-known/agent-card.json" in openapi["paths"]
     assert "/mcp" in openapi["paths"]
-    assert len(mcp_tools) == 10
+    assert len(mcp_tools) == 11
     for t in mcp_tools:
         assert t["annotations"]["readOnlyHint"] is True
         assert t["annotations"]["destructiveHint"] is False
 
     assert agent_card["schemaVersion"] == "a2a-agent-card/v1"
-    assert len(agent_card["skills"]) == 10
+    assert len(agent_card["skills"]) == 11
     assert server_manifest["name"] == "io.github.Inseo1030/distill-mcp"
     assert (SDK_ROOT / "llms.txt").is_file()
     assert (SDK_ROOT / "mcp.json").is_file()
@@ -184,7 +185,7 @@ def test_exported_schemas_and_manifests_present():
     assert "Inseo1030" in funding_yml.read_text(encoding="utf-8")
     mcp_manifest = json.loads((SDK_ROOT / "mcp.json").read_text(encoding="utf-8"))
     assert mcp_manifest["funding"]["github_sponsors"] == "https://github.com/sponsors/Inseo1030"
-    assert len(mcp_manifest["tools"]) == 10
+    assert len(mcp_manifest["tools"]) == 11
 
 
 def test_local_preview_and_client_for_consensus_shaper_and_panel():
@@ -257,13 +258,95 @@ def test_local_preview_and_client_for_consensus_shaper_and_panel():
         },
     })
     assert panel_res["result"]["structuredContent"]["hygiene_status"] == "PASS"
-    assert isinstance(DistillMcpClient, type)
+
+    mf_res = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+            "name": "analyze_multifundamental_dynamics",
+            "arguments": {
+                "source_id": "synthetic_benchmark",
+                "as_of_ms": 1_760_040_240_000,
+                "dense_matrix": {
+                    "factor_ids": ["f0", "f1", "f2"],
+                    "row_observed_ms": [1_760_040_000_000, 1_760_040_060_000, 1_760_040_120_000],
+                    "row_received_ms": [1_760_040_000_200, 1_760_040_060_200, 1_760_040_120_200],
+                    "values": [[1.0, 2.0, 3.0], [1.1, 2.1, 2.9], [1.2, 2.2, 2.8]],
+                },
+                "factor_series": [
+                    {
+                        "factor_id": "f3",
+                        "records": [
+                            {
+                                "series_id": "f3",
+                                "period_start_ms": 1_760_040_000_000,
+                                "observed_ms": 1_760_040_000_000,
+                                "published_ms": 1_760_040_000_100,
+                                "received_ms": 1_760_040_000_200,
+                                "vintage": 1,
+                                "value": 10.0,
+                            },
+                            {
+                                "series_id": "f3",
+                                "period_start_ms": 1_760_040_060_000,
+                                "observed_ms": 1_760_040_060_000,
+                                "published_ms": 1_760_040_060_100,
+                                "received_ms": 1_760_040_060_200,
+                                "vintage": 1,
+                                "value": 10.5,
+                            },
+                        ],
+                    }
+                ],
+                "text_observations": [
+                    {
+                        "factor_id": "f1",
+                        "observed_ms": 1_760_040_060_000,
+                        "published_ms": 1_760_040_060_100,
+                        "received_ms": 1_760_040_060_200,
+                        "text_summary": "Freight lead time expansion across hubs.",
+                        "structural_intensity": 0.6,
+                    },
+                    {
+                        "factor_id": "f3",
+                        "observed_ms": 1_760_040_300_000,
+                        "published_ms": 1_760_040_300_100,
+                        "received_ms": 1_760_040_350_000,
+                        "text_summary": "Future memo after as_of_ms masked.",
+                    },
+                ],
+            },
+        },
+    })
+    mf_sc = mf_res["result"]["structuredContent"]
+    assert len(mf_sc["coupling_weight_matrix"]) == 4
+    assert all(len(r) == 4 for r in mf_sc["coupling_weight_matrix"])
+    assert len(mf_sc["horizon_weight_matrix"]) == 4
+    assert all(len(r) == 4 for r in mf_sc["horizon_weight_matrix"])
+    assert mf_sc["future_items_masked"] == 1
+    assert mf_sc["text_observations_fused"] == 1
+
+    # MockTransport check for DistillMcpClient.analyze_multifundamental_dynamics
+    mf_transport = httpx.MockTransport(lambda req: httpx.Response(200, json=mf_sc))
+    with DistillMcpClient(base_url="https://api.distillmcp.dev", transport=mf_transport) as mf_client:
+        rep = mf_client.analyze_multifundamental_dynamics({
+            "source_id": "synthetic_benchmark",
+            "as_of_ms": 1_760_040_240_000,
+            "dense_matrix": {
+                "factor_ids": ["f0", "f1", "f2"],
+                "row_observed_ms": [1_760_040_000_000, 1_760_040_060_000, 1_760_040_120_000],
+                "row_received_ms": [1_760_040_000_200, 1_760_040_060_200, 1_760_040_120_200],
+                "values": [[1.0, 2.0, 3.0], [1.1, 2.1, 2.9], [1.2, 2.2, 2.8]],
+            },
+        })
+        assert len(rep.coupling_weight_matrix) == 4
 
 
 def test_agent_tools_openai_anthropic_exports_and_dispatcher():
     oai = export_openai_function_tools()
     ant = export_anthropic_tools(["audit_point_in_time", "distill_multimodal_stream"])
-    assert len(oai) == 8
+    assert len(oai) == 9
     assert len(ant) == 2
     assert oai[0]["type"] == "function"
     assert "parameters" in oai[0]["function"]
@@ -286,6 +369,7 @@ def test_agent_tools_openai_anthropic_exports_and_dispatcher():
 @pytest.mark.parametrize(
     "script_name",
     [
+        "multifundamental_matrix_weights_workflow.py",
         "catch_silent_lookahead_leak.py",
         "catch_multi_agent_echo_chamber.py",
         "agent_token_roi_benchmark.py",
@@ -298,4 +382,5 @@ def test_agent_tools_openai_anthropic_exports_and_dispatcher():
 )
 def test_all_public_examples_run_offline(script_name: str):
     runpy.run_path(str(SDK_ROOT / "examples" / script_name), run_name="__main__")
+
 

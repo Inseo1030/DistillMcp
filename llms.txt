@@ -1,8 +1,9 @@
 # DistillMCP
 
-> Point-in-time causal auditing, purged walk-forward splits, proprietary black-box multimodal stream distillation (95–99% LLM input token compression), and compliant public-domain data transport for autonomous AI agents.
+> Non-advisory multi-fundamental technical dynamics output weight matrices (numeric + causal text fusion), point-in-time causal auditing, purged walk-forward splits, proprietary black-box multimodal stream distillation, and compliant public-domain data transport for autonomous AI agents.
 
 ## Why Agents & Pipelines Integrate DistillMCP
+- Outputs deterministic `N×N` coupling weight matrices, `N×4` horizon weights, and dynamical eigen-mode weights (`analyze_multifundamental_dynamics`) ready for downstream linear-algebra pipelines rather than raw unstructured prose.
 - Local examples estimate raw input size via compact JSON character count divided by four vs a fixed 180-token fixture (not a tokenizer measurement, hosted metric, or guaranteed net ROI) and demonstrate catching silent look-ahead and correlated agent echo-chamber leaks.
 - Free local static fixture preview works immediately with zero API keys via `python -m distill_mcp_sdk.mcp_bridge --demo-local`.
 - Hosted API (`https://api.distillmcp.dev`), sandbox keys (`dmcp_sandbox_demo`), generic x402 wallet interoperability, and [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030) automatic credit provisioning remain pending public approval and live production verification.
@@ -24,6 +25,7 @@
 - [MCP Tools v1 JSON Schema](schemas/mcp_tools_v1.json)
 - [Legal Compliance Charter](COMPLIANCE.md)
 - [Examples & Framework Cookbook](examples/README.md)
+- [Multi-Fundamental Output Matrix Weights Workflow](examples/multifundamental_matrix_weights_workflow.py)
 - [Catch Silent Look-Ahead Leak Example](examples/catch_silent_lookahead_leak.py)
 - [Catch Multi-Agent Echo Chamber Example](examples/catch_multi_agent_echo_chamber.py)
 - [Agent Token ROI Benchmark](examples/agent_token_roi_benchmark.py)

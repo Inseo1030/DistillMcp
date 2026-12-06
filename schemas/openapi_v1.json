@@ -800,6 +800,58 @@
         "title": "CrossSectionalHygieneRequest",
         "type": "object"
       },
+      "DenseFundamentalMatrix": {
+        "additionalProperties": false,
+        "properties": {
+          "factor_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "title": "Factor Ids",
+            "type": "array"
+          },
+          "row_observed_ms": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1024,
+            "minItems": 2,
+            "title": "Row Observed Ms",
+            "type": "array"
+          },
+          "row_received_ms": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1024,
+            "minItems": 2,
+            "title": "Row Received Ms",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "maxItems": 1024,
+            "minItems": 2,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "factor_ids",
+          "row_observed_ms",
+          "row_received_ms",
+          "values"
+        ],
+        "title": "DenseFundamentalMatrix",
+        "type": "object"
+      },
       "ExecutionFrictionReport": {
         "additionalProperties": false,
         "properties": {
@@ -1044,6 +1096,86 @@
         "title": "FoldBoundary",
         "type": "object"
       },
+      "FundamentalFactorSeries": {
+        "additionalProperties": false,
+        "properties": {
+          "factor_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Factor Id",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PointInTimeRecord"
+            },
+            "maxItems": 512,
+            "minItems": 2,
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "factor_id",
+          "records"
+        ],
+        "title": "FundamentalFactorSeries",
+        "type": "object"
+      },
+      "FundamentalTextObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "factor_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Factor Id",
+            "type": "string"
+          },
+          "observed_ms": {
+            "minimum": 0.0,
+            "title": "Observed Ms",
+            "type": "integer"
+          },
+          "published_ms": {
+            "minimum": 0.0,
+            "title": "Published Ms",
+            "type": "integer"
+          },
+          "received_ms": {
+            "minimum": 0.0,
+            "title": "Received Ms",
+            "type": "integer"
+          },
+          "structural_intensity": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": -1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structural Intensity"
+          },
+          "text_summary": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Text Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "factor_id",
+          "observed_ms",
+          "published_ms",
+          "received_ms",
+          "text_summary"
+        ],
+        "title": "FundamentalTextObservation",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1116,6 +1248,213 @@
           "primary_value"
         ],
         "title": "MicroModalObservation",
+        "type": "object"
+      },
+      "MultiFundamentalDynamicsReport": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_ms": {
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "causally_visible_steps": {
+            "title": "Causally Visible Steps",
+            "type": "integer"
+          },
+          "compliance_attestation": {
+            "$ref": "#/components/schemas/ComplianceAttestation"
+          },
+          "compute_latency_ms": {
+            "title": "Compute Latency Ms",
+            "type": "number"
+          },
+          "coupling_weight_matrix": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Coupling Weight Matrix",
+            "type": "array"
+          },
+          "cross_modal_text_coupling": {
+            "title": "Cross Modal Text Coupling",
+            "type": "number"
+          },
+          "effective_dynamical_rank": {
+            "title": "Effective Dynamical Rank",
+            "type": "number"
+          },
+          "eigen_mode_weights": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Eigen Mode Weights",
+            "type": "array"
+          },
+          "factor_order": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Factor Order",
+            "type": "array"
+          },
+          "future_items_masked": {
+            "title": "Future Items Masked",
+            "type": "integer"
+          },
+          "horizon_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Horizon Labels",
+            "type": "array"
+          },
+          "horizon_weight_matrix": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Horizon Weight Matrix",
+            "type": "array"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "singular_values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Singular Values",
+            "type": "array"
+          },
+          "spectral_radius": {
+            "title": "Spectral Radius",
+            "type": "number"
+          },
+          "status": {
+            "const": "PASS",
+            "title": "Status",
+            "type": "string"
+          },
+          "technical_dynamics_summary": {
+            "title": "Technical Dynamics Summary",
+            "type": "string"
+          },
+          "text_observations_fused": {
+            "title": "Text Observations Fused",
+            "type": "integer"
+          },
+          "weights_sha256": {
+            "title": "Weights Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "status",
+          "as_of_ms",
+          "factor_order",
+          "horizon_labels",
+          "causally_visible_steps",
+          "future_items_masked",
+          "text_observations_fused",
+          "coupling_weight_matrix",
+          "horizon_weight_matrix",
+          "eigen_mode_weights",
+          "singular_values",
+          "spectral_radius",
+          "effective_dynamical_rank",
+          "cross_modal_text_coupling",
+          "technical_dynamics_summary",
+          "weights_sha256",
+          "compute_latency_ms",
+          "compliance_attestation"
+        ],
+        "title": "MultiFundamentalDynamicsReport",
+        "type": "object"
+      },
+      "MultiFundamentalDynamicsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_ms": {
+            "minimum": 0.0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "caller_rights_attested": {
+            "default": false,
+            "title": "Caller Rights Attested",
+            "type": "boolean"
+          },
+          "dense_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DenseFundamentalMatrix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factor_series": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalFactorSeries"
+            },
+            "maxItems": 32,
+            "title": "Factor Series",
+            "type": "array"
+          },
+          "horizon_labels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Horizon Labels",
+            "type": "array"
+          },
+          "include_narrative_summary": {
+            "default": true,
+            "title": "Include Narrative Summary",
+            "type": "boolean"
+          },
+          "profile": {
+            "default": "standard",
+            "enum": [
+              "standard",
+              "deep"
+            ],
+            "title": "Profile",
+            "type": "string"
+          },
+          "source_id": {
+            "default": "byod_ephemeral",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "text_observations": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalTextObservation"
+            },
+            "maxItems": 64,
+            "title": "Text Observations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of_ms"
+        ],
+        "title": "MultiFundamentalDynamicsRequest",
         "type": "object"
       },
       "MultimodalDistillReport": {
@@ -2368,7 +2707,7 @@
     }
   },
   "info": {
-    "description": "Hosted MCP & REST gateway for point-in-time leakage verification, purged chronological splits, proprietary black-box multimodal stream distillation, non-directional execution friction diagnostics, and public-domain / BYOD causal data transport.",
+    "description": "Hosted MCP & REST gateway computing non-advisory multi-fundamental technical dynamics output matrix weights (directed coupling, horizon loading, and eigen-mode matrices) from heterogeneous text and numerical panels, plus point-in-time leakage verification, purged splits, multimodal stream distillation, and compliant data transport.",
     "title": "DistillMCP Commercial Gateway",
     "version": "0.1.0"
   },
@@ -2810,6 +3149,94 @@
           }
         },
         "summary": "Analyze Execution Friction"
+      }
+    },
+    "/v1/analysis/multifundamental-dynamics": {
+      "post": {
+        "operationId": "analyze_multifundamental_dynamics_v1_analysis_multifundamental_dynamics_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Payment-Receipt",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Payment-Receipt"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultiFundamentalDynamicsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiFundamentalDynamicsReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyze Multifundamental Dynamics"
       }
     },
     "/v1/analysis/multimodal-distill": {

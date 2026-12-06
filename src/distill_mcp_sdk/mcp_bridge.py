@@ -23,6 +23,8 @@ from .schemas import (
     ExecutionFrictionReport,
     ExecutionFrictionRequest,
     FoldBoundary,
+    MultiFundamentalDynamicsReport,
+    MultiFundamentalDynamicsRequest,
     MultimodalDistillReport,
     MultimodalDistillRequest,
     PointInTimeAuditReport,
@@ -66,6 +68,12 @@ def _preview_annotations(title: str) -> dict[str, Any]:
 
 def _local_preview_tools() -> list[dict[str, Any]]:
     return [
+        {
+            "name": "analyze_multifundamental_dynamics",
+            "description": "Static fixture preview for multi-fundamental technical dynamics output weight matrices.",
+            "annotations": _preview_annotations("Multi-Fundamental Dynamics Matrix Weights"),
+            "inputSchema": MultiFundamentalDynamicsRequest.model_json_schema(),
+        },
         {
             "name": "audit_point_in_time",
             "description": "Static fixture preview for point-in-time leakage auditing.",
@@ -383,6 +391,76 @@ class LocalDemoMcpServer:
                     positive_change_breadth=0.5,
                     effective_independent_n=float(len(cohort)),
                     panel_sha256=_canonical_sha256({"mode": "static-fixture-preview", "cohort": cohort}),
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "analyze_multifundamental_dynamics":
+                req = MultiFundamentalDynamicsRequest.model_validate(args)
+                ordered_ids: list[str] = []
+                if req.dense_matrix is not None:
+                    ordered_ids.extend(req.dense_matrix.factor_ids)
+                for fs in req.factor_series:
+                    if fs.factor_id not in ordered_ids:
+                        ordered_ids.append(fs.factor_id)
+                factor_order = list(dict.fromkeys(ordered_ids))
+                n = len(factor_order)
+                if n < 2:
+                    raise ValueError("At least 2 distinct factors required")
+
+                # Pure static placeholder matrices only (zero proprietary algorithms in public SDK).
+                k = min(4, n)
+                coupling_matrix = [[0.5 if r == c else 0.1 for c in range(n)] for r in range(n)]
+                horizon_matrix = [[0.25, 0.25, 0.25, 0.25] for _ in range(n)]
+                eigen_modes = [[1.0 if c == r else 0.0 for c in range(n)] for r in range(k)]
+                singular_vals = [round(1.0 / (idx + 1), 6) for idx in range(k)]
+
+                if req.dense_matrix is not None:
+                    visible_steps = sum(1 for t in req.dense_matrix.row_received_ms if t <= req.as_of_ms)
+                    future_numeric = sum(1 for t in req.dense_matrix.row_received_ms if t > req.as_of_ms)
+                else:
+                    visible_steps = min(
+                        sum(1 for r in fs.records if r.received_ms <= req.as_of_ms)
+                        for fs in req.factor_series
+                    )
+                    future_numeric = 0
+                future_numeric += sum(
+                    1
+                    for fs in req.factor_series
+                    for r in fs.records
+                    if r.received_ms > req.as_of_ms
+                )
+                future_text = sum(1 for t in req.text_observations if t.received_ms > req.as_of_ms)
+                fused_text = sum(
+                    1
+                    for t in req.text_observations
+                    if t.factor_id in factor_order and t.received_ms <= req.as_of_ms
+                )
+                summary = (
+                    "Static fixture preview: placeholder coupling, horizon, and mode weight matrices only; "
+                    "connect to hosted DistillMCP cloud for live multi-fundamental dynamics computation."
+                    if req.include_narrative_summary
+                    else ""
+                )
+                rep = MultiFundamentalDynamicsReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    status="PASS",
+                    as_of_ms=req.as_of_ms,
+                    factor_order=factor_order,
+                    horizon_labels=list(req.horizon_labels),
+                    causally_visible_steps=visible_steps,
+                    future_items_masked=future_numeric + future_text,
+                    text_observations_fused=fused_text,
+                    coupling_weight_matrix=coupling_matrix,
+                    horizon_weight_matrix=horizon_matrix,
+                    eigen_mode_weights=eigen_modes,
+                    singular_values=singular_vals,
+                    spectral_radius=round(min(0.9, 0.5 + 0.05 * (n - 1)), 6),
+                    effective_dynamical_rank=float(min(n, 2)),
+                    cross_modal_text_coupling=0.25 if fused_text > 0 else 0.0,
+                    technical_dynamics_summary=summary,
+                    weights_sha256=_canonical_sha256({"mode": "static-fixture-preview", "factors": factor_order}),
+                    compute_latency_ms=0.1,
                     compliance_attestation=_preview_attestation(req.source_id),
                 ).model_dump()
                 return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
