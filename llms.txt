@@ -1,36 +1,23 @@
-# DistillMCP
+# MFMAT (Multi-Fundamental Matrix)
 
-> Non-advisory multi-fundamental technical dynamics output weight matrices (numeric + causal text fusion), point-in-time causal auditing, purged walk-forward splits, proprietary black-box multimodal stream distillation, and compliant public-domain data transport for autonomous AI agents.
+> Apache-2.0 Python SDK, schemas, and MCP stdio bridge (`mfmat-sdk` v0.2.0) for reading signed micro-to-macro factor slope matrices (`mfmat.factor-matrix.v1`) and auditing non-personal UTC millisecond timestamps for point-in-time visibility (`audit_point_in_time`) and train/validation interval overlap (`audit_split_overlap`).
 
-## Why Agents & Pipelines Integrate DistillMCP
-- Outputs deterministic `N×N` coupling weight matrices, `N×4` horizon weights, and dynamical eigen-mode weights (`analyze_multifundamental_dynamics`) ready for downstream linear-algebra pipelines rather than raw unstructured prose.
-- Local examples estimate raw input size via compact JSON character count divided by four vs a fixed 180-token fixture (not a tokenizer measurement, hosted metric, or guaranteed net ROI) and demonstrate catching silent look-ahead and correlated agent echo-chamber leaks.
-- Free local static fixture preview works immediately with zero API keys via `python -m distill_mcp_sdk.mcp_bridge --demo-local`.
-- Hosted API (`https://api.distillmcp.dev`), sandbox keys (`dmcp_sandbox_demo`), generic x402 wallet interoperability, and [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030) automatic credit provisioning remain pending public approval and live production verification.
+## Key Capabilities & Boundaries
+- `get_factor_matrix` (`POST /v1/factors/matrix`): Returns `weights[h][m][f]` signed standardized slopes across release horizons, macro targets, and micro inputs with `micro_status` (`observed` | `stale` | `missing`), `micro_received_ms`, `train_label_counts`, `model_sha256`, and `panel_sha256`.
+- `audit_point_in_time` (`POST /v1/quality/point-in-time`): Verifies `observed_ms <= published_ms <= received_ms <= as_of_ms` across up to 1,000 non-personal timestamp rows (`<= 128 KiB`), returning aggregate counts only.
+- `audit_split_overlap` (`POST /v1/quality/split-overlap`): Verifies closed `[decision_ms, outcome_ms]` intervals across train and validation splits, embargo `[validation_start_ms - embargo_ms, validation_start_ms)`, and cross-split pair overlaps.
+- Zero-key local preview runs offline via `python -m mfmat_sdk.mcp_bridge --demo-local` using synthetic fixtures (`source_basis="synthetic"`).
+- Non-advisory statistical & data-hygiene utility: zero investment advice, zero portfolio weights, zero order routing, zero third-party data resale, and zero caller row retention.
 
-## Intellectual Property & Legal Boundary
-- Hosted Black-Box Engine: Core neural/causal distillation weights and algorithms remain strictly server-side; this repository contains thin client SDKs and schemas only.
-- Classification: Non-advisory mathematical and systems-engineering software utility.
-- Emits zero investment advice, asset picks, valuation targets, or directional execution signals.
-- Transports only verified public-domain government releases (`us_treasury_fiscal`, `cftc_cot`, `frb_announcements_meta`), `synthetic_benchmark`, and caller-owned ephemeral RAM-only inputs (`X-Data-Retention: ephemeral-no-training`).
-
-## Machine-Readable Schemas & Entrypoints
-- [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030)
-- [Funding Tiers & Public Roadmap](FUNDING_AND_ROADMAP.md)
-- [Public Benchmark Proof Endpoint](https://api.distillmcp.dev/v1/public/benchmark-proof)
+## Entrypoints & Machine-Readable Schemas
+- [Repository Overview (README.md)](README.md)
+- [Commercial & Enterprise Pilot Overview](COMMERCIAL_OVERVIEW.md)
+- [Legal & Regulatory Compliance Charter](COMPLIANCE.md)
+- [Commercial & OSS Terms Summary](TERMS_SUMMARY.md)
+- [Brand & Accessibility Guidelines](assets/brand/BRAND_GUIDELINES.md)
 - [MCP Registry Manifest (mcp.json)](mcp.json)
-- [Official MCP Registry Entry (server.json)](server.json)
+- [Official MCP Server Descriptor (server.json)](server.json)
+- [OpenAPI 3.1.0 Specification](schemas/openapi_v1.json)
+- [MCP Tools JSON Schema](schemas/mcp_tools_v1.json)
 - [A2A Agent Card Schema](schemas/agent_card_v1.json)
-- [OpenAPI v1 Schema](schemas/openapi_v1.json)
-- [MCP Tools v1 JSON Schema](schemas/mcp_tools_v1.json)
-- [Legal Compliance Charter](COMPLIANCE.md)
-- [Examples & Framework Cookbook](examples/README.md)
-- [Multi-Fundamental Output Matrix Weights Workflow](examples/multifundamental_matrix_weights_workflow.py)
-- [Catch Silent Look-Ahead Leak Example](examples/catch_silent_lookahead_leak.py)
-- [Catch Multi-Agent Echo Chamber Example](examples/catch_multi_agent_echo_chamber.py)
-- [Agent Token ROI Benchmark](examples/agent_token_roi_benchmark.py)
-- [OpenAI & Anthropic Tool Loop Example](examples/openai_anthropic_agent_tool_loop.py)
-- [Autonomous 402 Budget & Compliance Guard Example](examples/autonomous_402_budget_and_compliance_guard.py)
-- [Event Burst Shaper & Panel Hygiene Example](examples/event_burst_shaper_and_panel_hygiene.py)
-- [Walk-Forward Purged Splits Pipeline Example](examples/walk_forward_purged_splits_pipeline.py)
-- [Why DistillMCP vs Raw Third-Party APIs Example](examples/why_distillmcp_vs_raw_api.py)
+- [Runnable Offline Examples](examples/README.md)

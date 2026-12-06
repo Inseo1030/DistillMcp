@@ -1,2950 +1,511 @@
 {
   "components": {
     "schemas": {
-      "AgentConsensusAuditReport": {
+      "ErrorResponse": {
         "additionalProperties": false,
         "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "FactorMatrixRequest": {
+        "additionalProperties": false,
+        "description": "Empty JSON request object (`{}`) for `get_factor_matrix` / `POST /v1/factors/matrix`.",
+        "properties": {},
+        "title": "FactorMatrixRequest",
+        "type": "object"
+      },
+      "FactorMatrixSnapshot": {
+        "additionalProperties": false,
+        "description": "Published projection of one frozen micro-to-macro factor slope matrix (`mfmat.factor-matrix.v1`).",
+        "properties": {
           "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
             "title": "As Of Ms",
             "type": "integer"
           },
-          "audit_sha256": {
-            "title": "Audit Sha256",
+          "horizon_unit": {
+            "const": "release_steps",
+            "default": "release_steps",
+            "title": "Horizon Unit",
             "type": "string"
           },
-          "calibrated_weighting_active": {
-            "title": "Calibrated Weighting Active",
-            "type": "boolean"
-          },
-          "causally_valid_submissions": {
-            "title": "Causally Valid Submissions",
-            "type": "integer"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "conflicting_or_stale_dropped": {
-            "title": "Conflicting Or Stale Dropped",
-            "type": "integer"
-          },
-          "consensus_probabilities": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "title": "Consensus Probabilities",
-            "type": "object"
-          },
-          "consensus_status": {
-            "enum": [
-              "CONSENSUS_REACHED",
-              "ABSTAIN_INSUFFICIENT_INDEPENDENT_GROUPS",
-              "ABSTAIN_HIGH_ENTROPY"
-            ],
-            "title": "Consensus Status",
-            "type": "string"
-          },
-          "correlated_echo_dropped": {
-            "title": "Correlated Echo Dropped",
-            "type": "integer"
-          },
-          "effective_independent_ratio": {
-            "title": "Effective Independent Ratio",
-            "type": "number"
-          },
-          "independent_groups_used": {
+          "horizons": {
             "items": {
-              "type": "string"
-            },
-            "title": "Independent Groups Used",
-            "type": "array"
-          },
-          "normalized_entropy": {
-            "title": "Normalized Entropy",
-            "type": "number"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "total_submissions": {
-            "title": "Total Submissions",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "schema_version",
-          "consensus_status",
-          "as_of_ms",
-          "total_submissions",
-          "causally_valid_submissions",
-          "conflicting_or_stale_dropped",
-          "correlated_echo_dropped",
-          "independent_groups_used",
-          "calibrated_weighting_active",
-          "consensus_probabilities",
-          "normalized_entropy",
-          "effective_independent_ratio",
-          "audit_sha256",
-          "compliance_attestation"
-        ],
-        "title": "AgentConsensusAuditReport",
-        "type": "object"
-      },
-      "AgentConsensusAuditRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "hypothesis_labels": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 16,
-            "minItems": 2,
-            "title": "Hypothesis Labels",
-            "type": "array"
-          },
-          "max_normalized_entropy": {
-            "default": 0.92,
-            "exclusiveMinimum": 0.0,
-            "maximum": 1.0,
-            "title": "Max Normalized Entropy",
-            "type": "number"
-          },
-          "max_uncertainty": {
-            "default": 0.8,
-            "exclusiveMinimum": 0.0,
-            "maximum": 1.0,
-            "title": "Max Uncertainty",
-            "type": "number"
-          },
-          "min_independent_groups": {
-            "default": 2,
-            "maximum": 64.0,
-            "minimum": 2.0,
-            "title": "Min Independent Groups",
-            "type": "integer"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "submissions": {
-            "items": {
-              "$ref": "#/components/schemas/AgentOpinionSubmission"
-            },
-            "maxItems": 256,
-            "minItems": 1,
-            "title": "Submissions",
-            "type": "array"
-          },
-          "trust_profiles": {
-            "items": {
-              "$ref": "#/components/schemas/AgentTrustSpec"
-            },
-            "maxItems": 64,
-            "minItems": 1,
-            "title": "Trust Profiles",
-            "type": "array"
-          }
-        },
-        "required": [
-          "as_of_ms",
-          "trust_profiles",
-          "submissions"
-        ],
-        "title": "AgentConsensusAuditRequest",
-        "type": "object"
-      },
-      "AgentOpinionSubmission": {
-        "additionalProperties": false,
-        "properties": {
-          "agent_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Agent Id",
-            "type": "string"
-          },
-          "evidence_groups": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 32,
-            "title": "Evidence Groups",
-            "type": "array"
-          },
-          "evidence_ids": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 32,
-            "minItems": 1,
-            "title": "Evidence Ids",
-            "type": "array"
-          },
-          "expires_ms": {
-            "exclusiveMinimum": 0.0,
-            "title": "Expires Ms",
-            "type": "integer"
-          },
-          "logits": {
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 16,
-            "minItems": 2,
-            "title": "Logits",
-            "type": "array"
-          },
-          "observed_ms": {
-            "minimum": 0.0,
-            "title": "Observed Ms",
-            "type": "integer"
-          },
-          "published_ms": {
-            "minimum": 0.0,
-            "title": "Published Ms",
-            "type": "integer"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "uncertainty": {
-            "default": 0.2,
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Uncertainty",
-            "type": "number"
-          }
-        },
-        "required": [
-          "agent_id",
-          "logits",
-          "evidence_ids",
-          "observed_ms",
-          "published_ms",
-          "received_ms",
-          "expires_ms"
-        ],
-        "title": "AgentOpinionSubmission",
-        "type": "object"
-      },
-      "AgentTrustSpec": {
-        "additionalProperties": false,
-        "properties": {
-          "agent_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Agent Id",
-            "type": "string"
-          },
-          "calibrated_until_ms": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Calibrated Until Ms"
-          },
-          "reliability": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 1.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reliability"
-          },
-          "source_group": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Group",
-            "type": "string"
-          },
-          "temperature": {
-            "default": 1.0,
-            "maximum": 10.0,
-            "minimum": 0.05,
-            "title": "Temperature",
-            "type": "number"
-          }
-        },
-        "required": [
-          "agent_id",
-          "source_group"
-        ],
-        "title": "AgentTrustSpec",
-        "type": "object"
-      },
-      "ApiKeyMetadata": {
-        "additionalProperties": false,
-        "properties": {
-          "created_ns": {
-            "title": "Created Ns",
-            "type": "integer"
-          },
-          "key_id": {
-            "title": "Key Id",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "revoked": {
-            "title": "Revoked",
-            "type": "boolean"
-          },
-          "tenant_id": {
-            "title": "Tenant Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key_id",
-          "tenant_id",
-          "label",
-          "revoked",
-          "created_ns"
-        ],
-        "title": "ApiKeyMetadata",
-        "type": "object"
-      },
-      "ApiKeyRevokeRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "key_id": {
-            "maxLength": 64,
-            "minLength": 6,
-            "title": "Key Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key_id"
-        ],
-        "title": "ApiKeyRevokeRequest",
-        "type": "object"
-      },
-      "ApiKeyRotateRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "environment": {
-            "default": "live",
-            "enum": [
-              "live",
-              "test"
-            ],
-            "title": "Environment",
-            "type": "string"
-          },
-          "key_id": {
-            "maxLength": 64,
-            "minLength": 6,
-            "title": "Key Id",
-            "type": "string"
-          },
-          "label": {
-            "default": "rotated",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Label",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key_id"
-        ],
-        "title": "ApiKeyRotateRequest",
-        "type": "object"
-      },
-      "ComplianceAttestation": {
-        "additionalProperties": false,
-        "properties": {
-          "advisory_signals_present": {
-            "default": false,
-            "title": "Advisory Signals Present",
-            "type": "boolean"
-          },
-          "attribution": {
-            "title": "Attribution",
-            "type": "string"
-          },
-          "data_retention": {
-            "default": "ephemeral-no-training",
-            "title": "Data Retention",
-            "type": "string"
-          },
-          "legal_classification": {
-            "default": "non-advisory-statistical-analysis",
-            "title": "Legal Classification",
-            "type": "string"
-          },
-          "source_license_class": {
-            "title": "Source License Class",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_license_class",
-          "attribution"
-        ],
-        "title": "ComplianceAttestation",
-        "type": "object"
-      },
-      "CompliantSeriesFrame": {
-        "additionalProperties": false,
-        "properties": {
-          "causal_watermark_ms": {
-            "title": "Causal Watermark Ms",
-            "type": "integer"
-          },
-          "frame_sha256": {
-            "title": "Frame Sha256",
-            "type": "string"
-          },
-          "observed_ms": {
-            "title": "Observed Ms",
-            "type": "integer"
-          },
-          "published_ms": {
-            "title": "Published Ms",
-            "type": "integer"
-          },
-          "received_ms": {
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "series_id": {
-            "title": "Series Id",
-            "type": "string"
-          },
-          "value": {
-            "title": "Value",
-            "type": "number"
-          },
-          "vintage": {
-            "title": "Vintage",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "series_id",
-          "observed_ms",
-          "published_ms",
-          "received_ms",
-          "vintage",
-          "value",
-          "causal_watermark_ms",
-          "frame_sha256"
-        ],
-        "title": "CompliantSeriesFrame",
-        "type": "object"
-      },
-      "CompliantSeriesTransportRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "caller_records": {
-            "items": {
-              "$ref": "#/components/schemas/PointInTimeRecord"
-            },
-            "maxItems": 500,
-            "title": "Caller Records",
-            "type": "array"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "end_ms": {
-            "exclusiveMinimum": 0.0,
-            "title": "End Ms",
-            "type": "integer"
-          },
-          "limit": {
-            "default": 32,
-            "maximum": 500.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "type": "integer"
-          },
-          "series_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Series Id",
-            "type": "string"
-          },
-          "source_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "start_ms": {
-            "minimum": 0.0,
-            "title": "Start Ms",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "source_id",
-          "series_id",
-          "start_ms",
-          "end_ms",
-          "as_of_ms"
-        ],
-        "title": "CompliantSeriesTransportRequest",
-        "type": "object"
-      },
-      "CompliantSeriesTransportResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "attribution": {
-            "title": "Attribution",
-            "type": "string"
-          },
-          "batch_sha256": {
-            "title": "Batch Sha256",
-            "type": "string"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "frames": {
-            "items": {
-              "$ref": "#/components/schemas/CompliantSeriesFrame"
-            },
-            "title": "Frames",
-            "type": "array"
-          },
-          "frames_count": {
-            "title": "Frames Count",
-            "type": "integer"
-          },
-          "license_class": {
-            "title": "License Class",
-            "type": "string"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "series_id": {
-            "title": "Series Id",
-            "type": "string"
-          },
-          "source_id": {
-            "title": "Source Id",
-            "type": "string"
-          },
-          "source_url": {
-            "title": "Source Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "schema_version",
-          "source_id",
-          "series_id",
-          "license_class",
-          "attribution",
-          "source_url",
-          "as_of_ms",
-          "frames_count",
-          "frames",
-          "batch_sha256",
-          "compliance_attestation"
-        ],
-        "title": "CompliantSeriesTransportResponse",
-        "type": "object"
-      },
-      "CompressedStreamSlot": {
-        "additionalProperties": false,
-        "properties": {
-          "latest_value": {
-            "title": "Latest Value",
-            "type": "number"
-          },
-          "raw_event_count": {
-            "title": "Raw Event Count",
-            "type": "integer"
-          },
-          "signed_flow_imbalance": {
-            "title": "Signed Flow Imbalance",
-            "type": "number"
-          },
-          "slot_end_ms": {
-            "title": "Slot End Ms",
-            "type": "integer"
-          },
-          "slot_start_ms": {
-            "title": "Slot Start Ms",
-            "type": "integer"
-          },
-          "spread_bps": {
-            "title": "Spread Bps",
-            "type": "number"
-          },
-          "total_volume": {
-            "title": "Total Volume",
-            "type": "number"
-          },
-          "urgent_bypass_reason": {
-            "enum": [
-              "NONE",
-              "VALUE_JUMP",
-              "SPREAD_SHOCK",
-              "STRUCTURAL_RESET"
-            ],
-            "title": "Urgent Bypass Reason",
-            "type": "string"
-          },
-          "volume_weighted_value": {
-            "title": "Volume Weighted Value",
-            "type": "number"
-          }
-        },
-        "required": [
-          "slot_start_ms",
-          "slot_end_ms",
-          "raw_event_count",
-          "volume_weighted_value",
-          "latest_value",
-          "total_volume",
-          "signed_flow_imbalance",
-          "spread_bps",
-          "urgent_bypass_reason"
-        ],
-        "title": "CompressedStreamSlot",
-        "type": "object"
-      },
-      "CrossSectionalHygieneReport": {
-        "additionalProperties": false,
-        "properties": {
-          "active_cohort_ids": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Active Cohort Ids",
-            "type": "array"
-          },
-          "activity_hhi": {
-            "title": "Activity Hhi",
-            "type": "number"
-          },
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "cohort_turnover_ratio": {
-            "title": "Cohort Turnover Ratio",
-            "type": "number"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "cross_sectional_dispersion": {
-            "title": "Cross Sectional Dispersion",
-            "type": "number"
-          },
-          "effective_independent_n": {
-            "title": "Effective Independent N",
-            "type": "number"
-          },
-          "entities_evaluated": {
-            "title": "Entities Evaluated",
-            "type": "integer"
-          },
-          "future_bars_masked": {
-            "title": "Future Bars Masked",
-            "type": "integer"
-          },
-          "hygiene_status": {
-            "enum": [
-              "PASS",
-              "CONCENTRATION_ELEVATED",
-              "LOW_EFFECTIVE_SAMPLE"
-            ],
-            "title": "Hygiene Status",
-            "type": "string"
-          },
-          "panel_sha256": {
-            "title": "Panel Sha256",
-            "type": "string"
-          },
-          "positive_change_breadth": {
-            "title": "Positive Change Breadth",
-            "type": "number"
-          },
-          "revisions_deduplicated": {
-            "title": "Revisions Deduplicated",
-            "type": "integer"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          }
-        },
-        "required": [
-          "schema_version",
-          "hygiene_status",
-          "as_of_ms",
-          "entities_evaluated",
-          "future_bars_masked",
-          "revisions_deduplicated",
-          "active_cohort_ids",
-          "cohort_turnover_ratio",
-          "activity_hhi",
-          "cross_sectional_dispersion",
-          "positive_change_breadth",
-          "effective_independent_n",
-          "panel_sha256",
-          "compliance_attestation"
-        ],
-        "title": "CrossSectionalHygieneReport",
-        "type": "object"
-      },
-      "CrossSectionalHygieneRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "bars": {
-            "items": {
-              "$ref": "#/components/schemas/PanelEntityBar"
-            },
-            "maxItems": 2000,
-            "minItems": 4,
-            "title": "Bars",
-            "type": "array"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "hysteresis_buffer": {
-            "default": 12,
-            "maximum": 60.0,
-            "minimum": 2.0,
-            "title": "Hysteresis Buffer",
-            "type": "integer"
-          },
-          "previous_cohort_ids": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 50,
-            "title": "Previous Cohort Ids",
-            "type": "array"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "top_k": {
-            "default": 10,
-            "maximum": 50.0,
-            "minimum": 2.0,
-            "title": "Top K",
-            "type": "integer"
-          },
-          "trailing_window_ms": {
-            "default": 604800000,
-            "minimum": 1000.0,
-            "title": "Trailing Window Ms",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "as_of_ms",
-          "bars"
-        ],
-        "title": "CrossSectionalHygieneRequest",
-        "type": "object"
-      },
-      "DenseFundamentalMatrix": {
-        "additionalProperties": false,
-        "properties": {
-          "factor_ids": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 32,
-            "minItems": 2,
-            "title": "Factor Ids",
-            "type": "array"
-          },
-          "row_observed_ms": {
-            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
               "type": "integer"
             },
-            "maxItems": 1024,
-            "minItems": 2,
-            "title": "Row Observed Ms",
-            "type": "array"
-          },
-          "row_received_ms": {
-            "items": {
-              "type": "integer"
-            },
-            "maxItems": 1024,
-            "minItems": 2,
-            "title": "Row Received Ms",
-            "type": "array"
-          },
-          "values": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "maxItems": 1024,
-            "minItems": 2,
-            "title": "Values",
-            "type": "array"
-          }
-        },
-        "required": [
-          "factor_ids",
-          "row_observed_ms",
-          "row_received_ms",
-          "values"
-        ],
-        "title": "DenseFundamentalMatrix",
-        "type": "object"
-      },
-      "ExecutionFrictionReport": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "cooldown_active": {
-            "title": "Cooldown Active",
-            "type": "boolean"
-          },
-          "estimated_friction_bps": {
-            "title": "Estimated Friction Bps",
-            "type": "number"
-          },
-          "friction_state": {
-            "enum": [
-              "CLEAR",
-              "SPREAD_ELEVATED",
-              "IMBALANCE_STRESS",
-              "COOLDOWN_ACTIVE",
-              "LATENCY_DEGRADED"
-            ],
-            "title": "Friction State",
-            "type": "string"
-          },
-          "imbalance_stress_score": {
-            "title": "Imbalance Stress Score",
-            "type": "number"
-          },
-          "latency_budget_ok": {
-            "title": "Latency Budget Ok",
-            "type": "boolean"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "spread_bps": {
-            "title": "Spread Bps",
-            "type": "number"
-          }
-        },
-        "required": [
-          "schema_version",
-          "as_of_ms",
-          "spread_bps",
-          "estimated_friction_bps",
-          "imbalance_stress_score",
-          "friction_state",
-          "cooldown_active",
-          "latency_budget_ok",
-          "compliance_attestation"
-        ],
-        "title": "ExecutionFrictionReport",
-        "type": "object"
-      },
-      "ExecutionFrictionRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "ask_price": {
-            "exclusiveMinimum": 0.0,
-            "title": "Ask Price",
-            "type": "number"
-          },
-          "bid_price": {
-            "exclusiveMinimum": 0.0,
-            "title": "Bid Price",
-            "type": "number"
-          },
-          "book_imbalance": {
-            "maximum": 1.0,
-            "minimum": -1.0,
-            "title": "Book Imbalance",
-            "type": "number"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "cooldown_window_ms": {
-            "default": 1000,
-            "minimum": 1.0,
-            "title": "Cooldown Window Ms",
-            "type": "integer"
-          },
-          "fee_assumption_bps": {
-            "default": 10.0,
-            "maximum": 500.0,
-            "minimum": 0.0,
-            "title": "Fee Assumption Bps",
-            "type": "number"
-          },
-          "imbalance_alert_level": {
-            "default": 0.85,
-            "exclusiveMinimum": 0.0,
-            "maximum": 1.0,
-            "title": "Imbalance Alert Level",
-            "type": "number"
-          },
-          "last_event_ms": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Event Ms"
-          },
-          "max_latency_budget_us": {
-            "default": 50000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Max Latency Budget Us",
-            "type": "number"
-          },
-          "mid_price": {
-            "exclusiveMinimum": 0.0,
-            "title": "Mid Price",
-            "type": "number"
-          },
-          "observed_latency_us": {
-            "default": 500.0,
-            "minimum": 0.0,
-            "title": "Observed Latency Us",
-            "type": "number"
-          },
-          "signed_volume_imbalance": {
-            "maximum": 1.0,
-            "minimum": -1.0,
-            "title": "Signed Volume Imbalance",
-            "type": "number"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "spread_alert_bps": {
-            "default": 30.0,
-            "exclusiveMinimum": 0.0,
-            "maximum": 5000.0,
-            "title": "Spread Alert Bps",
-            "type": "number"
-          }
-        },
-        "required": [
-          "as_of_ms",
-          "mid_price",
-          "bid_price",
-          "ask_price",
-          "signed_volume_imbalance",
-          "book_imbalance"
-        ],
-        "title": "ExecutionFrictionRequest",
-        "type": "object"
-      },
-      "FoldBoundary": {
-        "additionalProperties": false,
-        "properties": {
-          "embargo_ms": {
-            "title": "Embargo Ms",
-            "type": "integer"
-          },
-          "end_ms": {
-            "title": "End Ms",
-            "type": "integer"
-          },
-          "fold_index": {
-            "title": "Fold Index",
-            "type": "integer"
-          },
-          "purge_ms": {
-            "title": "Purge Ms",
-            "type": "integer"
-          },
-          "purged_overlap_count": {
-            "title": "Purged Overlap Count",
-            "type": "integer"
-          },
-          "start_ms": {
-            "title": "Start Ms",
-            "type": "integer"
-          },
-          "test_count": {
-            "title": "Test Count",
-            "type": "integer"
-          },
-          "test_start_ms": {
-            "title": "Test Start Ms",
-            "type": "integer"
-          },
-          "train_count": {
-            "title": "Train Count",
-            "type": "integer"
-          },
-          "train_end_ms": {
-            "title": "Train End Ms",
-            "type": "integer"
-          },
-          "val_count": {
-            "title": "Val Count",
-            "type": "integer"
-          },
-          "val_end_ms": {
-            "title": "Val End Ms",
-            "type": "integer"
-          },
-          "val_start_ms": {
-            "title": "Val Start Ms",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "fold_index",
-          "start_ms",
-          "train_end_ms",
-          "val_start_ms",
-          "val_end_ms",
-          "test_start_ms",
-          "end_ms",
-          "purge_ms",
-          "embargo_ms",
-          "train_count",
-          "val_count",
-          "test_count",
-          "purged_overlap_count"
-        ],
-        "title": "FoldBoundary",
-        "type": "object"
-      },
-      "FundamentalFactorSeries": {
-        "additionalProperties": false,
-        "properties": {
-          "factor_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Factor Id",
-            "type": "string"
-          },
-          "records": {
-            "items": {
-              "$ref": "#/components/schemas/PointInTimeRecord"
-            },
-            "maxItems": 512,
-            "minItems": 2,
-            "title": "Records",
-            "type": "array"
-          }
-        },
-        "required": [
-          "factor_id",
-          "records"
-        ],
-        "title": "FundamentalFactorSeries",
-        "type": "object"
-      },
-      "FundamentalTextObservation": {
-        "additionalProperties": false,
-        "properties": {
-          "factor_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Factor Id",
-            "type": "string"
-          },
-          "observed_ms": {
-            "minimum": 0.0,
-            "title": "Observed Ms",
-            "type": "integer"
-          },
-          "published_ms": {
-            "minimum": 0.0,
-            "title": "Published Ms",
-            "type": "integer"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "structural_intensity": {
-            "anyOf": [
-              {
-                "maximum": 1.0,
-                "minimum": -1.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Structural Intensity"
-          },
-          "text_summary": {
-            "maxLength": 1024,
-            "minLength": 1,
-            "title": "Text Summary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "factor_id",
-          "observed_ms",
-          "published_ms",
-          "received_ms",
-          "text_summary"
-        ],
-        "title": "FundamentalTextObservation",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
-        "type": "object"
-      },
-      "MicroModalObservation": {
-        "additionalProperties": false,
-        "properties": {
-          "auxiliary_features": {
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 16,
-            "title": "Auxiliary Features",
-            "type": "array"
-          },
-          "book_imbalance": {
-            "default": 0.0,
-            "maximum": 1.0,
-            "minimum": -1.0,
-            "title": "Book Imbalance",
-            "type": "number"
-          },
-          "event_ms": {
-            "minimum": 0.0,
-            "title": "Event Ms",
-            "type": "integer"
-          },
-          "order_flow_imbalance": {
-            "default": 0.0,
-            "maximum": 1.0,
-            "minimum": -1.0,
-            "title": "Order Flow Imbalance",
-            "type": "number"
-          },
-          "primary_value": {
-            "exclusiveMinimum": 0.0,
-            "title": "Primary Value",
-            "type": "number"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "spread_bps": {
-            "default": 0.0,
-            "minimum": 0.0,
-            "title": "Spread Bps",
-            "type": "number"
-          },
-          "volume": {
-            "default": 0.0,
-            "minimum": 0.0,
-            "title": "Volume",
-            "type": "number"
-          }
-        },
-        "required": [
-          "received_ms",
-          "event_ms",
-          "primary_value"
-        ],
-        "title": "MicroModalObservation",
-        "type": "object"
-      },
-      "MultiFundamentalDynamicsReport": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "causally_visible_steps": {
-            "title": "Causally Visible Steps",
-            "type": "integer"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "compute_latency_ms": {
-            "title": "Compute Latency Ms",
-            "type": "number"
-          },
-          "coupling_weight_matrix": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "title": "Coupling Weight Matrix",
-            "type": "array"
-          },
-          "cross_modal_text_coupling": {
-            "title": "Cross Modal Text Coupling",
-            "type": "number"
-          },
-          "effective_dynamical_rank": {
-            "title": "Effective Dynamical Rank",
-            "type": "number"
-          },
-          "eigen_mode_weights": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "title": "Eigen Mode Weights",
-            "type": "array"
-          },
-          "factor_order": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Factor Order",
-            "type": "array"
-          },
-          "future_items_masked": {
-            "title": "Future Items Masked",
-            "type": "integer"
-          },
-          "horizon_labels": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Horizon Labels",
-            "type": "array"
-          },
-          "horizon_weight_matrix": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "title": "Horizon Weight Matrix",
-            "type": "array"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "singular_values": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Singular Values",
-            "type": "array"
-          },
-          "spectral_radius": {
-            "title": "Spectral Radius",
-            "type": "number"
-          },
-          "status": {
-            "const": "PASS",
-            "title": "Status",
-            "type": "string"
-          },
-          "technical_dynamics_summary": {
-            "title": "Technical Dynamics Summary",
-            "type": "string"
-          },
-          "text_observations_fused": {
-            "title": "Text Observations Fused",
-            "type": "integer"
-          },
-          "weights_sha256": {
-            "title": "Weights Sha256",
-            "type": "string"
-          }
-        },
-        "required": [
-          "schema_version",
-          "status",
-          "as_of_ms",
-          "factor_order",
-          "horizon_labels",
-          "causally_visible_steps",
-          "future_items_masked",
-          "text_observations_fused",
-          "coupling_weight_matrix",
-          "horizon_weight_matrix",
-          "eigen_mode_weights",
-          "singular_values",
-          "spectral_radius",
-          "effective_dynamical_rank",
-          "cross_modal_text_coupling",
-          "technical_dynamics_summary",
-          "weights_sha256",
-          "compute_latency_ms",
-          "compliance_attestation"
-        ],
-        "title": "MultiFundamentalDynamicsReport",
-        "type": "object"
-      },
-      "MultiFundamentalDynamicsRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "dense_matrix": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DenseFundamentalMatrix"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "factor_series": {
-            "items": {
-              "$ref": "#/components/schemas/FundamentalFactorSeries"
-            },
             "maxItems": 32,
-            "title": "Factor Series",
+            "minItems": 1,
+            "title": "Horizons",
             "type": "array"
           },
-          "horizon_labels": {
+          "macro_factors": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Macro Factors",
+            "type": "array"
+          },
+          "method": {
+            "const": "routed_affine_slopes",
+            "default": "routed_affine_slopes",
+            "title": "Method",
+            "type": "string"
+          },
+          "micro_factors": {
             "items": {
               "type": "string"
             },
             "maxItems": 4,
             "minItems": 4,
-            "title": "Horizon Labels",
+            "title": "Micro Factors",
             "type": "array"
           },
-          "include_narrative_summary": {
-            "default": true,
-            "title": "Include Narrative Summary",
-            "type": "boolean"
-          },
-          "profile": {
-            "default": "standard",
-            "enum": [
-              "standard",
-              "deep"
-            ],
-            "title": "Profile",
-            "type": "string"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "text_observations": {
+          "micro_received_ms": {
             "items": {
-              "$ref": "#/components/schemas/FundamentalTextObservation"
+              "anyOf": [
+                {
+                  "maximum": 253402300799999,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
-            "maxItems": 64,
-            "title": "Text Observations",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Micro Received Ms",
             "type": "array"
-          }
-        },
-        "required": [
-          "as_of_ms"
-        ],
-        "title": "MultiFundamentalDynamicsRequest",
-        "type": "object"
-      },
-      "MultimodalDistillReport": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
           },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "compute_latency_ms": {
-            "title": "Compute Latency Ms",
-            "type": "number"
-          },
-          "cross_modal_coherence": {
-            "title": "Cross Modal Coherence",
-            "type": "number"
-          },
-          "distilled_response_tokens": {
-            "title": "Distilled Response Tokens",
-            "type": "integer"
-          },
-          "horizon_band_weights": {
-            "additionalProperties": {
-              "type": "number"
+          "micro_status": {
+            "items": {
+              "enum": [
+                "observed",
+                "stale",
+                "missing"
+              ],
+              "type": "string"
             },
-            "title": "Horizon Band Weights",
-            "type": "object"
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Micro Status",
+            "type": "array"
           },
-          "observations_processed": {
-            "title": "Observations Processed",
-            "type": "integer"
+          "model_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Sha256",
+            "type": "string"
           },
-          "raw_estimated_llm_tokens": {
-            "title": "Raw Estimated Llm Tokens",
-            "type": "integer"
+          "normalization": {
+            "const": "training_zscore",
+            "default": "training_zscore",
+            "title": "Normalization",
+            "type": "string"
+          },
+          "panel_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Panel Sha256",
+            "type": "string"
+          },
+          "receipt_basis": {
+            "enum": [
+              "simulated_clock",
+              "recorded_receipt",
+              "archived_publication_time"
+            ],
+            "title": "Receipt Basis",
+            "type": "string"
           },
           "schema_version": {
+            "const": "mfmat.factor-matrix.v1",
+            "default": "mfmat.factor-matrix.v1",
             "title": "Schema Version",
             "type": "string"
           },
-          "state_entropy": {
-            "title": "State Entropy",
-            "type": "number"
-          },
-          "state_probabilities": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "title": "State Probabilities",
-            "type": "object"
-          },
-          "status": {
-            "const": "PASS",
-            "title": "Status",
-            "type": "string"
-          },
-          "summary_digest_sha256": {
-            "title": "Summary Digest Sha256",
-            "type": "string"
-          },
-          "summary_norm": {
-            "title": "Summary Norm",
-            "type": "number"
-          },
-          "token_compression_ratio": {
-            "title": "Token Compression Ratio",
-            "type": "number"
-          }
-        },
-        "required": [
-          "schema_version",
-          "status",
-          "as_of_ms",
-          "observations_processed",
-          "horizon_band_weights",
-          "state_probabilities",
-          "state_entropy",
-          "cross_modal_coherence",
-          "summary_norm",
-          "summary_digest_sha256",
-          "raw_estimated_llm_tokens",
-          "distilled_response_tokens",
-          "token_compression_ratio",
-          "compute_latency_ms",
-          "compliance_attestation"
-        ],
-        "title": "MultimodalDistillReport",
-        "type": "object"
-      },
-      "MultimodalDistillRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "macro_records": {
-            "items": {
-              "$ref": "#/components/schemas/PointInTimeRecord"
-            },
-            "maxItems": 1000,
-            "title": "Macro Records",
-            "type": "array"
-          },
-          "observations": {
-            "items": {
-              "$ref": "#/components/schemas/MicroModalObservation"
-            },
-            "maxItems": 1024,
-            "minItems": 4,
-            "title": "Observations",
-            "type": "array"
-          },
-          "profile": {
-            "default": "standard",
+          "source_basis": {
             "enum": [
-              "standard",
-              "deep"
+              "synthetic",
+              "operator_panel",
+              "bls_first_release"
             ],
-            "title": "Profile",
+            "title": "Source Basis",
             "type": "string"
           },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "as_of_ms",
-          "observations"
-        ],
-        "title": "MultimodalDistillRequest",
-        "type": "object"
-      },
-      "PanelEntityBar": {
-        "additionalProperties": false,
-        "properties": {
-          "activity_volume": {
-            "minimum": 0.0,
-            "title": "Activity Volume",
-            "type": "number"
-          },
-          "end_ms": {
-            "exclusiveMinimum": 0.0,
-            "title": "End Ms",
-            "type": "integer"
-          },
-          "entity_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Entity Id",
+          "target": {
+            "const": "standardized_forward_macro_change",
+            "default": "standardized_forward_macro_change",
+            "title": "Target",
             "type": "string"
           },
-          "metric_value": {
-            "exclusiveMinimum": 0.0,
-            "title": "Metric Value",
-            "type": "number"
-          },
-          "period_start_ms": {
-            "minimum": 0.0,
-            "title": "Period Start Ms",
-            "type": "integer"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "revision": {
-            "default": 1,
-            "minimum": 1.0,
-            "title": "Revision",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "entity_id",
-          "period_start_ms",
-          "end_ms",
-          "received_ms",
-          "metric_value",
-          "activity_volume"
-        ],
-        "title": "PanelEntityBar",
-        "type": "object"
-      },
-      "PlanSpecification": {
-        "additionalProperties": false,
-        "properties": {
-          "display_name": {
-            "title": "Display Name",
-            "type": "string"
-          },
-          "features": {
+          "train_label_counts": {
             "items": {
-              "type": "string"
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
             },
-            "title": "Features",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Train Label Counts",
             "type": "array"
           },
-          "max_observations_per_call": {
-            "title": "Max Observations Per Call",
+          "training_cutoff_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Training Cutoff Ms",
             "type": "integer"
           },
-          "monthly_price_krw": {
-            "title": "Monthly Price Krw",
+          "training_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Training Rows",
             "type": "integer"
           },
-          "monthly_price_usd": {
-            "title": "Monthly Price Usd",
-            "type": "number"
-          },
-          "monthly_quota_units": {
-            "title": "Monthly Quota Units",
-            "type": "integer"
-          },
-          "per_call_price_usd_micros": {
-            "title": "Per Call Price Usd Micros",
-            "type": "integer"
-          },
-          "rpm_limit": {
-            "title": "Rpm Limit",
-            "type": "integer"
-          },
-          "tier": {
-            "$ref": "#/components/schemas/PlanTier"
+          "weights": {
+            "items": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Weights",
+            "type": "array"
           }
         },
         "required": [
-          "tier",
-          "display_name",
-          "monthly_price_usd",
-          "monthly_price_krw",
-          "monthly_quota_units",
-          "max_observations_per_call",
-          "rpm_limit",
-          "per_call_price_usd_micros",
-          "features"
+          "source_basis",
+          "receipt_basis",
+          "model_sha256",
+          "panel_sha256",
+          "as_of_ms",
+          "training_cutoff_ms",
+          "training_rows",
+          "horizons",
+          "macro_factors",
+          "micro_factors",
+          "micro_status",
+          "micro_received_ms",
+          "train_label_counts",
+          "weights"
         ],
-        "title": "PlanSpecification",
+        "title": "FactorMatrixSnapshot",
         "type": "object"
-      },
-      "PlanTier": {
-        "enum": [
-          "free_sandbox",
-          "agent_metered",
-          "pro_saas",
-          "enterprise_hybrid"
-        ],
-        "title": "PlanTier",
-        "type": "string"
       },
       "PointInTimeAuditReport": {
         "additionalProperties": false,
+        "description": "Aggregate-only timestamp visibility report.",
         "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
+          "future_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Future Rows",
             "type": "integer"
           },
-          "audit_status": {
-            "enum": [
-              "PASS",
-              "LEAKAGE_DETECTED"
-            ],
-            "title": "Audit Status",
-            "type": "string"
-          },
-          "causally_visible_records": {
-            "title": "Causally Visible Records",
+          "invalid_order_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Invalid Order Rows",
             "type": "integer"
           },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
           },
-          "future_records_masked": {
-            "title": "Future Records Masked",
+          "total_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Total Rows",
             "type": "integer"
           },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "series_summaries": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/SeriesAuditSummary"
-            },
-            "title": "Series Summaries",
-            "type": "object"
-          },
-          "snapshot_sha256": {
-            "title": "Snapshot Sha256",
-            "type": "string"
-          },
-          "total_records_submitted": {
-            "title": "Total Records Submitted",
+          "visible_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Visible Rows",
             "type": "integer"
-          },
-          "violations": {
-            "items": {
-              "$ref": "#/components/schemas/PointInTimeViolation"
-            },
-            "title": "Violations",
-            "type": "array"
           }
         },
         "required": [
-          "schema_version",
-          "audit_status",
-          "as_of_ms",
-          "total_records_submitted",
-          "causally_visible_records",
-          "future_records_masked",
-          "violations",
-          "series_summaries",
-          "snapshot_sha256",
-          "compliance_attestation"
+          "total_rows",
+          "visible_rows",
+          "future_rows",
+          "invalid_order_rows",
+          "passed"
         ],
         "title": "PointInTimeAuditReport",
         "type": "object"
       },
       "PointInTimeAuditRequest": {
+        "$defs": {
+          "PointInTimeRow": {
+            "additionalProperties": false,
+            "description": "Non-personal UTC millisecond clocks for one observation.",
+            "properties": {
+              "observed_ms": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Observed Ms",
+                "type": "integer"
+              },
+              "published_ms": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Published Ms",
+                "type": "integer"
+              },
+              "received_ms": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Received Ms",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "observed_ms",
+              "published_ms",
+              "received_ms"
+            ],
+            "title": "PointInTimeRow",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
+        "description": "Input contract for `audit_point_in_time` / `POST /v1/quality/point-in-time`.",
         "properties": {
           "as_of_ms": {
-            "minimum": 0.0,
+            "maximum": 253402300799999,
+            "minimum": 0,
             "title": "As Of Ms",
             "type": "integer"
           },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "records": {
+          "rows": {
             "items": {
-              "$ref": "#/components/schemas/PointInTimeRecord"
+              "$ref": "#/$defs/PointInTimeRow"
             },
-            "maxItems": 5000,
+            "maxItems": 1000,
             "minItems": 1,
-            "title": "Records",
+            "title": "Rows",
             "type": "array"
           },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
+          "source_basis": {
+            "enum": [
+              "synthetic",
+              "authorized"
+            ],
+            "title": "Source Basis",
             "type": "string"
           }
         },
         "required": [
+          "source_basis",
           "as_of_ms",
-          "records"
+          "rows"
         ],
         "title": "PointInTimeAuditRequest",
         "type": "object"
       },
-      "PointInTimeRecord": {
+      "SplitOverlapAuditReport": {
         "additionalProperties": false,
+        "description": "Aggregate-only train/validation boundary, embargo, and interval overlap report.",
         "properties": {
-          "min_release_lag_ms": {
-            "default": 0,
-            "minimum": 0.0,
-            "title": "Min Release Lag Ms",
+          "invalid_train_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Invalid Train Rows",
             "type": "integer"
           },
-          "observed_ms": {
-            "minimum": 0.0,
-            "title": "Observed Ms",
+          "invalid_validation_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Invalid Validation Rows",
             "type": "integer"
           },
-          "period_start_ms": {
-            "minimum": 0.0,
-            "title": "Period Start Ms",
+          "overlap_pairs": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Overlap Pairs",
             "type": "integer"
           },
-          "published_ms": {
-            "minimum": 0.0,
-            "title": "Published Ms",
-            "type": "integer"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "revisable": {
-            "default": false,
-            "title": "Revisable",
+          "passed": {
+            "title": "Passed",
             "type": "boolean"
           },
-          "series_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Series Id",
-            "type": "string"
+          "train_boundary_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Train Boundary Rows",
+            "type": "integer"
           },
-          "value": {
-            "title": "Value",
-            "type": "number"
+          "train_embargo_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Train Embargo Rows",
+            "type": "integer"
           },
-          "vintage": {
-            "default": 1,
-            "minimum": 1.0,
-            "title": "Vintage",
+          "train_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Train Rows",
+            "type": "integer"
+          },
+          "validation_boundary_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Validation Boundary Rows",
+            "type": "integer"
+          },
+          "validation_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Validation Rows",
             "type": "integer"
           }
         },
         "required": [
-          "series_id",
-          "period_start_ms",
-          "observed_ms",
-          "published_ms",
-          "received_ms",
-          "value"
+          "train_rows",
+          "validation_rows",
+          "invalid_train_rows",
+          "invalid_validation_rows",
+          "train_boundary_rows",
+          "train_embargo_rows",
+          "validation_boundary_rows",
+          "overlap_pairs",
+          "passed"
         ],
-        "title": "PointInTimeRecord",
+        "title": "SplitOverlapAuditReport",
         "type": "object"
       },
-      "PointInTimeViolation": {
-        "additionalProperties": false,
-        "properties": {
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          },
-          "index": {
-            "title": "Index",
-            "type": "integer"
-          },
-          "series_id": {
-            "title": "Series Id",
-            "type": "string"
-          },
-          "vintage": {
-            "title": "Vintage",
-            "type": "integer"
-          },
-          "violation_type": {
-            "title": "Violation Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "index",
-          "series_id",
-          "vintage",
-          "violation_type",
-          "detail"
-        ],
-        "title": "PointInTimeViolation",
-        "type": "object"
-      },
-      "PricingCatalogResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "data_retention": {
-            "title": "Data Retention",
-            "type": "string"
-          },
-          "github_sponsors_url": {
-            "default": "https://github.com/sponsors/Inseo1030",
-            "title": "Github Sponsors Url",
-            "type": "string"
-          },
-          "legal_classification": {
-            "title": "Legal Classification",
-            "type": "string"
-          },
-          "plans": {
-            "items": {
-              "$ref": "#/components/schemas/PlanSpecification"
+      "SplitOverlapAuditRequest": {
+        "$defs": {
+          "SplitSpanRow": {
+            "additionalProperties": false,
+            "description": "Closed `[decision_ms, outcome_ms]` interval in UTC milliseconds.",
+            "properties": {
+              "decision_ms": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Decision Ms",
+                "type": "integer"
+              },
+              "outcome_ms": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Outcome Ms",
+                "type": "integer"
+              }
             },
-            "title": "Plans",
-            "type": "array"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "sponsor_tiers": {
-            "items": {
-              "$ref": "#/components/schemas/SponsorTierSpec"
-            },
-            "title": "Sponsor Tiers",
-            "type": "array"
-          }
-        },
-        "required": [
-          "schema_version",
-          "legal_classification",
-          "data_retention",
-          "plans"
-        ],
-        "title": "PricingCatalogResponse",
-        "type": "object"
-      },
-      "PurgedSplitReport": {
-        "additionalProperties": false,
-        "properties": {
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "folds": {
-            "items": {
-              "$ref": "#/components/schemas/FoldBoundary"
-            },
-            "title": "Folds",
-            "type": "array"
-          },
-          "manifest_sha256": {
-            "title": "Manifest Sha256",
-            "type": "string"
-          },
-          "mode": {
-            "enum": [
-              "expanding",
-              "rolling"
+            "required": [
+              "decision_ms",
+              "outcome_ms"
             ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "n_folds": {
-            "title": "N Folds",
-            "type": "integer"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "status": {
-            "const": "PASS",
-            "title": "Status",
-            "type": "string"
-          },
-          "total_spans_submitted": {
-            "title": "Total Spans Submitted",
-            "type": "integer"
+            "title": "SplitSpanRow",
+            "type": "object"
           }
         },
-        "required": [
-          "schema_version",
-          "status",
-          "mode",
-          "n_folds",
-          "total_spans_submitted",
-          "folds",
-          "manifest_sha256",
-          "compliance_attestation"
-        ],
-        "title": "PurgedSplitReport",
-        "type": "object"
-      },
-      "PurgedSplitRequest": {
         "additionalProperties": false,
+        "description": "Input contract for `audit_split_overlap` / `POST /v1/quality/split-overlap`.",
         "properties": {
           "embargo_ms": {
-            "minimum": 0.0,
+            "maximum": 253402300799999,
+            "minimum": 0,
             "title": "Embargo Ms",
             "type": "integer"
           },
-          "end_ms": {
-            "exclusiveMinimum": 0.0,
-            "title": "End Ms",
-            "type": "integer"
-          },
-          "mode": {
-            "default": "expanding",
+          "source_basis": {
             "enum": [
-              "expanding",
-              "rolling"
+              "synthetic",
+              "authorized"
             ],
-            "title": "Mode",
+            "title": "Source Basis",
             "type": "string"
           },
-          "n_folds": {
-            "default": 3,
-            "maximum": 24.0,
-            "minimum": 1.0,
-            "title": "N Folds",
-            "type": "integer"
-          },
-          "purge_ms": {
-            "minimum": 0.0,
-            "title": "Purge Ms",
-            "type": "integer"
-          },
-          "spans": {
+          "train": {
             "items": {
-              "$ref": "#/components/schemas/TransitionSpan"
+              "$ref": "#/$defs/SplitSpanRow"
             },
-            "maxItems": 5000,
-            "title": "Spans",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Train",
             "type": "array"
           },
-          "start_ms": {
-            "minimum": 0.0,
-            "title": "Start Ms",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "start_ms",
-          "end_ms",
-          "purge_ms",
-          "embargo_ms"
-        ],
-        "title": "PurgedSplitRequest",
-        "type": "object"
-      },
-      "SeriesAuditSummary": {
-        "additionalProperties": false,
-        "properties": {
-          "age_ms": {
-            "title": "Age Ms",
-            "type": "integer"
-          },
-          "latest_observed_ms": {
-            "title": "Latest Observed Ms",
-            "type": "integer"
-          },
-          "latest_published_ms": {
-            "title": "Latest Published Ms",
-            "type": "integer"
-          },
-          "latest_received_ms": {
-            "title": "Latest Received Ms",
-            "type": "integer"
-          },
-          "latest_vintage": {
-            "title": "Latest Vintage",
-            "type": "integer"
-          },
-          "revision_delta": {
-            "title": "Revision Delta",
-            "type": "number"
-          },
-          "series_id": {
-            "title": "Series Id",
-            "type": "string"
-          },
-          "visible_observations": {
-            "title": "Visible Observations",
-            "type": "integer"
-          },
-          "z_score": {
-            "title": "Z Score",
-            "type": "number"
-          }
-        },
-        "required": [
-          "series_id",
-          "visible_observations",
-          "latest_observed_ms",
-          "latest_published_ms",
-          "latest_received_ms",
-          "latest_vintage",
-          "revision_delta",
-          "age_ms",
-          "z_score"
-        ],
-        "title": "SeriesAuditSummary",
-        "type": "object"
-      },
-      "SpendCapUpdateRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "daily_spend_cap_usd_micros": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Daily Spend Cap Usd Micros"
-          }
-        },
-        "title": "SpendCapUpdateRequest",
-        "type": "object"
-      },
-      "SponsorTierSpec": {
-        "additionalProperties": false,
-        "properties": {
-          "auto_plan": {
-            "$ref": "#/components/schemas/PlanTier"
-          },
-          "billing_cadence": {
-            "enum": [
-              "one_time",
-              "monthly"
-            ],
-            "title": "Billing Cadence",
-            "type": "string"
-          },
-          "included_credit_usd_micros": {
-            "title": "Included Credit Usd Micros",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "perks": {
+          "validation": {
             "items": {
-              "type": "string"
+              "$ref": "#/$defs/SplitSpanRow"
             },
-            "title": "Perks",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Validation",
             "type": "array"
           },
-          "price_usd": {
-            "title": "Price Usd",
-            "type": "number"
-          },
-          "tier_id": {
-            "title": "Tier Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tier_id",
-          "name",
-          "billing_cadence",
-          "price_usd",
-          "auto_plan",
-          "included_credit_usd_micros",
-          "perks"
-        ],
-        "title": "SponsorTierSpec",
-        "type": "object"
-      },
-      "StreamBurstCompressReport": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "batch_sha256": {
-            "title": "Batch Sha256",
-            "type": "string"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "compressed_slot_count": {
-            "title": "Compressed Slot Count",
-            "type": "integer"
-          },
-          "distilled_response_tokens": {
-            "title": "Distilled Response Tokens",
-            "type": "integer"
-          },
-          "frame_compression_ratio": {
-            "title": "Frame Compression Ratio",
-            "type": "number"
-          },
-          "raw_estimated_llm_tokens": {
-            "title": "Raw Estimated Llm Tokens",
-            "type": "integer"
-          },
-          "raw_events_processed": {
-            "title": "Raw Events Processed",
-            "type": "integer"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "slots": {
-            "items": {
-              "$ref": "#/components/schemas/CompressedStreamSlot"
-            },
-            "title": "Slots",
-            "type": "array"
-          },
-          "status": {
-            "const": "PASS",
-            "title": "Status",
-            "type": "string"
-          },
-          "token_compression_ratio": {
-            "title": "Token Compression Ratio",
-            "type": "number"
-          },
-          "urgent_bypass_count": {
-            "title": "Urgent Bypass Count",
+          "validation_start_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Validation Start Ms",
             "type": "integer"
           }
         },
         "required": [
-          "schema_version",
-          "status",
-          "as_of_ms",
-          "raw_events_processed",
-          "compressed_slot_count",
-          "urgent_bypass_count",
-          "frame_compression_ratio",
-          "raw_estimated_llm_tokens",
-          "distilled_response_tokens",
-          "token_compression_ratio",
-          "slots",
-          "batch_sha256",
-          "compliance_attestation"
+          "source_basis",
+          "validation_start_ms",
+          "embargo_ms",
+          "train",
+          "validation"
         ],
-        "title": "StreamBurstCompressReport",
+        "title": "SplitOverlapAuditRequest",
         "type": "object"
-      },
-      "StreamBurstCompressRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "as_of_ms": {
-            "minimum": 0.0,
-            "title": "As Of Ms",
-            "type": "integer"
-          },
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "events": {
-            "items": {
-              "$ref": "#/components/schemas/StreamBurstEvent"
-            },
-            "maxItems": 2000,
-            "minItems": 2,
-            "title": "Events",
-            "type": "array"
-          },
-          "jump_bypass_bps": {
-            "default": 10.0,
-            "exclusiveMinimum": 0.0,
-            "maximum": 5000.0,
-            "title": "Jump Bypass Bps",
-            "type": "number"
-          },
-          "slot_window_ms": {
-            "default": 100,
-            "maximum": 60000.0,
-            "minimum": 5.0,
-            "title": "Slot Window Ms",
-            "type": "integer"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "spread_bypass_bps": {
-            "default": 20.0,
-            "exclusiveMinimum": 0.0,
-            "maximum": 5000.0,
-            "title": "Spread Bypass Bps",
-            "type": "number"
-          }
-        },
-        "required": [
-          "as_of_ms",
-          "events"
-        ],
-        "title": "StreamBurstCompressRequest",
-        "type": "object"
-      },
-      "StreamBurstEvent": {
-        "additionalProperties": false,
-        "properties": {
-          "ask_value": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ask Value"
-          },
-          "bid_value": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bid Value"
-          },
-          "book_imbalance": {
-            "anyOf": [
-              {
-                "maximum": 1.0,
-                "minimum": -1.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Book Imbalance"
-          },
-          "event_ms": {
-            "minimum": 0.0,
-            "title": "Event Ms",
-            "type": "integer"
-          },
-          "event_volume": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Event Volume"
-          },
-          "primary_value": {
-            "exclusiveMinimum": 0.0,
-            "title": "Primary Value",
-            "type": "number"
-          },
-          "received_ms": {
-            "minimum": 0.0,
-            "title": "Received Ms",
-            "type": "integer"
-          },
-          "structural_reset_id": {
-            "anyOf": [
-              {
-                "maxLength": 64,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Structural Reset Id"
-          }
-        },
-        "required": [
-          "event_ms",
-          "received_ms",
-          "primary_value"
-        ],
-        "title": "StreamBurstEvent",
-        "type": "object"
-      },
-      "TransitionSpan": {
-        "additionalProperties": false,
-        "properties": {
-          "decision_ms": {
-            "minimum": 0.0,
-            "title": "Decision Ms",
-            "type": "integer"
-          },
-          "outcome_ms": {
-            "minimum": 0.0,
-            "title": "Outcome Ms",
-            "type": "integer"
-          },
-          "sample_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Sample Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "sample_id",
-          "decision_ms",
-          "outcome_ms"
-        ],
-        "title": "TransitionSpan",
-        "type": "object"
-      },
-      "UsageReport": {
-        "additionalProperties": false,
-        "properties": {
-          "billing_month": {
-            "title": "Billing Month",
-            "type": "string"
-          },
-          "credit_balance_usd_micros": {
-            "title": "Credit Balance Usd Micros",
-            "type": "integer"
-          },
-          "daily_charged_usd_micros": {
-            "default": 0,
-            "title": "Daily Charged Usd Micros",
-            "type": "integer"
-          },
-          "daily_spend_cap_usd_micros": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Daily Spend Cap Usd Micros"
-          },
-          "monthly_quota_units": {
-            "title": "Monthly Quota Units",
-            "type": "integer"
-          },
-          "plan": {
-            "$ref": "#/components/schemas/PlanTier"
-          },
-          "remaining_quota_units": {
-            "title": "Remaining Quota Units",
-            "type": "integer"
-          },
-          "tenant_id": {
-            "title": "Tenant Id",
-            "type": "string"
-          },
-          "total_tokens_saved_estimate": {
-            "title": "Total Tokens Saved Estimate",
-            "type": "integer"
-          },
-          "units_used": {
-            "title": "Units Used",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "tenant_id",
-          "plan",
-          "billing_month",
-          "units_used",
-          "monthly_quota_units",
-          "remaining_quota_units",
-          "credit_balance_usd_micros",
-          "total_tokens_saved_estimate"
-        ],
-        "title": "UsageReport",
-        "type": "object"
-      },
-      "ValidationCertificateRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "caller_rights_attested": {
-            "default": false,
-            "title": "Caller Rights Attested",
-            "type": "boolean"
-          },
-          "model_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Model Id",
-            "type": "string"
-          },
-          "sealed_test_evaluations": {
-            "default": 1,
-            "minimum": 1.0,
-            "title": "Sealed Test Evaluations",
-            "type": "integer"
-          },
-          "source_id": {
-            "default": "byod_ephemeral",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Id",
-            "type": "string"
-          },
-          "split_manifest_sha256": {
-            "maxLength": 128,
-            "minLength": 16,
-            "title": "Split Manifest Sha256",
-            "type": "string"
-          },
-          "train_end_ms": {
-            "minimum": 0.0,
-            "title": "Train End Ms",
-            "type": "integer"
-          },
-          "train_feature_rows": {
-            "items": {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                }
-              ],
-              "type": "array"
-            },
-            "maxItems": 2000,
-            "minItems": 2,
-            "title": "Train Feature Rows",
-            "type": "array"
-          },
-          "val_max_drawdown": {
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Val Max Drawdown",
-            "type": "number"
-          }
-        },
-        "required": [
-          "model_id",
-          "split_manifest_sha256",
-          "train_end_ms",
-          "train_feature_rows",
-          "val_max_drawdown"
-        ],
-        "title": "ValidationCertificateRequest",
-        "type": "object"
-      },
-      "ValidationCertificateResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "certificate_hmac_sha256": {
-            "title": "Certificate Hmac Sha256",
-            "type": "string"
-          },
-          "certificate_id": {
-            "title": "Certificate Id",
-            "type": "string"
-          },
-          "compliance_attestation": {
-            "$ref": "#/components/schemas/ComplianceAttestation"
-          },
-          "issued_at_ms": {
-            "title": "Issued At Ms",
-            "type": "integer"
-          },
-          "model_id": {
-            "title": "Model Id",
-            "type": "string"
-          },
-          "normalizer_sha256": {
-            "title": "Normalizer Sha256",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "schema_version": {
-            "title": "Schema Version",
-            "type": "string"
-          },
-          "sealed_test_evaluations": {
-            "title": "Sealed Test Evaluations",
-            "type": "integer"
-          },
-          "split_manifest_sha256": {
-            "title": "Split Manifest Sha256",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "PASS",
-              "REJECTED"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "val_max_drawdown": {
-            "title": "Val Max Drawdown",
-            "type": "number"
-          }
-        },
-        "required": [
-          "schema_version",
-          "certificate_id",
-          "status",
-          "reason",
-          "model_id",
-          "normalizer_sha256",
-          "split_manifest_sha256",
-          "sealed_test_evaluations",
-          "val_max_drawdown",
-          "issued_at_ms",
-          "certificate_hmac_sha256",
-          "compliance_attestation"
-        ],
-        "title": "ValidationCertificateResponse",
-        "type": "object"
-      },
-      "ValidationError": {
-        "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError",
-        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
   "info": {
-    "description": "Hosted MCP & REST gateway computing non-advisory multi-fundamental technical dynamics output matrix weights (directed coupling, horizon loading, and eigen-mode matrices) from heterogeneous text and numerical panels, plus point-in-time leakage verification, purged splits, multimodal stream distillation, and compliant data transport.",
-    "title": "DistillMCP Commercial Gateway",
-    "version": "0.1.0"
+    "description": "Non-advisory REST v1 contract for serving frozen micro-to-macro factor slope snapshots (mfmat.factor-matrix.v1) and deterministic timestamp hygiene audits.",
+    "license": {
+      "identifier": "Apache-2.0",
+      "name": "Apache-2.0 (SDK & Schemas)"
+    },
+    "title": "MFMAT \u2014 Multi-Fundamental Matrix & Point-in-Time Timing API",
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
-    "/.well-known/agent-card.json": {
-      "get": {
-        "operationId": "well_known_agent_card__well_known_agent_card_json_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Well Known Agent Card  Well Known Agent Card Json Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Well Known Agent Card"
-      }
-    },
-    "/.well-known/mcp.json": {
-      "get": {
-        "operationId": "well_known_mcp__well_known_mcp_json_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Well Known Mcp  Well Known Mcp Json Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Well Known Mcp"
-      }
-    },
-    "/healthz": {
-      "get": {
-        "operationId": "healthz_healthz_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Healthz Healthz Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Healthz"
-      }
-    },
-    "/llms.txt": {
-      "get": {
-        "operationId": "llms_txt_llms_txt_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Llms Txt"
-      }
-    },
-    "/mcp": {
+    "/v1/factors/matrix": {
       "post": {
-        "operationId": "mcp_endpoint_mcp_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Mcp Endpoint"
-      }
-    },
-    "/readyz": {
-      "get": {
-        "operationId": "readyz_readyz_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Readyz Readyz Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Readyz"
-      }
-    },
-    "/v1/analysis/agent-consensus": {
-      "post": {
-        "operationId": "analyze_agent_consensus_v1_analysis_agent_consensus_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
+        "operationId": "get_factor_matrix",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgentConsensusAuditRequest"
+                "$ref": "#/components/schemas/FactorMatrixRequest"
               }
             }
           },
@@ -2955,431 +516,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AgentConsensusAuditReport"
+                  "$ref": "#/components/schemas/FactorMatrixSnapshot"
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Validated factor matrix snapshot"
+          },
+          "401": {
+            "description": "Bearer authentication required"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "Expected empty JSON object {}"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "503": {
+            "description": "Matrix snapshot or service unavailable"
           }
         },
-        "summary": "Analyze Agent Consensus"
+        "summary": "Read the published frozen micro-to-macro factor slope matrix"
       }
     },
-    "/v1/analysis/cross-sectional-hygiene": {
+    "/v1/quality/point-in-time": {
       "post": {
-        "operationId": "analyze_cross_sectional_hygiene_v1_analysis_cross_sectional_hygiene_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CrossSectionalHygieneRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CrossSectionalHygieneReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Analyze Cross Sectional Hygiene"
-      }
-    },
-    "/v1/analysis/execution-friction": {
-      "post": {
-        "operationId": "analyze_execution_friction_v1_analysis_execution_friction_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ExecutionFrictionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExecutionFrictionReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Analyze Execution Friction"
-      }
-    },
-    "/v1/analysis/multifundamental-dynamics": {
-      "post": {
-        "operationId": "analyze_multifundamental_dynamics_v1_analysis_multifundamental_dynamics_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MultiFundamentalDynamicsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MultiFundamentalDynamicsReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Analyze Multifundamental Dynamics"
-      }
-    },
-    "/v1/analysis/multimodal-distill": {
-      "post": {
-        "operationId": "analyze_multimodal_distill_v1_analysis_multimodal_distill_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MultimodalDistillRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MultimodalDistillReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Analyze Multimodal Distill"
-      }
-    },
-    "/v1/analysis/point-in-time": {
-      "post": {
-        "operationId": "analyze_point_in_time_v1_analysis_point_in_time_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
+        "operationId": "audit_point_in_time",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3399,80 +560,29 @@
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Aggregate point-in-time audit report"
+          },
+          "401": {
+            "description": "Bearer authentication required"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "Invalid audit input"
+          },
+          "429": {
+            "description": "Rate limit reached"
           }
         },
-        "summary": "Analyze Point In Time"
+        "summary": "Audit non-personal UTC millisecond timestamp order and cutoff visibility"
       }
     },
-    "/v1/analysis/purged-splits": {
+    "/v1/quality/split-overlap": {
       "post": {
-        "operationId": "analyze_purged_splits_v1_analysis_purged_splits_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
+        "operationId": "audit_split_overlap",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PurgedSplitRequest"
+                "$ref": "#/components/schemas/SplitOverlapAuditRequest"
               }
             }
           },
@@ -3483,903 +593,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PurgedSplitReport"
+                  "$ref": "#/components/schemas/SplitOverlapAuditReport"
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Aggregate split-overlap and embargo report"
+          },
+          "401": {
+            "description": "Bearer authentication required"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "Invalid audit input"
+          },
+          "429": {
+            "description": "Rate limit reached"
           }
         },
-        "summary": "Analyze Purged Splits"
-      }
-    },
-    "/v1/analysis/stream-shaper": {
-      "post": {
-        "operationId": "compress_stream_burst_v1_analysis_stream_shaper_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StreamBurstCompressRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StreamBurstCompressReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Compress Stream Burst"
-      }
-    },
-    "/v1/analysis/validation-certificate": {
-      "post": {
-        "operationId": "create_validation_certificate_v1_analysis_validation_certificate_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ValidationCertificateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationCertificateResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Validation Certificate"
-      }
-    },
-    "/v1/billing/api-keys": {
-      "get": {
-        "operationId": "list_tenant_api_keys_v1_billing_api_keys_get",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ApiKeyMetadata"
-                  },
-                  "title": "Response List Tenant Api Keys V1 Billing Api Keys Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Tenant Api Keys"
-      }
-    },
-    "/v1/billing/api-keys/revoke": {
-      "post": {
-        "operationId": "revoke_tenant_api_key_v1_billing_api_keys_revoke_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApiKeyRevokeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Revoke Tenant Api Key V1 Billing Api Keys Revoke Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Revoke Tenant Api Key"
-      }
-    },
-    "/v1/billing/api-keys/rotate": {
-      "post": {
-        "operationId": "rotate_tenant_api_key_v1_billing_api_keys_rotate_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApiKeyRotateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Rotate Tenant Api Key V1 Billing Api Keys Rotate Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Rotate Tenant Api Key"
-      }
-    },
-    "/v1/billing/pricing": {
-      "get": {
-        "operationId": "get_pricing_v1_billing_pricing_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PricingCatalogResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Pricing"
-      }
-    },
-    "/v1/billing/spend-cap": {
-      "post": {
-        "operationId": "update_spend_cap_v1_billing_spend_cap_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SpendCapUpdateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UsageReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Update Spend Cap"
-      }
-    },
-    "/v1/billing/usage": {
-      "get": {
-        "operationId": "get_usage_v1_billing_usage_get",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UsageReport"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Usage"
-      }
-    },
-    "/v1/billing/webhooks/github-sponsors": {
-      "post": {
-        "operationId": "github_sponsors_webhook_v1_billing_webhooks_github_sponsors_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "X-Hub-Signature-256",
-            "required": false,
-            "schema": {
-              "default": "",
-              "title": "X-Hub-Signature-256",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-GitHub-Event",
-            "required": false,
-            "schema": {
-              "default": "sponsorship",
-              "title": "X-Github-Event",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-GitHub-Delivery",
-            "required": false,
-            "schema": {
-              "default": "",
-              "title": "X-Github-Delivery",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Github Sponsors Webhook V1 Billing Webhooks Github Sponsors Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Github Sponsors Webhook"
-      }
-    },
-    "/v1/billing/webhooks/stripe": {
-      "post": {
-        "operationId": "stripe_webhook_v1_billing_webhooks_stripe_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "Stripe-Signature",
-            "required": false,
-            "schema": {
-              "default": "",
-              "title": "Stripe-Signature",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Stripe Webhook V1 Billing Webhooks Stripe Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Stripe Webhook"
-      }
-    },
-    "/v1/billing/webhooks/tosspayments": {
-      "post": {
-        "operationId": "toss_webhook_v1_billing_webhooks_tosspayments_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "TossPayments-Webhook-Signature",
-            "required": false,
-            "schema": {
-              "default": "",
-              "title": "Tosspayments-Webhook-Signature",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Toss Webhook V1 Billing Webhooks Tosspayments Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Toss Webhook"
-      }
-    },
-    "/v1/public/benchmark-proof": {
-      "get": {
-        "operationId": "public_benchmark_proof_v1_public_benchmark_proof_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Public Benchmark Proof V1 Public Benchmark Proof Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Public Benchmark Proof"
-      }
-    },
-    "/v1/transport/compliant-series": {
-      "post": {
-        "operationId": "transport_compliant_series_v1_transport_compliant_series_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-API-Key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Agent-Payment-Receipt",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Agent-Payment-Receipt"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompliantSeriesTransportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompliantSeriesTransportResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Transport Compliant Series"
+        "summary": "Audit closed [decision_ms, outcome_ms] intervals across train and validation splits"
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

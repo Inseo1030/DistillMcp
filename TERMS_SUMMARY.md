@@ -1,10 +1,9 @@
-# DistillMCP Commercial Terms Summary
+# MFMAT Commercial & Open-Source Terms Summary
 
-- **SDK License**: This client repository (`distill-mcp-sdk`) is licensed under `Apache-2.0` and contains thin API/MCP wrappers, schema contracts, and static preview fixtures only.
-- **Hosted Black-Box Engine & SaaS API**: The proprietary server-side multimodal distillation and causal verification engine executes exclusively on hosted DistillMCP infrastructure under commercial SaaS / Enterprise agreements; model internals, weights, and server heuristics are never disclosed or distributed in this SDK.
-- **Metered Agent Billing & GitHub Sponsors (Hosted Activation Pending)**:
-  - Proposed Free Sandbox tier permits up to **64 observations/records per call** and **250 monthly diagnostic units** at **$0** once hosted access is confirmed.
-  - High-volume payloads or exhausted quotas return `HTTP 402 Payment Required` with an `AgentPaymentChallenge` JSON object detailing synthetic token-estimate differences, proposed Stripe/Toss checkout URLs, and DistillMCP-specific `X-Agent-Payment-Receipt` settlement (generic x402 wallet compatibility is not yet verified).
-  - **GitHub Sponsors Notice & Legal Framing**: [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030) is pending public approval and end-to-end webhook verification; automatic hosted credits are not active and are not promised before activation. Sponsorships cover commercial open-source SDK maintenance support (and proposed hosted compute credits once verified/active) with zero equity, profit-sharing, or investment rights. Under planned terms, unused prepaid credits remain preserved if recurring sponsorship is cancelled.
-- **Zero-Training Guarantee**: Caller inputs are never retained or incorporated into proprietary model training (`X-Data-Retention: ephemeral-no-training`).
-- **Disclaimer**: Software is provided as a mathematical data-integrity and compression utility only; callers remain solely responsible for their downstream models, compliance obligations, and upstream data rights.
+- **Open-Source Client SDK (`Apache-2.0`)**: Everything in this public repository (`mfmat-sdk`, `schemas/`, `examples/`, and `assets/brand/`) is provided under `Apache-2.0` (with attribution notices in [`NOTICE`](NOTICE)). It includes thin HTTP/MCP client wrappers, wire-format validators, and synthetic preview fixtures only.
+- **Server Runtime & Frozen Factor Snapshots (Separate Commercial License)**: The MFMAT serving runtime, offline training pipeline, and operator-certified factor weight snapshots (`mfmat.factor-matrix.v1`) are proprietary assets licensed separately under individual written B2B evaluation, SaaS, or air-gapped on-premise agreements.
+- **Current Availability**:
+  - Local preview (`python -m mfmat_sdk.mcp_bridge --demo-local`) works offline immediately with zero API keys or fees using synthetic data.
+  - Public self-serve checkout and automated GitHub Sponsors compute-credit webhooks are **not active**. No hosted credits or SLAs are promised without a signed order form.
+- **No Training on Caller Inputs**: Timestamp audit payloads are evaluated ephemerally in memory (`Cache-Control: no-store`) and are never logged or used to train models.
+- **Warranty & Liability**: The public SDK is provided `"AS IS"` under `Apache-2.0` Section 7–8. Callers remain solely responsible for upstream data permissions, downstream modeling decisions, and regulatory compliance in their jurisdiction.

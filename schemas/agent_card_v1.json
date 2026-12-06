@@ -1,226 +1,40 @@
 {
   "authentication": {
-    "header": "X-API-Key",
-    "receiptHeader": "X-Agent-Payment-Receipt",
     "schemes": [
-      "apiKey",
-      "bearer",
-      "x402_agent_credit_receipt"
+      "bearer"
     ]
   },
-  "capabilities": {
-    "mcpStreamableHttp": true,
-    "pushNotifications": false,
-    "streaming": false
-  },
-  "dataRetention": "ephemeral-no-training",
+  "dataRetention": "none-no-store",
   "defaultInputModes": [
     "application/json"
   ],
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Non-advisory causal time-series diagnostics, multimodal stream distillation, and multi-agent consensus auditing utility for autonomous AI agents.",
-  "documentationUrl": "https://api.distillmcp.dev/llms.txt",
-  "funding": {
-    "githubSponsors": "https://github.com/sponsors/Inseo1030"
-  },
-  "legalClassification": "non-advisory-statistical-analysis",
-  "name": "DistillMCP",
+  "description": "Non-advisory Multi-Fundamental Matrix (mfmat.factor-matrix.v1) slope snapshots and deterministic point-in-time / chronological split hygiene audits.",
+  "legalClassification": "non-advisory-statistical-and-timing-utility",
+  "name": "MFMAT",
   "provider": {
     "organization": "Inseo1030",
-    "url": "https://github.com/Inseo1030/DistillMcp"
+    "url": "https://github.com/Inseo1030/MFMAT"
   },
   "schemaVersion": "a2a-agent-card/v1",
   "skills": [
     {
-      "description": "Primary commercial engine: fuse multi-fundamental numerical matrices/series and text observations causally (<= as_of_ms) to return non-advisory directed coupling_weight_matrix (NxN), horizon_weight_matrix (Nx4), eigen_mode_weights (KxN), and technical dynamics summary.",
-      "id": "analyze_multifundamental_dynamics",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Multi-Fundamental Dynamics Weight Matrices",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
+      "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). weights[h][m][f] gives the signed slope for standardized micro input f in the standardized forward change of macro series m after h release steps. Statistical model output only; never interpret as causal effect or portfolio weight.",
+      "id": "get_factor_matrix",
+      "name": "MFMAT Multi-Fundamental Weight Matrix"
     },
     {
-      "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",
+      "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
       "id": "audit_point_in_time",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Point-in-Time Leakage Audit",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
+      "name": "Point-in-Time Visibility Audit"
     },
     {
-      "description": "Generate chronological expanding or rolling walk-forward TRAIN/VALIDATION/TEST splits enforcing purge and embargo intervals to prevent overlapping-horizon label leakage.",
-      "id": "build_purged_splits",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Purged Walk-Forward Split Generator",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Verify train-only feature normalization boundaries and 1-shot sealed test hygiene, issuing an HMAC-SHA256 signed Validation Certificate.",
-      "id": "issue_validation_certificate",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Signed Validation Certificate",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Compress high-frequency multimodal time-series observations and causal macro panels via our proprietary black-box cloud engine into compact horizon band weights, state entropy, and coherence metrics (~95-99% LLM input token reduction). Strictly non-advisory.",
-      "id": "distill_multimodal_stream",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Multimodal Stream Distillation",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Compute objective non-directional execution engineering diagnostics: spread bps, estimated friction bps, imbalance stress score, cooldown state, and latency budget.",
-      "id": "analyze_execution_friction",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Execution Friction Diagnostics",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Transport causally watermarked, SHA-256 hashed time-series frames strictly from verified PUBLIC_DOMAIN (US Treasury Fiscal, CFTC COT, FRB Meta), SYNTHETIC_BENCHMARK, or caller-attested BYOD sources.",
-      "id": "transport_compliant_series",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Compliant Causal Series Transport",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Filter correlated multi-agent echo chambers by deduplicating shared evidence IDs and source groups and abstaining when independent causal group coverage is insufficient or entropy is elevated.",
-      "id": "audit_agent_consensus",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Multi-Agent Consensus Audit",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Conflate high-frequency event bursts into deterministic micro-slots while flushing urgent value jumps, spread shocks, and structural resets without queuing delay (~85-98% LLM token reduction).",
-      "id": "compress_stream_burst",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Adaptive Stream Burst Compression",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Audit cross-sectional entity panels for point-in-time future bar leakage, hysteresis turnover, concentration (HHI), and correlation-adjusted effective independent sample size.",
-      "id": "audit_cross_sectional_panel",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Cross-Sectional Panel Hygiene Audit",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
-    },
-    {
-      "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing (x402, GitHub Sponsors, Stripe, Toss).",
-      "id": "get_quota_and_pricing",
-      "inputModes": [
-        "application/json"
-      ],
-      "name": "Tenant Quota & Pricing Catalog",
-      "outputModes": [
-        "application/json"
-      ],
-      "tags": [
-        "time-series",
-        "causal-audit",
-        "non-advisory",
-        "mcp"
-      ]
+      "description": "Audit closed `[decision_ms, outcome_ms]` intervals across train and validation splits for boundary breaches, embargo `[validation_start_ms - embargo_ms, validation_start_ms)` violations, and cross-split pair overlaps. Returns aggregate counts only.",
+      "id": "audit_split_overlap",
+      "name": "Chronological Split & Embargo Audit"
     }
   ],
-  "url": "https://api.distillmcp.dev/mcp",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

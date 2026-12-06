@@ -1,0 +1,13 @@
+MFMAT Public SDK & MCP Bridge (mfmat-sdk)
+Copyright 2026 Inseo1030
+
+This product includes clean-room client wrappers, JSON/OpenAPI schemas, and
+synthetic preview fixtures licensed under the Apache License, Version 2.0.
+
+Runtime third-party dependencies (installed separately from PyPI):
+- httpx (BSD-3-Clause)
+- pydantic (MIT)
+
+Proprietary server-side training pipelines, factor-selection models, and frozen
+model bundles are not included in this repository and remain subject to
+separate commercial agreements.

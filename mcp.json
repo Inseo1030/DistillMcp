@@ -1,46 +1,22 @@
 {
   "schema_version": "mcp-registry/v1",
-  "name": "distill-mcp",
-  "title": "DistillMCP: Causal Multimodal Distillation & Leakage Firewall",
-  "version": "0.1.0",
+  "name": "mfmat",
+  "title": "MFMAT: Multi-Fundamental Matrix & Point-in-Time Timing Audits",
+  "version": "0.2.0",
   "license": "Apache-2.0",
-  "legal_classification": "non-advisory-statistical-analysis",
-  "data_retention": "ephemeral-no-training",
+  "legal_classification": "non-advisory-statistical-and-timing-utility",
+  "data_retention": "none-no-store",
+  "repository": "https://github.com/Inseo1030/MFMAT",
   "transports": [
-    {
-      "type": "streamable-http",
-      "endpoint": "https://api.distillmcp.dev/mcp",
-      "auth_headers": ["X-API-Key", "Authorization", "X-Agent-Payment-Receipt"]
-    },
     {
       "type": "stdio",
       "command": "python",
-      "args": ["-m", "distill_mcp_sdk.mcp_bridge", "--demo-local"]
+      "args": ["-m", "mfmat_sdk.mcp_bridge", "--demo-local"]
     }
   ],
-  "funding": {
-    "github_sponsors": "https://github.com/sponsors/Inseo1030"
-  },
-  "pricing": {
-    "protocol": "x402-compatible/v1",
-    "free_sandbox_max_items": 64,
-    "agent_metered_call_usd": 0.005,
-    "pro_saas_monthly_usd": 99.0,
-    "pro_saas_monthly_krw": 139000,
-    "github_sponsors_url": "https://github.com/sponsors/Inseo1030",
-    "supported_rails": ["agent_credit_receipt", "github_sponsors", "stripe", "tosspayments"]
-  },
   "tools": [
-    "analyze_multifundamental_dynamics",
+    "get_factor_matrix",
     "audit_point_in_time",
-    "build_purged_splits",
-    "issue_validation_certificate",
-    "distill_multimodal_stream",
-    "analyze_execution_friction",
-    "transport_compliant_series",
-    "audit_agent_consensus",
-    "compress_stream_burst",
-    "audit_cross_sectional_panel",
-    "get_quota_and_pricing"
+    "audit_split_overlap"
   ]
 }

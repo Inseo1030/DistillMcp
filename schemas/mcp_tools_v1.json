@@ -5,284 +5,214 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
-      "title": "Multi-Fundamental Dynamics Weight Matrices"
+      "title": "MFMAT Multi-Fundamental Weight Matrix"
     },
-    "description": "Primary commercial engine: fuse multi-fundamental numerical matrices/series and text observations causally (<= as_of_ms) to return non-advisory directed coupling_weight_matrix (NxN), horizon_weight_matrix (Nx4), eigen_mode_weights (KxN), and technical dynamics summary.",
+    "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). weights[h][m][f] gives the signed slope for standardized micro input f in the standardized forward change of macro series m after h release steps. Statistical model output only; never interpret as causal effect or portfolio weight.",
     "inputSchema": {
-      "$defs": {
-        "DenseFundamentalMatrix": {
-          "additionalProperties": false,
-          "properties": {
-            "factor_ids": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 32,
-              "minItems": 2,
-              "title": "Factor Ids",
-              "type": "array"
-            },
-            "row_observed_ms": {
-              "items": {
-                "type": "integer"
-              },
-              "maxItems": 1024,
-              "minItems": 2,
-              "title": "Row Observed Ms",
-              "type": "array"
-            },
-            "row_received_ms": {
-              "items": {
-                "type": "integer"
-              },
-              "maxItems": 1024,
-              "minItems": 2,
-              "title": "Row Received Ms",
-              "type": "array"
-            },
-            "values": {
-              "items": {
-                "items": {
-                  "type": "number"
-                },
-                "type": "array"
-              },
-              "maxItems": 1024,
-              "minItems": 2,
-              "title": "Values",
-              "type": "array"
-            }
-          },
-          "required": [
-            "factor_ids",
-            "row_observed_ms",
-            "row_received_ms",
-            "values"
-          ],
-          "title": "DenseFundamentalMatrix",
-          "type": "object"
-        },
-        "FundamentalFactorSeries": {
-          "additionalProperties": false,
-          "properties": {
-            "factor_id": {
-              "maxLength": 64,
-              "minLength": 1,
-              "title": "Factor Id",
-              "type": "string"
-            },
-            "records": {
-              "items": {
-                "$ref": "#/$defs/PointInTimeRecord"
-              },
-              "maxItems": 512,
-              "minItems": 2,
-              "title": "Records",
-              "type": "array"
-            }
-          },
-          "required": [
-            "factor_id",
-            "records"
-          ],
-          "title": "FundamentalFactorSeries",
-          "type": "object"
-        },
-        "FundamentalTextObservation": {
-          "additionalProperties": false,
-          "properties": {
-            "factor_id": {
-              "maxLength": 64,
-              "minLength": 1,
-              "title": "Factor Id",
-              "type": "string"
-            },
-            "observed_ms": {
-              "minimum": 0,
-              "title": "Observed Ms",
-              "type": "integer"
-            },
-            "published_ms": {
-              "minimum": 0,
-              "title": "Published Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "structural_intensity": {
-              "anyOf": [
-                {
-                  "maximum": 1.0,
-                  "minimum": -1.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Structural Intensity"
-            },
-            "text_summary": {
-              "maxLength": 1024,
-              "minLength": 1,
-              "title": "Text Summary",
-              "type": "string"
-            }
-          },
-          "required": [
-            "factor_id",
-            "observed_ms",
-            "published_ms",
-            "received_ms",
-            "text_summary"
-          ],
-          "title": "FundamentalTextObservation",
-          "type": "object"
-        },
-        "PointInTimeRecord": {
-          "additionalProperties": false,
-          "properties": {
-            "min_release_lag_ms": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Min Release Lag Ms",
-              "type": "integer"
-            },
-            "observed_ms": {
-              "minimum": 0,
-              "title": "Observed Ms",
-              "type": "integer"
-            },
-            "period_start_ms": {
-              "minimum": 0,
-              "title": "Period Start Ms",
-              "type": "integer"
-            },
-            "published_ms": {
-              "minimum": 0,
-              "title": "Published Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "revisable": {
-              "default": false,
-              "title": "Revisable",
-              "type": "boolean"
-            },
-            "series_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Series Id",
-              "type": "string"
-            },
-            "value": {
-              "title": "Value",
-              "type": "number"
-            },
-            "vintage": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Vintage",
-              "type": "integer"
-            }
-          },
-          "required": [
-            "series_id",
-            "period_start_ms",
-            "observed_ms",
-            "published_ms",
-            "received_ms",
-            "value"
-          ],
-          "title": "PointInTimeRecord",
-          "type": "object"
-        }
-      },
       "additionalProperties": false,
+      "description": "Empty JSON request object (`{}`) for `get_factor_matrix` / `POST /v1/factors/matrix`.",
+      "properties": {},
+      "title": "FactorMatrixRequest",
+      "type": "object"
+    },
+    "name": "get_factor_matrix",
+    "outputSchema": {
+      "additionalProperties": false,
+      "description": "Published projection of one frozen micro-to-macro factor slope matrix (`mfmat.factor-matrix.v1`).",
       "properties": {
         "as_of_ms": {
+          "maximum": 253402300799999,
           "minimum": 0,
           "title": "As Of Ms",
           "type": "integer"
         },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
+        "horizon_unit": {
+          "const": "release_steps",
+          "default": "release_steps",
+          "title": "Horizon Unit",
+          "type": "string"
         },
-        "dense_matrix": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/DenseFundamentalMatrix"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "factor_series": {
+        "horizons": {
           "items": {
-            "$ref": "#/$defs/FundamentalFactorSeries"
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
           },
           "maxItems": 32,
-          "title": "Factor Series",
+          "minItems": 1,
+          "title": "Horizons",
           "type": "array"
         },
-        "horizon_labels": {
+        "macro_factors": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Macro Factors",
+          "type": "array"
+        },
+        "method": {
+          "const": "routed_affine_slopes",
+          "default": "routed_affine_slopes",
+          "title": "Method",
+          "type": "string"
+        },
+        "micro_factors": {
           "items": {
             "type": "string"
           },
           "maxItems": 4,
           "minItems": 4,
-          "title": "Horizon Labels",
+          "title": "Micro Factors",
           "type": "array"
         },
-        "include_narrative_summary": {
-          "default": true,
-          "title": "Include Narrative Summary",
-          "type": "boolean"
-        },
-        "profile": {
-          "default": "standard",
-          "enum": [
-            "standard",
-            "deep"
-          ],
-          "title": "Profile",
-          "type": "string"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "text_observations": {
+        "micro_received_ms": {
           "items": {
-            "$ref": "#/$defs/FundamentalTextObservation"
+            "anyOf": [
+              {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "maxItems": 64,
-          "title": "Text Observations",
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Micro Received Ms",
+          "type": "array"
+        },
+        "micro_status": {
+          "items": {
+            "enum": [
+              "observed",
+              "stale",
+              "missing"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Micro Status",
+          "type": "array"
+        },
+        "model_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Model Sha256",
+          "type": "string"
+        },
+        "normalization": {
+          "const": "training_zscore",
+          "default": "training_zscore",
+          "title": "Normalization",
+          "type": "string"
+        },
+        "panel_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Panel Sha256",
+          "type": "string"
+        },
+        "receipt_basis": {
+          "enum": [
+            "simulated_clock",
+            "recorded_receipt",
+            "archived_publication_time"
+          ],
+          "title": "Receipt Basis",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "mfmat.factor-matrix.v1",
+          "default": "mfmat.factor-matrix.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "operator_panel",
+            "bls_first_release"
+          ],
+          "title": "Source Basis",
+          "type": "string"
+        },
+        "target": {
+          "const": "standardized_forward_macro_change",
+          "default": "standardized_forward_macro_change",
+          "title": "Target",
+          "type": "string"
+        },
+        "train_label_counts": {
+          "items": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Train Label Counts",
+          "type": "array"
+        },
+        "training_cutoff_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "Training Cutoff Ms",
+          "type": "integer"
+        },
+        "training_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Training Rows",
+          "type": "integer"
+        },
+        "weights": {
+          "items": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Weights",
           "type": "array"
         }
       },
       "required": [
-        "as_of_ms"
+        "source_basis",
+        "receipt_basis",
+        "model_sha256",
+        "panel_sha256",
+        "as_of_ms",
+        "training_cutoff_ms",
+        "training_rows",
+        "horizons",
+        "macro_factors",
+        "micro_factors",
+        "micro_status",
+        "micro_received_ms",
+        "train_label_counts",
+        "weights"
       ],
-      "title": "MultiFundamentalDynamicsRequest",
+      "title": "FactorMatrixSnapshot",
       "type": "object"
-    },
-    "name": "analyze_multifundamental_dynamics"
+    }
   },
   {
     "annotations": {
@@ -290,111 +220,122 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
-      "title": "Point-in-Time Leakage Audit"
+      "title": "Point-in-Time Visibility Audit"
     },
-    "description": "Audit time-series vintage records for causal timestamp ordering, release-lag sufficiency, silent revision backfills, and future leakage as of a target UTC millisecond timestamp.",
+    "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
     "inputSchema": {
       "$defs": {
-        "PointInTimeRecord": {
+        "PointInTimeRow": {
           "additionalProperties": false,
+          "description": "Non-personal UTC millisecond clocks for one observation.",
           "properties": {
-            "min_release_lag_ms": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Min Release Lag Ms",
-              "type": "integer"
-            },
             "observed_ms": {
+              "maximum": 253402300799999,
               "minimum": 0,
               "title": "Observed Ms",
               "type": "integer"
             },
-            "period_start_ms": {
-              "minimum": 0,
-              "title": "Period Start Ms",
-              "type": "integer"
-            },
             "published_ms": {
+              "maximum": 253402300799999,
               "minimum": 0,
               "title": "Published Ms",
               "type": "integer"
             },
             "received_ms": {
+              "maximum": 253402300799999,
               "minimum": 0,
               "title": "Received Ms",
-              "type": "integer"
-            },
-            "revisable": {
-              "default": false,
-              "title": "Revisable",
-              "type": "boolean"
-            },
-            "series_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Series Id",
-              "type": "string"
-            },
-            "value": {
-              "title": "Value",
-              "type": "number"
-            },
-            "vintage": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Vintage",
               "type": "integer"
             }
           },
           "required": [
-            "series_id",
-            "period_start_ms",
             "observed_ms",
             "published_ms",
-            "received_ms",
-            "value"
+            "received_ms"
           ],
-          "title": "PointInTimeRecord",
+          "title": "PointInTimeRow",
           "type": "object"
         }
       },
       "additionalProperties": false,
+      "description": "Input contract for `audit_point_in_time` / `POST /v1/quality/point-in-time`.",
       "properties": {
         "as_of_ms": {
+          "maximum": 253402300799999,
           "minimum": 0,
           "title": "As Of Ms",
           "type": "integer"
         },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "records": {
+        "rows": {
           "items": {
-            "$ref": "#/$defs/PointInTimeRecord"
+            "$ref": "#/$defs/PointInTimeRow"
           },
-          "maxItems": 5000,
+          "maxItems": 1000,
           "minItems": 1,
-          "title": "Records",
+          "title": "Rows",
           "type": "array"
         },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "authorized"
+          ],
+          "title": "Source Basis",
           "type": "string"
         }
       },
       "required": [
+        "source_basis",
         "as_of_ms",
-        "records"
+        "rows"
       ],
       "title": "PointInTimeAuditRequest",
       "type": "object"
     },
-    "name": "audit_point_in_time"
+    "name": "audit_point_in_time",
+    "outputSchema": {
+      "additionalProperties": false,
+      "description": "Aggregate-only timestamp visibility report.",
+      "properties": {
+        "future_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Future Rows",
+          "type": "integer"
+        },
+        "invalid_order_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Invalid Order Rows",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "total_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Total Rows",
+          "type": "integer"
+        },
+        "visible_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Visible Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total_rows",
+        "visible_rows",
+        "future_rows",
+        "invalid_order_rows",
+        "passed"
+      ],
+      "title": "PointInTimeAuditReport",
+      "type": "object"
+    }
   },
   {
     "annotations": {
@@ -402,1164 +343,159 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
-      "title": "Purged Walk-Forward Split Generator"
+      "title": "Chronological Split & Embargo Audit"
     },
-    "description": "Generate chronological expanding or rolling walk-forward TRAIN/VALIDATION/TEST splits enforcing purge and embargo intervals to prevent overlapping-horizon label leakage.",
+    "description": "Audit closed `[decision_ms, outcome_ms]` intervals across train and validation splits for boundary breaches, embargo `[validation_start_ms - embargo_ms, validation_start_ms)` violations, and cross-split pair overlaps. Returns aggregate counts only.",
     "inputSchema": {
       "$defs": {
-        "TransitionSpan": {
+        "SplitSpanRow": {
           "additionalProperties": false,
+          "description": "Closed `[decision_ms, outcome_ms]` interval in UTC milliseconds.",
           "properties": {
             "decision_ms": {
+              "maximum": 253402300799999,
               "minimum": 0,
               "title": "Decision Ms",
               "type": "integer"
             },
             "outcome_ms": {
+              "maximum": 253402300799999,
               "minimum": 0,
               "title": "Outcome Ms",
               "type": "integer"
-            },
-            "sample_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Sample Id",
-              "type": "string"
             }
           },
           "required": [
-            "sample_id",
             "decision_ms",
             "outcome_ms"
           ],
-          "title": "TransitionSpan",
+          "title": "SplitSpanRow",
           "type": "object"
         }
       },
       "additionalProperties": false,
+      "description": "Input contract for `audit_split_overlap` / `POST /v1/quality/split-overlap`.",
       "properties": {
         "embargo_ms": {
+          "maximum": 253402300799999,
           "minimum": 0,
           "title": "Embargo Ms",
           "type": "integer"
         },
-        "end_ms": {
-          "exclusiveMinimum": 0,
-          "title": "End Ms",
-          "type": "integer"
-        },
-        "mode": {
-          "default": "expanding",
+        "source_basis": {
           "enum": [
-            "expanding",
-            "rolling"
+            "synthetic",
+            "authorized"
           ],
-          "title": "Mode",
+          "title": "Source Basis",
           "type": "string"
         },
-        "n_folds": {
-          "default": 3,
-          "maximum": 24,
-          "minimum": 1,
-          "title": "N Folds",
-          "type": "integer"
-        },
-        "purge_ms": {
-          "minimum": 0,
-          "title": "Purge Ms",
-          "type": "integer"
-        },
-        "spans": {
+        "train": {
           "items": {
-            "$ref": "#/$defs/TransitionSpan"
-          },
-          "maxItems": 5000,
-          "title": "Spans",
-          "type": "array"
-        },
-        "start_ms": {
-          "minimum": 0,
-          "title": "Start Ms",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "start_ms",
-        "end_ms",
-        "purge_ms",
-        "embargo_ms"
-      ],
-      "title": "PurgedSplitRequest",
-      "type": "object"
-    },
-    "name": "build_purged_splits"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Signed Validation Certificate"
-    },
-    "description": "Verify train-only feature normalization boundaries and 1-shot sealed test hygiene, issuing an HMAC-SHA256 signed Validation Certificate.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "model_id": {
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Model Id",
-          "type": "string"
-        },
-        "sealed_test_evaluations": {
-          "default": 1,
-          "minimum": 1,
-          "title": "Sealed Test Evaluations",
-          "type": "integer"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "split_manifest_sha256": {
-          "maxLength": 128,
-          "minLength": 16,
-          "title": "Split Manifest Sha256",
-          "type": "string"
-        },
-        "train_end_ms": {
-          "minimum": 0,
-          "title": "Train End Ms",
-          "type": "integer"
-        },
-        "train_feature_rows": {
-          "items": {
-            "maxItems": 2,
-            "minItems": 2,
-            "prefixItems": [
-              {
-                "type": "integer"
-              },
-              {
-                "items": {
-                  "type": "number"
-                },
-                "type": "array"
-              }
-            ],
-            "type": "array"
-          },
-          "maxItems": 2000,
-          "minItems": 2,
-          "title": "Train Feature Rows",
-          "type": "array"
-        },
-        "val_max_drawdown": {
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "title": "Val Max Drawdown",
-          "type": "number"
-        }
-      },
-      "required": [
-        "model_id",
-        "split_manifest_sha256",
-        "train_end_ms",
-        "train_feature_rows",
-        "val_max_drawdown"
-      ],
-      "title": "ValidationCertificateRequest",
-      "type": "object"
-    },
-    "name": "issue_validation_certificate"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Multimodal Stream Distillation"
-    },
-    "description": "Compress high-frequency multimodal time-series observations and causal macro panels via our proprietary black-box cloud engine into compact horizon band weights, state entropy, and coherence metrics (~95-99% LLM input token reduction). Strictly non-advisory.",
-    "inputSchema": {
-      "$defs": {
-        "MicroModalObservation": {
-          "additionalProperties": false,
-          "properties": {
-            "auxiliary_features": {
-              "items": {
-                "type": "number"
-              },
-              "maxItems": 16,
-              "title": "Auxiliary Features",
-              "type": "array"
-            },
-            "book_imbalance": {
-              "default": 0.0,
-              "maximum": 1.0,
-              "minimum": -1.0,
-              "title": "Book Imbalance",
-              "type": "number"
-            },
-            "event_ms": {
-              "minimum": 0,
-              "title": "Event Ms",
-              "type": "integer"
-            },
-            "order_flow_imbalance": {
-              "default": 0.0,
-              "maximum": 1.0,
-              "minimum": -1.0,
-              "title": "Order Flow Imbalance",
-              "type": "number"
-            },
-            "primary_value": {
-              "exclusiveMinimum": 0.0,
-              "title": "Primary Value",
-              "type": "number"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "spread_bps": {
-              "default": 0.0,
-              "minimum": 0.0,
-              "title": "Spread Bps",
-              "type": "number"
-            },
-            "volume": {
-              "default": 0.0,
-              "minimum": 0.0,
-              "title": "Volume",
-              "type": "number"
-            }
-          },
-          "required": [
-            "received_ms",
-            "event_ms",
-            "primary_value"
-          ],
-          "title": "MicroModalObservation",
-          "type": "object"
-        },
-        "PointInTimeRecord": {
-          "additionalProperties": false,
-          "properties": {
-            "min_release_lag_ms": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Min Release Lag Ms",
-              "type": "integer"
-            },
-            "observed_ms": {
-              "minimum": 0,
-              "title": "Observed Ms",
-              "type": "integer"
-            },
-            "period_start_ms": {
-              "minimum": 0,
-              "title": "Period Start Ms",
-              "type": "integer"
-            },
-            "published_ms": {
-              "minimum": 0,
-              "title": "Published Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "revisable": {
-              "default": false,
-              "title": "Revisable",
-              "type": "boolean"
-            },
-            "series_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Series Id",
-              "type": "string"
-            },
-            "value": {
-              "title": "Value",
-              "type": "number"
-            },
-            "vintage": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Vintage",
-              "type": "integer"
-            }
-          },
-          "required": [
-            "series_id",
-            "period_start_ms",
-            "observed_ms",
-            "published_ms",
-            "received_ms",
-            "value"
-          ],
-          "title": "PointInTimeRecord",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "properties": {
-        "as_of_ms": {
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
-        },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "macro_records": {
-          "items": {
-            "$ref": "#/$defs/PointInTimeRecord"
+            "$ref": "#/$defs/SplitSpanRow"
           },
           "maxItems": 1000,
-          "title": "Macro Records",
-          "type": "array"
-        },
-        "observations": {
-          "items": {
-            "$ref": "#/$defs/MicroModalObservation"
-          },
-          "maxItems": 1024,
-          "minItems": 4,
-          "title": "Observations",
-          "type": "array"
-        },
-        "profile": {
-          "default": "standard",
-          "enum": [
-            "standard",
-            "deep"
-          ],
-          "title": "Profile",
-          "type": "string"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        }
-      },
-      "required": [
-        "as_of_ms",
-        "observations"
-      ],
-      "title": "MultimodalDistillRequest",
-      "type": "object"
-    },
-    "name": "distill_multimodal_stream"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Execution Friction Diagnostics"
-    },
-    "description": "Compute objective non-directional execution engineering diagnostics: spread bps, estimated friction bps, imbalance stress score, cooldown state, and latency budget.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "as_of_ms": {
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
-        },
-        "ask_price": {
-          "exclusiveMinimum": 0.0,
-          "title": "Ask Price",
-          "type": "number"
-        },
-        "bid_price": {
-          "exclusiveMinimum": 0.0,
-          "title": "Bid Price",
-          "type": "number"
-        },
-        "book_imbalance": {
-          "maximum": 1.0,
-          "minimum": -1.0,
-          "title": "Book Imbalance",
-          "type": "number"
-        },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "cooldown_window_ms": {
-          "default": 1000,
-          "minimum": 1,
-          "title": "Cooldown Window Ms",
-          "type": "integer"
-        },
-        "fee_assumption_bps": {
-          "default": 10.0,
-          "maximum": 500.0,
-          "minimum": 0.0,
-          "title": "Fee Assumption Bps",
-          "type": "number"
-        },
-        "imbalance_alert_level": {
-          "default": 0.85,
-          "exclusiveMinimum": 0.0,
-          "maximum": 1.0,
-          "title": "Imbalance Alert Level",
-          "type": "number"
-        },
-        "last_event_ms": {
-          "anyOf": [
-            {
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Last Event Ms"
-        },
-        "max_latency_budget_us": {
-          "default": 50000.0,
-          "exclusiveMinimum": 0.0,
-          "title": "Max Latency Budget Us",
-          "type": "number"
-        },
-        "mid_price": {
-          "exclusiveMinimum": 0.0,
-          "title": "Mid Price",
-          "type": "number"
-        },
-        "observed_latency_us": {
-          "default": 500.0,
-          "minimum": 0.0,
-          "title": "Observed Latency Us",
-          "type": "number"
-        },
-        "signed_volume_imbalance": {
-          "maximum": 1.0,
-          "minimum": -1.0,
-          "title": "Signed Volume Imbalance",
-          "type": "number"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "spread_alert_bps": {
-          "default": 30.0,
-          "exclusiveMinimum": 0.0,
-          "maximum": 5000.0,
-          "title": "Spread Alert Bps",
-          "type": "number"
-        }
-      },
-      "required": [
-        "as_of_ms",
-        "mid_price",
-        "bid_price",
-        "ask_price",
-        "signed_volume_imbalance",
-        "book_imbalance"
-      ],
-      "title": "ExecutionFrictionRequest",
-      "type": "object"
-    },
-    "name": "analyze_execution_friction"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Compliant Causal Series Transport"
-    },
-    "description": "Transport causally watermarked, SHA-256 hashed time-series frames strictly from verified PUBLIC_DOMAIN (US Treasury Fiscal, CFTC COT, FRB Meta), SYNTHETIC_BENCHMARK, or caller-attested BYOD sources.",
-    "inputSchema": {
-      "$defs": {
-        "PointInTimeRecord": {
-          "additionalProperties": false,
-          "properties": {
-            "min_release_lag_ms": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Min Release Lag Ms",
-              "type": "integer"
-            },
-            "observed_ms": {
-              "minimum": 0,
-              "title": "Observed Ms",
-              "type": "integer"
-            },
-            "period_start_ms": {
-              "minimum": 0,
-              "title": "Period Start Ms",
-              "type": "integer"
-            },
-            "published_ms": {
-              "minimum": 0,
-              "title": "Published Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "revisable": {
-              "default": false,
-              "title": "Revisable",
-              "type": "boolean"
-            },
-            "series_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Series Id",
-              "type": "string"
-            },
-            "value": {
-              "title": "Value",
-              "type": "number"
-            },
-            "vintage": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Vintage",
-              "type": "integer"
-            }
-          },
-          "required": [
-            "series_id",
-            "period_start_ms",
-            "observed_ms",
-            "published_ms",
-            "received_ms",
-            "value"
-          ],
-          "title": "PointInTimeRecord",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "properties": {
-        "as_of_ms": {
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
-        },
-        "caller_records": {
-          "items": {
-            "$ref": "#/$defs/PointInTimeRecord"
-          },
-          "maxItems": 500,
-          "title": "Caller Records",
-          "type": "array"
-        },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "end_ms": {
-          "exclusiveMinimum": 0,
-          "title": "End Ms",
-          "type": "integer"
-        },
-        "limit": {
-          "default": 32,
-          "maximum": 500,
-          "minimum": 1,
-          "title": "Limit",
-          "type": "integer"
-        },
-        "series_id": {
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Series Id",
-          "type": "string"
-        },
-        "source_id": {
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "start_ms": {
-          "minimum": 0,
-          "title": "Start Ms",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "source_id",
-        "series_id",
-        "start_ms",
-        "end_ms",
-        "as_of_ms"
-      ],
-      "title": "CompliantSeriesTransportRequest",
-      "type": "object"
-    },
-    "name": "transport_compliant_series"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Multi-Agent Consensus Audit"
-    },
-    "description": "Filter correlated multi-agent echo chambers by deduplicating shared evidence IDs and source groups and abstaining when independent causal group coverage is insufficient or entropy is elevated.",
-    "inputSchema": {
-      "$defs": {
-        "AgentOpinionSubmission": {
-          "additionalProperties": false,
-          "properties": {
-            "agent_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Agent Id",
-              "type": "string"
-            },
-            "evidence_groups": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 32,
-              "title": "Evidence Groups",
-              "type": "array"
-            },
-            "evidence_ids": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "title": "Evidence Ids",
-              "type": "array"
-            },
-            "expires_ms": {
-              "exclusiveMinimum": 0,
-              "title": "Expires Ms",
-              "type": "integer"
-            },
-            "logits": {
-              "items": {
-                "type": "number"
-              },
-              "maxItems": 16,
-              "minItems": 2,
-              "title": "Logits",
-              "type": "array"
-            },
-            "observed_ms": {
-              "minimum": 0,
-              "title": "Observed Ms",
-              "type": "integer"
-            },
-            "published_ms": {
-              "minimum": 0,
-              "title": "Published Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "uncertainty": {
-              "default": 0.2,
-              "maximum": 1.0,
-              "minimum": 0.0,
-              "title": "Uncertainty",
-              "type": "number"
-            }
-          },
-          "required": [
-            "agent_id",
-            "logits",
-            "evidence_ids",
-            "observed_ms",
-            "published_ms",
-            "received_ms",
-            "expires_ms"
-          ],
-          "title": "AgentOpinionSubmission",
-          "type": "object"
-        },
-        "AgentTrustSpec": {
-          "additionalProperties": false,
-          "properties": {
-            "agent_id": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Agent Id",
-              "type": "string"
-            },
-            "calibrated_until_ms": {
-              "anyOf": [
-                {
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Calibrated Until Ms"
-            },
-            "reliability": {
-              "anyOf": [
-                {
-                  "exclusiveMinimum": 0.0,
-                  "maximum": 1.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Reliability"
-            },
-            "source_group": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "Source Group",
-              "type": "string"
-            },
-            "temperature": {
-              "default": 1.0,
-              "maximum": 10.0,
-              "minimum": 0.05,
-              "title": "Temperature",
-              "type": "number"
-            }
-          },
-          "required": [
-            "agent_id",
-            "source_group"
-          ],
-          "title": "AgentTrustSpec",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "properties": {
-        "as_of_ms": {
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
-        },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "hypothesis_labels": {
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 16,
-          "minItems": 2,
-          "title": "Hypothesis Labels",
-          "type": "array"
-        },
-        "max_normalized_entropy": {
-          "default": 0.92,
-          "exclusiveMinimum": 0.0,
-          "maximum": 1.0,
-          "title": "Max Normalized Entropy",
-          "type": "number"
-        },
-        "max_uncertainty": {
-          "default": 0.8,
-          "exclusiveMinimum": 0.0,
-          "maximum": 1.0,
-          "title": "Max Uncertainty",
-          "type": "number"
-        },
-        "min_independent_groups": {
-          "default": 2,
-          "maximum": 64,
-          "minimum": 2,
-          "title": "Min Independent Groups",
-          "type": "integer"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "submissions": {
-          "items": {
-            "$ref": "#/$defs/AgentOpinionSubmission"
-          },
-          "maxItems": 256,
           "minItems": 1,
-          "title": "Submissions",
+          "title": "Train",
           "type": "array"
         },
-        "trust_profiles": {
+        "validation": {
           "items": {
-            "$ref": "#/$defs/AgentTrustSpec"
+            "$ref": "#/$defs/SplitSpanRow"
           },
-          "maxItems": 64,
+          "maxItems": 1000,
           "minItems": 1,
-          "title": "Trust Profiles",
+          "title": "Validation",
           "type": "array"
+        },
+        "validation_start_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "Validation Start Ms",
+          "type": "integer"
         }
       },
       "required": [
-        "as_of_ms",
-        "trust_profiles",
-        "submissions"
+        "source_basis",
+        "validation_start_ms",
+        "embargo_ms",
+        "train",
+        "validation"
       ],
-      "title": "AgentConsensusAuditRequest",
+      "title": "SplitOverlapAuditRequest",
       "type": "object"
     },
-    "name": "audit_agent_consensus"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Adaptive Stream Burst Compression"
-    },
-    "description": "Conflate high-frequency event bursts into deterministic micro-slots while flushing urgent value jumps, spread shocks, and structural resets without queuing delay (~85-98% LLM token reduction).",
-    "inputSchema": {
-      "$defs": {
-        "StreamBurstEvent": {
-          "additionalProperties": false,
-          "properties": {
-            "ask_value": {
-              "anyOf": [
-                {
-                  "exclusiveMinimum": 0.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Ask Value"
-            },
-            "bid_value": {
-              "anyOf": [
-                {
-                  "exclusiveMinimum": 0.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Bid Value"
-            },
-            "book_imbalance": {
-              "anyOf": [
-                {
-                  "maximum": 1.0,
-                  "minimum": -1.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Book Imbalance"
-            },
-            "event_ms": {
-              "minimum": 0,
-              "title": "Event Ms",
-              "type": "integer"
-            },
-            "event_volume": {
-              "anyOf": [
-                {
-                  "minimum": 0.0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Event Volume"
-            },
-            "primary_value": {
-              "exclusiveMinimum": 0.0,
-              "title": "Primary Value",
-              "type": "number"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "structural_reset_id": {
-              "anyOf": [
-                {
-                  "maxLength": 64,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Structural Reset Id"
-            }
-          },
-          "required": [
-            "event_ms",
-            "received_ms",
-            "primary_value"
-          ],
-          "title": "StreamBurstEvent",
-          "type": "object"
-        }
-      },
+    "name": "audit_split_overlap",
+    "outputSchema": {
       "additionalProperties": false,
+      "description": "Aggregate-only train/validation boundary, embargo, and interval overlap report.",
       "properties": {
-        "as_of_ms": {
+        "invalid_train_rows": {
+          "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "As Of Ms",
+          "title": "Invalid Train Rows",
           "type": "integer"
         },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
+        "invalid_validation_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Invalid Validation Rows",
+          "type": "integer"
+        },
+        "overlap_pairs": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Overlap Pairs",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
           "type": "boolean"
         },
-        "events": {
-          "items": {
-            "$ref": "#/$defs/StreamBurstEvent"
-          },
-          "maxItems": 2000,
-          "minItems": 2,
-          "title": "Events",
-          "type": "array"
-        },
-        "jump_bypass_bps": {
-          "default": 10.0,
-          "exclusiveMinimum": 0.0,
-          "maximum": 5000.0,
-          "title": "Jump Bypass Bps",
-          "type": "number"
-        },
-        "slot_window_ms": {
-          "default": 100,
-          "maximum": 60000,
-          "minimum": 5,
-          "title": "Slot Window Ms",
-          "type": "integer"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "spread_bypass_bps": {
-          "default": 20.0,
-          "exclusiveMinimum": 0.0,
-          "maximum": 5000.0,
-          "title": "Spread Bypass Bps",
-          "type": "number"
-        }
-      },
-      "required": [
-        "as_of_ms",
-        "events"
-      ],
-      "title": "StreamBurstCompressRequest",
-      "type": "object"
-    },
-    "name": "compress_stream_burst"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Cross-Sectional Panel Hygiene Audit"
-    },
-    "description": "Audit cross-sectional entity panels for point-in-time future bar leakage, hysteresis turnover, concentration (HHI), and correlation-adjusted effective independent sample size.",
-    "inputSchema": {
-      "$defs": {
-        "PanelEntityBar": {
-          "additionalProperties": false,
-          "properties": {
-            "activity_volume": {
-              "minimum": 0.0,
-              "title": "Activity Volume",
-              "type": "number"
-            },
-            "end_ms": {
-              "exclusiveMinimum": 0,
-              "title": "End Ms",
-              "type": "integer"
-            },
-            "entity_id": {
-              "maxLength": 64,
-              "minLength": 1,
-              "title": "Entity Id",
-              "type": "string"
-            },
-            "metric_value": {
-              "exclusiveMinimum": 0.0,
-              "title": "Metric Value",
-              "type": "number"
-            },
-            "period_start_ms": {
-              "minimum": 0,
-              "title": "Period Start Ms",
-              "type": "integer"
-            },
-            "received_ms": {
-              "minimum": 0,
-              "title": "Received Ms",
-              "type": "integer"
-            },
-            "revision": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Revision",
-              "type": "integer"
-            }
-          },
-          "required": [
-            "entity_id",
-            "period_start_ms",
-            "end_ms",
-            "received_ms",
-            "metric_value",
-            "activity_volume"
-          ],
-          "title": "PanelEntityBar",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "properties": {
-        "as_of_ms": {
+        "train_boundary_rows": {
+          "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "As Of Ms",
+          "title": "Train Boundary Rows",
           "type": "integer"
         },
-        "bars": {
-          "items": {
-            "$ref": "#/$defs/PanelEntityBar"
-          },
-          "maxItems": 2000,
-          "minItems": 4,
-          "title": "Bars",
-          "type": "array"
-        },
-        "caller_rights_attested": {
-          "default": false,
-          "title": "Caller Rights Attested",
-          "type": "boolean"
-        },
-        "hysteresis_buffer": {
-          "default": 12,
-          "maximum": 60,
-          "minimum": 2,
-          "title": "Hysteresis Buffer",
+        "train_embargo_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Train Embargo Rows",
           "type": "integer"
         },
-        "previous_cohort_ids": {
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 50,
-          "title": "Previous Cohort Ids",
-          "type": "array"
-        },
-        "source_id": {
-          "default": "byod_ephemeral",
-          "maxLength": 128,
-          "minLength": 1,
-          "title": "Source Id",
-          "type": "string"
-        },
-        "top_k": {
-          "default": 10,
-          "maximum": 50,
-          "minimum": 2,
-          "title": "Top K",
+        "train_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Train Rows",
           "type": "integer"
         },
-        "trailing_window_ms": {
-          "default": 604800000,
-          "minimum": 1000,
-          "title": "Trailing Window Ms",
+        "validation_boundary_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Validation Boundary Rows",
+          "type": "integer"
+        },
+        "validation_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Validation Rows",
           "type": "integer"
         }
       },
       "required": [
-        "as_of_ms",
-        "bars"
+        "train_rows",
+        "validation_rows",
+        "invalid_train_rows",
+        "invalid_validation_rows",
+        "train_boundary_rows",
+        "train_embargo_rows",
+        "validation_boundary_rows",
+        "overlap_pairs",
+        "passed"
       ],
-      "title": "CrossSectionalHygieneRequest",
+      "title": "SplitOverlapAuditReport",
       "type": "object"
-    },
-    "name": "audit_cross_sectional_panel"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Tenant Quota & Pricing Catalog"
-    },
-    "description": "Inspect current tenant plan tier, monthly quota usage, autonomous credit balance, and pricing (x402, GitHub Sponsors, Stripe, Toss).",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {},
-      "type": "object"
-    },
-    "name": "get_quota_and_pricing"
+    }
   }
 ]
