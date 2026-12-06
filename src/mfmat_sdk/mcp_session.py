@@ -13,10 +13,21 @@ from typing import Any, BinaryIO
 from pydantic import ValidationError
 
 from . import __version__
-from .client import MfmatApiError, MfmatClient, MfmatUnavailableError, MfmatValidationError
+from .client import (
+    MfmatApiError,
+    MfmatClient,
+    MfmatForbiddenError,
+    MfmatUnavailableError,
+    MfmatValidationError,
+)
 from .schemas import (
+    BatchExecuteRequest,
+    BatchExecuteResponse,
+    BatchItemResult,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
+    FundamentalMatrixQueryRequest,
+    FundamentalMatrixQueryResponse,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -25,10 +36,12 @@ from .schemas import (
     VintageAsOfAuditRequest,
 )
 from .synthetic import (
+    PreviewModelAccessError,
     decode_strict_json,
     evaluate_point_in_time_local,
     evaluate_split_overlap_local,
     evaluate_vintage_asof_local,
+    query_fundamental_matrix_local,
     synthetic_factor_matrix_snapshot,
 )
 
@@ -47,7 +60,7 @@ def _read_only_annotations(title: str) -> dict[str, Any]:
 
 
 def mcp_tool_definitions() -> list[dict[str, Any]]:
-    """Return the 4 canonical MFMAT MCP tool descriptors with input/output schemas."""
+    """Return the 6 canonical MFMAT MCP tool descriptors with input/output schemas."""
     return [
         {
             "name": "get_factor_matrix",
@@ -60,6 +73,18 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
             "annotations": _read_only_annotations("MFMAT Multi-Fundamental Weight Matrix"),
             "inputSchema": FactorMatrixRequest.model_json_schema(),
             "outputSchema": FactorMatrixSnapshot.model_json_schema(),
+        },
+        {
+            "name": "query_fundamental_matrix",
+            "description": (
+                "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across "
+                "micro->macro slopes, macro->micro slopes, cross-fundamental slopes, and pairwise "
+                "correlation matrices [-1, +1] with optional row/column/horizon slicing. "
+                "Preview-stage models require early-access sponsor or design-partner access."
+            ),
+            "annotations": _read_only_annotations("Multi-Fundamental Slope & Correlation Query"),
+            "inputSchema": FundamentalMatrixQueryRequest.model_json_schema(),
+            "outputSchema": FundamentalMatrixQueryResponse.model_json_schema(),
         },
         {
             "name": "audit_point_in_time",
@@ -87,12 +112,21 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "Audit point-in-time vintage selection across official publication (`published`) vs "
                 "collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), "
-                "superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). "
-                "Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only."
+                "superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`)."
             ),
             "annotations": _read_only_annotations("Vintage & Revision As-Of Audit"),
             "inputSchema": VintageAsOfAuditRequest.model_json_schema(),
             "outputSchema": VintageAsOfAuditReport.model_json_schema(),
+        },
+        {
+            "name": "batch_execute",
+            "description": (
+                "Execute 1 to 16 MFMAT matrix queries or temporal quality audits in a single batched call "
+                "with isolated per-item status and results."
+            ),
+            "annotations": _read_only_annotations("MFMAT Multi-Request Batch Execution"),
+            "inputSchema": BatchExecuteRequest.model_json_schema(),
+            "outputSchema": BatchExecuteResponse.model_json_schema(),
         },
     ]
 
@@ -158,12 +192,14 @@ class MfmatMcpSession:
         snapshot_path: str | Path | None = None,
         client: MfmatClient | None = None,
         strict_init: bool = False,
+        allow_preview: bool = True,
     ) -> None:
         if not demo_local and client is None:
             raise ValueError("MfmatClient is required when demo_local=False")
         self.demo_local = demo_local
         self.client = client
         self.strict_init = strict_init
+        self.allow_preview = allow_preview
         self.phase = "new" if strict_init else "ready"
         self.limit = _RollingCallLimit()
         self.snapshot = (
@@ -241,11 +277,12 @@ class MfmatMcpSession:
 
         try:
             data = self._dispatch_tool(name, args)
-        except MfmatUnavailableError as exc:
+        except (MfmatUnavailableError, MfmatForbiddenError, PreviewModelAccessError) as exc:
+            msg = exc.message if isinstance(exc, MfmatApiError) else str(exc)
             return {
                 "jsonrpc": "2.0",
                 "id": request_id,
-                "result": {"content": [{"type": "text", "text": exc.message}], "isError": True},
+                "result": {"content": [{"type": "text", "text": msg}], "isError": True},
             }
         except (ValidationError, MfmatValidationError, ValueError):
             hint = (
@@ -276,30 +313,61 @@ class MfmatMcpSession:
             },
         }
 
+    def _dispatch_single_local(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        if name == "get_factor_matrix":
+            FactorMatrixRequest.model_validate(args)
+            if self.snapshot is None:
+                raise MfmatUnavailableError(503, "Matrix snapshot unavailable.")
+            return self.snapshot.model_dump()
+        if name == "query_fundamental_matrix":
+            return query_fundamental_matrix_local(args, allow_preview=self.allow_preview).model_dump()
+        if name == "audit_point_in_time":
+            return evaluate_point_in_time_local(args).model_dump()
+        if name == "audit_split_overlap":
+            return evaluate_split_overlap_local(args).model_dump()
+        if name == "audit_vintage_asof":
+            return evaluate_vintage_asof_local(args).model_dump()
+        raise ValueError(f"Unsupported tool: {name}")
+
     def _dispatch_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         if self.demo_local:
-            if name == "get_factor_matrix":
-                FactorMatrixRequest.model_validate(args)
-                if self.snapshot is None:
-                    raise MfmatUnavailableError(503, "Matrix snapshot unavailable.")
-                return self.snapshot.model_dump()
-            if name == "audit_point_in_time":
-                return evaluate_point_in_time_local(args).model_dump()
-            if name == "audit_split_overlap":
-                return evaluate_split_overlap_local(args).model_dump()
-            if name == "audit_vintage_asof":
-                return evaluate_vintage_asof_local(args).model_dump()
-            raise ValueError(f"Unsupported tool: {name}")
+            if name != "batch_execute":
+                return self._dispatch_single_local(name, args)
+            batch_req = BatchExecuteRequest.model_validate(args)
+            items_out: list[BatchItemResult] = []
+            succeeded = 0
+            for item in batch_req.requests:
+                try:
+                    res = self._dispatch_single_local(item.tool, item.params)
+                except PreviewModelAccessError as exc:
+                    items_out.append(BatchItemResult(id=item.id, tool=item.tool, ok=False, status=403, error=str(exc)))
+                except MfmatUnavailableError as exc:
+                    items_out.append(BatchItemResult(id=item.id, tool=item.tool, ok=False, status=503, error=exc.message))
+                except (ValidationError, ValueError):
+                    items_out.append(BatchItemResult(id=item.id, tool=item.tool, ok=False, status=422, error="Invalid tool input"))
+                else:
+                    succeeded += 1
+                    items_out.append(BatchItemResult(id=item.id, tool=item.tool, ok=True, status=200, result=res))
+            return BatchExecuteResponse(
+                total=len(items_out),
+                succeeded=succeeded,
+                failed=len(items_out) - succeeded,
+                results=items_out,
+            ).model_dump()
 
         assert self.client is not None
         if name == "get_factor_matrix":
             return self.client.get_factor_matrix(args).model_dump()
+        if name == "query_fundamental_matrix":
+            return self.client.query_fundamental_matrix(args).model_dump()
         if name == "audit_point_in_time":
             return self.client.audit_point_in_time(args).model_dump()
         if name == "audit_split_overlap":
             return self.client.audit_split_overlap(args).model_dump()
         if name == "audit_vintage_asof":
             return self.client.audit_vintage_asof(args).model_dump()
+        if name == "batch_execute":
+            return self.client.batch_execute(args).model_dump()
         raise ValueError(f"Unsupported tool: {name}")
 
 
@@ -307,8 +375,18 @@ class LocalDemoMcpServer:
     """Stateless convenience facade for single-call local MCP tests and previews."""
 
     @staticmethod
-    def handle_rpc(rpc: dict[str, Any], *, snapshot_path: str | Path | None = None) -> dict[str, Any] | None:
-        session = MfmatMcpSession(demo_local=True, snapshot_path=snapshot_path, strict_init=False)
+    def handle_rpc(
+        rpc: dict[str, Any],
+        *,
+        snapshot_path: str | Path | None = None,
+        allow_preview: bool = True,
+    ) -> dict[str, Any] | None:
+        session = MfmatMcpSession(
+            demo_local=True,
+            snapshot_path=snapshot_path,
+            strict_init=False,
+            allow_preview=allow_preview,
+        )
         return session.handle(rpc)
 
 

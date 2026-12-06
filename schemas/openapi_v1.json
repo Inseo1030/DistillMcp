@@ -1,6 +1,167 @@
 {
   "components": {
     "schemas": {
+      "BatchExecuteRequest": {
+        "additionalProperties": false,
+        "description": "Multi-request batch payload (`1..16` items) for `batch_execute` / `POST /v1/batch`.",
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItemRequest"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "title": "BatchExecuteRequest",
+        "type": "object"
+      },
+      "BatchExecuteResponse": {
+        "additionalProperties": false,
+        "description": "Aggregated response for `batch_execute` / `POST /v1/batch`.",
+        "properties": {
+          "failed": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItemResult"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Results",
+            "type": "array"
+          },
+          "succeeded": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Succeeded",
+            "type": "integer"
+          },
+          "total": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "succeeded",
+          "failed",
+          "results"
+        ],
+        "title": "BatchExecuteResponse",
+        "type": "object"
+      },
+      "BatchItemRequest": {
+        "additionalProperties": false,
+        "description": "One sub-request inside `batch_execute` / `POST /v1/batch`.",
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "tool": {
+            "enum": [
+              "get_factor_matrix",
+              "query_fundamental_matrix",
+              "audit_point_in_time",
+              "audit_split_overlap",
+              "audit_vintage_asof"
+            ],
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tool"
+        ],
+        "title": "BatchItemRequest",
+        "type": "object"
+      },
+      "BatchItemResult": {
+        "additionalProperties": false,
+        "description": "Per-item outcome returned by `batch_execute`.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Result"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "tool": {
+            "enum": [
+              "get_factor_matrix",
+              "query_fundamental_matrix",
+              "audit_point_in_time",
+              "audit_split_overlap",
+              "audit_vintage_asof"
+            ],
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tool",
+          "ok",
+          "status"
+        ],
+        "title": "BatchItemResult",
+        "type": "object"
+      },
       "ErrorResponse": {
         "additionalProperties": false,
         "properties": {
@@ -217,9 +378,437 @@
         "title": "FactorMatrixSnapshot",
         "type": "object"
       },
+      "FundamentalMatrixQueryRequest": {
+        "additionalProperties": false,
+        "description": "Input contract for `query_fundamental_matrix` / `POST /v1/factors/query`.",
+        "properties": {
+          "col_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Col Factors"
+          },
+          "horizons": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Horizons"
+          },
+          "matrix_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Matrix Id"
+          },
+          "relation_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "micro_to_macro_slope",
+                  "macro_to_micro_slope",
+                  "cross_fundamental_slope",
+                  "pairwise_correlation"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Relation Type"
+          },
+          "row_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Factors"
+          }
+        },
+        "title": "FundamentalMatrixQueryRequest",
+        "type": "object"
+      },
+      "FundamentalMatrixQueryResponse": {
+        "additionalProperties": false,
+        "description": "Selected (optionally sliced) fundamental matrix view plus catalog availability summary.",
+        "properties": {
+          "available_matrices": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalMatrixSummary"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Available Matrices",
+            "type": "array"
+          },
+          "selected": {
+            "$ref": "#/components/schemas/FundamentalMatrixView"
+          }
+        },
+        "required": [
+          "selected",
+          "available_matrices"
+        ],
+        "title": "FundamentalMatrixQueryResponse",
+        "type": "object"
+      },
+      "FundamentalMatrixSummary": {
+        "additionalProperties": false,
+        "description": "Catalog metadata entry describing an available GA or upcoming preview matrix.",
+        "properties": {
+          "accessible": {
+            "title": "Accessible",
+            "type": "boolean"
+          },
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "col_count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Col Count",
+            "type": "integer"
+          },
+          "horizons": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "title": "Horizons",
+            "type": "array"
+          },
+          "matrix_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Matrix Id",
+            "type": "string"
+          },
+          "relation_type": {
+            "enum": [
+              "micro_to_macro_slope",
+              "macro_to_micro_slope",
+              "cross_fundamental_slope",
+              "pairwise_correlation"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "release_stage": {
+            "enum": [
+              "ga",
+              "preview"
+            ],
+            "title": "Release Stage",
+            "type": "string"
+          },
+          "row_count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "source_basis": {
+            "enum": [
+              "synthetic",
+              "operator_panel",
+              "bls_first_release",
+              "authorized_panel"
+            ],
+            "title": "Source Basis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matrix_id",
+          "release_stage",
+          "relation_type",
+          "source_basis",
+          "as_of_ms",
+          "horizons",
+          "row_count",
+          "col_count",
+          "accessible"
+        ],
+        "title": "FundamentalMatrixSummary",
+        "type": "object"
+      },
+      "FundamentalMatrixView": {
+        "additionalProperties": false,
+        "description": "Generalized multi-fundamental matrix (`micro->macro`, `macro->micro`, `cross_fundamental`, or `pairwise_correlation`).",
+        "properties": {
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "col_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Col Factors",
+            "type": "array"
+          },
+          "col_received_ms": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 253402300799999,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Col Received Ms",
+            "type": "array"
+          },
+          "col_status": {
+            "items": {
+              "enum": [
+                "observed",
+                "stale",
+                "missing"
+              ],
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Col Status",
+            "type": "array"
+          },
+          "horizon_unit": {
+            "const": "release_steps",
+            "default": "release_steps",
+            "title": "Horizon Unit",
+            "type": "string"
+          },
+          "horizons": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Horizons",
+            "type": "array"
+          },
+          "matrix_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Matrix Id",
+            "type": "string"
+          },
+          "model_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Sha256",
+            "type": "string"
+          },
+          "normalization": {
+            "const": "training_zscore",
+            "default": "training_zscore",
+            "title": "Normalization",
+            "type": "string"
+          },
+          "panel_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Panel Sha256",
+            "type": "string"
+          },
+          "receipt_basis": {
+            "enum": [
+              "simulated_clock",
+              "recorded_receipt",
+              "archived_publication_time"
+            ],
+            "title": "Receipt Basis",
+            "type": "string"
+          },
+          "relation_type": {
+            "enum": [
+              "micro_to_macro_slope",
+              "macro_to_micro_slope",
+              "cross_fundamental_slope",
+              "pairwise_correlation"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "release_stage": {
+            "enum": [
+              "ga",
+              "preview"
+            ],
+            "title": "Release Stage",
+            "type": "string"
+          },
+          "row_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Row Factors",
+            "type": "array"
+          },
+          "sample_counts": {
+            "items": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Sample Counts",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "mfmat.fundamental-matrix.v1",
+            "default": "mfmat.fundamental-matrix.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_basis": {
+            "enum": [
+              "synthetic",
+              "operator_panel",
+              "bls_first_release",
+              "authorized_panel"
+            ],
+            "title": "Source Basis",
+            "type": "string"
+          },
+          "training_cutoff_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Training Cutoff Ms",
+            "type": "integer"
+          },
+          "training_rows": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Training Rows",
+            "type": "integer"
+          },
+          "values": {
+            "items": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matrix_id",
+          "release_stage",
+          "relation_type",
+          "source_basis",
+          "receipt_basis",
+          "model_sha256",
+          "panel_sha256",
+          "as_of_ms",
+          "training_cutoff_ms",
+          "training_rows",
+          "horizons",
+          "row_factors",
+          "col_factors",
+          "col_status",
+          "col_received_ms",
+          "sample_counts",
+          "values"
+        ],
+        "title": "FundamentalMatrixView",
+        "type": "object"
+      },
       "PointInTimeAuditReport": {
         "additionalProperties": false,
-        "description": "Aggregate-only timestamp visibility report.",
         "properties": {
           "future_rows": {
             "maximum": 9007199254740991,
@@ -262,7 +851,6 @@
       },
       "PointInTimeAuditRequest": {
         "additionalProperties": false,
-        "description": "Input contract for `audit_point_in_time` / `POST /v1/quality/point-in-time`.",
         "properties": {
           "as_of_ms": {
             "maximum": 253402300799999,
@@ -298,7 +886,6 @@
       },
       "PointInTimeRow": {
         "additionalProperties": false,
-        "description": "Non-personal UTC millisecond clocks for one observation.",
         "properties": {
           "observed_ms": {
             "maximum": 253402300799999,
@@ -329,7 +916,6 @@
       },
       "SplitOverlapAuditReport": {
         "additionalProperties": false,
-        "description": "Aggregate-only train/validation boundary, embargo, and interval overlap report.",
         "properties": {
           "invalid_train_rows": {
             "maximum": 9007199254740991,
@@ -400,7 +986,6 @@
       },
       "SplitOverlapAuditRequest": {
         "additionalProperties": false,
-        "description": "Input contract for `audit_split_overlap` / `POST /v1/quality/split-overlap`.",
         "properties": {
           "embargo_ms": {
             "maximum": 253402300799999,
@@ -453,7 +1038,6 @@
       },
       "SplitSpanRow": {
         "additionalProperties": false,
-        "description": "Closed `[decision_ms, outcome_ms]` interval in UTC milliseconds.",
         "properties": {
           "decision_ms": {
             "maximum": 253402300799999,
@@ -477,7 +1061,6 @@
       },
       "VintageAsOfAuditReport": {
         "additionalProperties": false,
-        "description": "Aggregate-only vintage revision, clock-basis, and date-precision verdict (`PASS` / `FAIL` / `UNKNOWN`).",
         "properties": {
           "ambiguous_precision_rows": {
             "maximum": 9007199254740991,
@@ -558,7 +1141,6 @@
       },
       "VintageAsOfAuditRequest": {
         "additionalProperties": false,
-        "description": "Input contract for `audit_vintage_asof` / `POST /v1/quality/vintage-asof`.",
         "properties": {
           "as_of_ms": {
             "maximum": 253402300799999,
@@ -603,7 +1185,6 @@
       },
       "VintageAsOfRow": {
         "additionalProperties": false,
-        "description": "Non-personal vintage/revision clock metadata for one `(series_key, observed_ms, vintage_seq)` entry.",
         "properties": {
           "observed_ms": {
             "maximum": 253402300799999,
@@ -670,27 +1251,177 @@
     }
   },
   "info": {
-    "description": "Non-advisory factor slope snapshots (`mfmat.factor-matrix.v1`) and deterministic point-in-time, split-overlap, and vintage-revision timing audits.",
+    "description": "Non-advisory multi-fundamental slope & correlation snapshots, multi-request batching, and deterministic point-in-time / vintage timing audits.",
     "license": {
       "name": "Apache-2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0"
     },
     "title": "MFMAT (Multi-Fundamental Matrix) REST API",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/batch": {
+      "post": {
+        "operationId": "batch_execute",
+        "parameters": [
+          {
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchExecuteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchExecuteResponse"
+                }
+              }
+            },
+            "description": "Deterministic response",
+            "headers": {
+              "X-Engine-Version": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Idempotent-Replay": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Quota-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan capability or preview model access not enabled"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Idempotency-Key reused with mismatched payload"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Out-of-contract payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate, priority queue, or quota limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service or snapshot unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Execute 1..16 matrix queries or audits in one batched request"
+      }
+    },
     "/v1/factors/matrix": {
       "post": {
         "operationId": "get_factor_matrix",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "schema": {
-              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
               "type": "string"
             }
           }
@@ -717,25 +1448,44 @@
             "description": "Deterministic response",
             "headers": {
               "X-Engine-Version": {
-                "description": "MFMAT engine semantic version",
                 "schema": {
                   "type": "string"
                 }
               },
               "X-Idempotent-Replay": {
-                "description": "'true' when served from Idempotency-Key cache",
                 "schema": {
                   "type": "string"
                 }
               },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
               "X-Quota-Remaining": {
-                "description": "Remaining tenant period quota when configured",
                 "schema": {
                   "type": "integer"
                 }
               },
               "X-Request-SHA256": {
-                "description": "SHA-256 hex digest of raw request bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
                 "schema": {
                   "type": "string"
                 }
@@ -760,7 +1510,7 @@
                 }
               }
             },
-            "description": "Plan capability not enabled for this token"
+            "description": "Plan capability or preview model access not enabled"
           },
           "409": {
             "content": {
@@ -790,7 +1540,7 @@
                 }
               }
             },
-            "description": "Rate or quota limit reached"
+            "description": "Rate, priority queue, or quota limit reached"
           },
           "503": {
             "content": {
@@ -808,7 +1558,157 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Read frozen signed micro-to-macro factor slope matrix snapshot"
+        "summary": "Read default micro->macro slope snapshot"
+      }
+    },
+    "/v1/factors/query": {
+      "post": {
+        "operationId": "query_fundamental_matrix",
+        "parameters": [
+          {
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundamentalMatrixQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundamentalMatrixQueryResponse"
+                }
+              }
+            },
+            "description": "Deterministic response",
+            "headers": {
+              "X-Engine-Version": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Idempotent-Replay": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Quota-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan capability or preview model access not enabled"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Idempotency-Key reused with mismatched payload"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Out-of-contract payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate, priority queue, or quota limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service or snapshot unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Query and slice multi-fundamental cross-slope or correlation matrices"
       }
     },
     "/v1/quality/point-in-time": {
@@ -816,12 +1716,12 @@
         "operationId": "audit_point_in_time",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "schema": {
-              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
               "type": "string"
             }
           }
@@ -848,25 +1748,44 @@
             "description": "Deterministic response",
             "headers": {
               "X-Engine-Version": {
-                "description": "MFMAT engine semantic version",
                 "schema": {
                   "type": "string"
                 }
               },
               "X-Idempotent-Replay": {
-                "description": "'true' when served from Idempotency-Key cache",
                 "schema": {
                   "type": "string"
                 }
               },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
               "X-Quota-Remaining": {
-                "description": "Remaining tenant period quota when configured",
                 "schema": {
                   "type": "integer"
                 }
               },
               "X-Request-SHA256": {
-                "description": "SHA-256 hex digest of raw request bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
                 "schema": {
                   "type": "string"
                 }
@@ -891,7 +1810,7 @@
                 }
               }
             },
-            "description": "Plan capability not enabled for this token"
+            "description": "Plan capability or preview model access not enabled"
           },
           "409": {
             "content": {
@@ -921,7 +1840,7 @@
                 }
               }
             },
-            "description": "Rate or quota limit reached"
+            "description": "Rate, priority queue, or quota limit reached"
           },
           "503": {
             "content": {
@@ -939,7 +1858,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Audit non-personal UTC millisecond timestamp order and cutoff visibility"
+        "summary": "Audit timestamp order and cutoff visibility"
       }
     },
     "/v1/quality/split-overlap": {
@@ -947,12 +1866,12 @@
         "operationId": "audit_split_overlap",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "schema": {
-              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
               "type": "string"
             }
           }
@@ -979,25 +1898,44 @@
             "description": "Deterministic response",
             "headers": {
               "X-Engine-Version": {
-                "description": "MFMAT engine semantic version",
                 "schema": {
                   "type": "string"
                 }
               },
               "X-Idempotent-Replay": {
-                "description": "'true' when served from Idempotency-Key cache",
                 "schema": {
                   "type": "string"
                 }
               },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
               "X-Quota-Remaining": {
-                "description": "Remaining tenant period quota when configured",
                 "schema": {
                   "type": "integer"
                 }
               },
               "X-Request-SHA256": {
-                "description": "SHA-256 hex digest of raw request bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
                 "schema": {
                   "type": "string"
                 }
@@ -1022,7 +1960,7 @@
                 }
               }
             },
-            "description": "Plan capability not enabled for this token"
+            "description": "Plan capability or preview model access not enabled"
           },
           "409": {
             "content": {
@@ -1052,7 +1990,7 @@
                 }
               }
             },
-            "description": "Rate or quota limit reached"
+            "description": "Rate, priority queue, or quota limit reached"
           },
           "503": {
             "content": {
@@ -1070,7 +2008,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Audit closed [decision_ms, outcome_ms] intervals across train/validation splits and embargo"
+        "summary": "Audit train/validation interval overlap and embargo"
       }
     },
     "/v1/quality/vintage-asof": {
@@ -1078,12 +2016,12 @@
         "operationId": "audit_vintage_asof",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "schema": {
-              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
               "type": "string"
             }
           }
@@ -1110,25 +2048,44 @@
             "description": "Deterministic response",
             "headers": {
               "X-Engine-Version": {
-                "description": "MFMAT engine semantic version",
                 "schema": {
                   "type": "string"
                 }
               },
               "X-Idempotent-Replay": {
-                "description": "'true' when served from Idempotency-Key cache",
                 "schema": {
                   "type": "string"
                 }
               },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
               "X-Quota-Remaining": {
-                "description": "Remaining tenant period quota when configured",
                 "schema": {
                   "type": "integer"
                 }
               },
               "X-Request-SHA256": {
-                "description": "SHA-256 hex digest of raw request bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
                 "schema": {
                   "type": "string"
                 }
@@ -1153,7 +2110,7 @@
                 }
               }
             },
-            "description": "Plan capability not enabled for this token"
+            "description": "Plan capability or preview model access not enabled"
           },
           "409": {
             "content": {
@@ -1183,7 +2140,7 @@
                 }
               }
             },
-            "description": "Rate or quota limit reached"
+            "description": "Rate, priority queue, or quota limit reached"
           },
           "503": {
             "content": {
@@ -1201,7 +2158,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Audit published vs received clocks, future revision backfills, superseded vintages, and date precision ambiguity"
+        "summary": "Audit published vs received clocks, future revisions, and date precision"
       }
     }
   },

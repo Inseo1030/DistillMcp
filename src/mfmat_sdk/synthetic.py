@@ -12,9 +12,14 @@ from typing import Any
 
 from .schemas import (
     FACTOR_MATRIX_SCHEMA_VERSION,
+    FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
     INDEX_MACROS,
     INDEX_MICROS,
     FactorMatrixSnapshot,
+    FundamentalMatrixQueryRequest,
+    FundamentalMatrixQueryResponse,
+    FundamentalMatrixSummary,
+    FundamentalMatrixView,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -25,6 +30,10 @@ from .schemas import (
 
 DEMO_AS_OF_MS = 1_750_000_000_000
 DAY_MS = 86_400_000
+
+
+class PreviewModelAccessError(PermissionError):
+    """Raised in local preview when a `release_stage='preview'` model is queried without preview access."""
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -91,11 +100,197 @@ def synthetic_factor_matrix_snapshot(*, as_of_ms: int = DEMO_AS_OF_MS) -> Factor
     )
 
 
+def synthetic_fundamental_catalog(*, as_of_ms: int = DEMO_AS_OF_MS) -> list[FundamentalMatrixView]:
+    """Return synthetic `macro->micro`, `pairwise_correlation`, and gated `preview` cross-fundamental fixtures."""
+    universe = ["yield_change_index", "liquidity_index", "flow_imbalance", "funding_rate"]
+    corr_h1 = [
+        [1.0, -0.35, 0.42, 0.18],
+        [-0.35, 1.0, -0.28, -0.12],
+        [0.42, -0.28, 1.0, 0.31],
+        [0.18, -0.12, 0.31, 1.0],
+    ]
+    return [
+        FundamentalMatrixView(
+            schema_version=FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
+            matrix_id="synth_macro_to_micro",
+            release_stage="ga",
+            relation_type="macro_to_micro_slope",
+            source_basis="synthetic",
+            receipt_basis="simulated_clock",
+            model_sha256="c" * 64,
+            panel_sha256="b" * 64,
+            as_of_ms=as_of_ms,
+            training_cutoff_ms=as_of_ms - 3_600_000,
+            training_rows=96,
+            horizons=[1, 3],
+            row_factors=list(INDEX_MICROS),
+            col_factors=list(INDEX_MACROS),
+            col_status=["observed", "observed", "observed"],
+            col_received_ms=[as_of_ms - 20, as_of_ms - 30, as_of_ms - 10],
+            sample_counts=[[92, 92, 92, 92], [88, 88, 88, 88]],
+            values=[
+                [
+                    [0.36, -0.22, -0.14],
+                    [-0.19, -0.41, 0.33],
+                    [0.12, -0.27, 0.46],
+                    [0.28, 0.15, -0.09],
+                ],
+                [
+                    [0.18, -0.11, -0.07],
+                    [-0.09, -0.21, 0.17],
+                    [0.06, -0.14, 0.24],
+                    [0.14, 0.08, -0.04],
+                ],
+            ],
+        ),
+        FundamentalMatrixView(
+            schema_version=FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
+            matrix_id="synth_fundamental_corr",
+            release_stage="ga",
+            relation_type="pairwise_correlation",
+            source_basis="synthetic",
+            receipt_basis="simulated_clock",
+            model_sha256="d" * 64,
+            panel_sha256="b" * 64,
+            as_of_ms=as_of_ms,
+            training_cutoff_ms=as_of_ms - 3_600_000,
+            training_rows=96,
+            horizons=[1],
+            row_factors=universe,
+            col_factors=universe,
+            col_status=["observed", "observed", "observed", "observed"],
+            col_received_ms=[as_of_ms - 20, as_of_ms - 30, as_of_ms - 50, as_of_ms - 100],
+            sample_counts=[[94, 94, 94, 94]],
+            values=[corr_h1],
+        ),
+        FundamentalMatrixView(
+            schema_version=FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
+            matrix_id="nextgen_cross_preview_v2",
+            release_stage="preview",
+            relation_type="cross_fundamental_slope",
+            source_basis="synthetic",
+            receipt_basis="simulated_clock",
+            model_sha256="e" * 64,
+            panel_sha256="b" * 64,
+            as_of_ms=as_of_ms,
+            training_cutoff_ms=as_of_ms - 3_600_000,
+            training_rows=96,
+            horizons=[1, 6],
+            row_factors=universe,
+            col_factors=universe,
+            col_status=["observed", "observed", "observed", "observed"],
+            col_received_ms=[as_of_ms - 20, as_of_ms - 30, as_of_ms - 50, as_of_ms - 100],
+            sample_counts=[[92, 92, 92, 92], [82, 82, 82, 82]],
+            values=[
+                [
+                    [0.48, -0.21, 0.29, 0.11],
+                    [-0.17, 0.52, -0.18, -0.07],
+                    [0.31, -0.19, 0.44, 0.16],
+                    [0.14, 0.08, 0.22, 0.39],
+                ],
+                [
+                    [0.21, -0.09, 0.13, 0.05],
+                    [-0.08, 0.25, -0.08, -0.03],
+                    [0.15, -0.09, 0.20, 0.07],
+                    [0.06, 0.04, 0.10, 0.18],
+                ],
+            ],
+        ),
+    ]
+
+
+def query_fundamental_matrix_local(
+    request: FundamentalMatrixQueryRequest | dict[str, Any] | None = None,
+    *,
+    catalog: list[FundamentalMatrixView] | None = None,
+    allow_preview: bool = True,
+) -> FundamentalMatrixQueryResponse:
+    """Evaluate `query_fundamental_matrix` locally over synthetic preview fixtures."""
+    req = (
+        FundamentalMatrixQueryRequest()
+        if request is None
+        else (
+            request
+            if isinstance(request, FundamentalMatrixQueryRequest)
+            else FundamentalMatrixQueryRequest.model_validate(request)
+        )
+    )
+    entries = synthetic_fundamental_catalog() if catalog is None else catalog
+    if not entries:
+        raise ValueError("Empty fundamental matrix catalog")
+
+    target: FundamentalMatrixView | None = None
+    if req.matrix_id is not None:
+        for item in entries:
+            if item.matrix_id == req.matrix_id:
+                target = item
+                break
+        if target is None:
+            raise ValueError(f"Unknown matrix_id: {req.matrix_id!r}")
+        if req.relation_type is not None and target.relation_type != req.relation_type:
+            raise ValueError("matrix_id does not match relation_type")
+        if target.release_stage == "preview" and not allow_preview:
+            raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+    else:
+        candidates = [e for e in entries if (req.relation_type is None or e.relation_type == req.relation_type)]
+        if not candidates:
+            raise ValueError("No matrix matches requested relation_type")
+        permitted = [e for e in candidates if e.release_stage == "ga" or allow_preview]
+        if not permitted:
+            raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+        target = permitted[0]
+
+    h_indices = (
+        list(range(len(target.horizons)))
+        if req.horizons is None
+        else [target.horizons.index(h) for h in req.horizons]
+    )
+    r_indices = (
+        list(range(len(target.row_factors)))
+        if req.row_factors is None
+        else [target.row_factors.index(name) for name in req.row_factors]
+    )
+    c_indices = (
+        list(range(len(target.col_factors)))
+        if req.col_factors is None
+        else [target.col_factors.index(name) for name in req.col_factors]
+    )
+
+    raw = target.model_dump()
+    sliced = FundamentalMatrixView.model_validate({
+        **raw,
+        "horizons": [target.horizons[i] for i in h_indices],
+        "row_factors": [target.row_factors[i] for i in r_indices],
+        "col_factors": [target.col_factors[i] for i in c_indices],
+        "col_status": [target.col_status[i] for i in c_indices],
+        "col_received_ms": [target.col_received_ms[i] for i in c_indices],
+        "sample_counts": [[target.sample_counts[hi][ri] for ri in r_indices] for hi in h_indices],
+        "values": [
+            [[target.values[hi][ri][ci] for ci in c_indices] for ri in r_indices]
+            for hi in h_indices
+        ],
+    })
+    summaries = [
+        FundamentalMatrixSummary(
+            matrix_id=e.matrix_id,
+            release_stage=e.release_stage,
+            relation_type=e.relation_type,
+            source_basis=e.source_basis,
+            as_of_ms=e.as_of_ms,
+            horizons=list(e.horizons),
+            row_count=len(e.row_factors),
+            col_count=len(e.col_factors),
+            accessible=(e.release_stage == "ga" or allow_preview),
+        )
+        for e in entries
+    ]
+    return FundamentalMatrixQueryResponse(selected=sliced, available_matrices=summaries)
+
+
 def synthetic_point_in_time_cases(
     *,
     as_of_ms: int = DEMO_AS_OF_MS,
 ) -> tuple[PointInTimeAuditRequest, PointInTimeAuditRequest]:
-    """Return `(clean_request, leaky_request)` synthetic timestamp fixtures."""
     clean = PointInTimeAuditRequest(
         source_basis="synthetic",
         as_of_ms=as_of_ms,
@@ -120,7 +315,6 @@ def synthetic_split_overlap_cases(
     *,
     validation_start_ms: int = DEMO_AS_OF_MS,
 ) -> tuple[SplitOverlapAuditRequest, SplitOverlapAuditRequest]:
-    """Return `(clean_split_request, overlapping_split_request)` synthetic interval fixtures."""
     clean = SplitOverlapAuditRequest(
         source_basis="synthetic",
         validation_start_ms=validation_start_ms,
@@ -140,8 +334,8 @@ def synthetic_split_overlap_cases(
         embargo_ms=500,
         train=[
             {"decision_ms": validation_start_ms - 5_000, "outcome_ms": validation_start_ms - 1_000},
-            {"decision_ms": validation_start_ms - 1_200, "outcome_ms": validation_start_ms - 300},  # embargo breach
-            {"decision_ms": validation_start_ms - 800, "outcome_ms": validation_start_ms + 100},    # boundary + overlap
+            {"decision_ms": validation_start_ms - 1_200, "outcome_ms": validation_start_ms - 300},
+            {"decision_ms": validation_start_ms - 800, "outcome_ms": validation_start_ms + 100},
         ],
         validation=[
             {"decision_ms": validation_start_ms, "outcome_ms": validation_start_ms + 1_000},
@@ -151,8 +345,6 @@ def synthetic_split_overlap_cases(
 
 
 def synthetic_vintage_asof_cases() -> dict[str, VintageAsOfAuditRequest]:
-    """Return canonical counterexamples S1 (published vs received), S2 (revision backfill), and S3 (date ambiguity)."""
-    # 2024-02-02T09:00:00Z = 1706864400000 ms (observed 2024-01-01T00:00:00Z = 1704067200000 ms)
     obs_ms = 1_704_067_200_000
     pub_090000 = 1_706_864_400_000
     dec_090001 = 1_706_864_401_000
@@ -227,7 +419,6 @@ def synthetic_vintage_asof_cases() -> dict[str, VintageAsOfAuditRequest]:
 
 
 def evaluate_point_in_time_local(request: PointInTimeAuditRequest | dict[str, Any]) -> PointInTimeAuditReport:
-    """Evaluate the public `audit_point_in_time` arithmetic specification locally."""
     req = request if isinstance(request, PointInTimeAuditRequest) else PointInTimeAuditRequest.model_validate(request)
     invalid = 0
     future = 0
@@ -247,7 +438,6 @@ def evaluate_point_in_time_local(request: PointInTimeAuditRequest | dict[str, An
 
 
 def evaluate_split_overlap_local(request: SplitOverlapAuditRequest | dict[str, Any]) -> SplitOverlapAuditReport:
-    """Evaluate the public `audit_split_overlap` closed-interval specification locally."""
     req = request if isinstance(request, SplitOverlapAuditRequest) else SplitOverlapAuditRequest.model_validate(request)
     train_spans = [(r.decision_ms, r.outcome_ms) for r in req.train if r.decision_ms <= r.outcome_ms]
     val_spans = [(r.decision_ms, r.outcome_ms) for r in req.validation if r.decision_ms <= r.outcome_ms]
@@ -277,7 +467,6 @@ def evaluate_split_overlap_local(request: SplitOverlapAuditRequest | dict[str, A
 
 
 def evaluate_vintage_asof_local(request: VintageAsOfAuditRequest | dict[str, Any]) -> VintageAsOfAuditReport:
-    """Evaluate the public `audit_vintage_asof` clock-basis, revision, and precision rules locally."""
     req = request if isinstance(request, VintageAsOfAuditRequest) else VintageAsOfAuditRequest.model_validate(request)
     cutoff = req.as_of_ms
     cutoff_day = cutoff // DAY_MS

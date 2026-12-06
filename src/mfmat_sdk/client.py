@@ -9,9 +9,13 @@ from typing import Any
 import httpx
 
 from .schemas import (
+    BatchExecuteRequest,
+    BatchExecuteResponse,
     CallReceipt,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
+    FundamentalMatrixQueryRequest,
+    FundamentalMatrixQueryResponse,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -23,13 +27,15 @@ from .synthetic import decode_strict_json
 
 MAX_REQUEST_BYTES = 128 * 1024
 DEFAULT_BASE_URL = "http://127.0.0.1:8765"
-_IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+_IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
 
 ROUTES = {
     "get_factor_matrix": "/v1/factors/matrix",
+    "query_fundamental_matrix": "/v1/factors/query",
     "audit_point_in_time": "/v1/quality/point-in-time",
     "audit_split_overlap": "/v1/quality/split-overlap",
     "audit_vintage_asof": "/v1/quality/vintage-asof",
+    "batch_execute": "/v1/batch",
 }
 
 
@@ -47,7 +53,7 @@ class MfmatAuthError(MfmatApiError):
 
 
 class MfmatForbiddenError(MfmatAuthError):
-    """Raised on HTTP 403 when a valid tenant token does not include the requested plan capability."""
+    """Raised on HTTP 403 when a token lacks matrix or upcoming preview-model access."""
 
 
 class MfmatConflictError(MfmatApiError):
@@ -59,7 +65,7 @@ class MfmatValidationError(MfmatApiError):
 
 
 class MfmatRateLimitError(MfmatApiError):
-    """Raised on HTTP 429 when the rolling RPM or period quota limit is reached."""
+    """Raised on HTTP 429 when RPM, priority queue capacity, or period quota is reached."""
 
     def __init__(self, message: str, *, retry_after_s: int | None = None) -> None:
         super().__init__(429, message)
@@ -106,12 +112,17 @@ def _extract_receipt(resp: httpx.Response) -> CallReceipt:
     quota_raw = resp.headers.get("X-Quota-Remaining")
     quota_val = int(quota_raw) if (quota_raw and quota_raw.isdigit()) else None
     req_sha = resp.headers.get("X-Request-SHA256")
+    lane_raw = resp.headers.get("X-Priority-Lane")
+    lane = lane_raw if lane_raw in ("standard", "priority") else None
     return CallReceipt(
         request_sha256=req_sha if (req_sha and len(req_sha) == 64) else None,
         engine_version=resp.headers.get("X-Engine-Version"),
         idempotent_replay=(resp.headers.get("X-Idempotent-Replay", "").lower() == "true"),
         quota_remaining=quota_val,
         data_retention=resp.headers.get("X-Data-Retention"),
+        tenant_tier=resp.headers.get("X-Tenant-Tier"),
+        priority_lane=lane,
+        preview_access=(resp.headers.get("X-Preview-Access", "").lower() == "enabled"),
     )
 
 
@@ -145,7 +156,7 @@ def _parse_response(resp: httpx.Response) -> tuple[dict[str, Any], CallReceipt]:
 
 
 class MfmatClient:
-    """Synchronous MFMAT HTTP client supporting Bearer auth, Idempotency-Key, and CallReceipt."""
+    """Synchronous MFMAT HTTP client supporting multi-matrix queries, batch calls, and priority receipts."""
 
     def __init__(
         self,
@@ -192,6 +203,29 @@ class MfmatClient:
             self._post(ROUTES["get_factor_matrix"], req.model_dump(), idempotency_key=idempotency_key)
         )
 
+    def query_fundamental_matrix(
+        self,
+        request: FundamentalMatrixQueryRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> FundamentalMatrixQueryResponse:
+        req = (
+            FundamentalMatrixQueryRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, FundamentalMatrixQueryRequest)
+                else FundamentalMatrixQueryRequest.model_validate(request)
+            )
+        )
+        return FundamentalMatrixQueryResponse.model_validate(
+            self._post(
+                ROUTES["query_fundamental_matrix"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
@@ -231,6 +265,17 @@ class MfmatClient:
         )
         return VintageAsOfAuditReport.model_validate(
             self._post(ROUTES["audit_vintage_asof"], req.model_dump(), idempotency_key=idempotency_key)
+        )
+
+    def batch_execute(
+        self,
+        request: BatchExecuteRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> BatchExecuteResponse:
+        req = request if isinstance(request, BatchExecuteRequest) else BatchExecuteRequest.model_validate(request)
+        return BatchExecuteResponse.model_validate(
+            self._post(ROUTES["batch_execute"], req.model_dump(), idempotency_key=idempotency_key)
         )
 
 
@@ -282,6 +327,29 @@ class AsyncMfmatClient:
             await self._post(ROUTES["get_factor_matrix"], req.model_dump(), idempotency_key=idempotency_key)
         )
 
+    async def query_fundamental_matrix(
+        self,
+        request: FundamentalMatrixQueryRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> FundamentalMatrixQueryResponse:
+        req = (
+            FundamentalMatrixQueryRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, FundamentalMatrixQueryRequest)
+                else FundamentalMatrixQueryRequest.model_validate(request)
+            )
+        )
+        return FundamentalMatrixQueryResponse.model_validate(
+            await self._post(
+                ROUTES["query_fundamental_matrix"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     async def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
@@ -321,4 +389,15 @@ class AsyncMfmatClient:
         )
         return VintageAsOfAuditReport.model_validate(
             await self._post(ROUTES["audit_vintage_asof"], req.model_dump(), idempotency_key=idempotency_key)
+        )
+
+    async def batch_execute(
+        self,
+        request: BatchExecuteRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> BatchExecuteResponse:
+        req = request if isinstance(request, BatchExecuteRequest) else BatchExecuteRequest.model_validate(request)
+        return BatchExecuteResponse.model_validate(
+            await self._post(ROUTES["batch_execute"], req.model_dump(), idempotency_key=idempotency_key)
         )

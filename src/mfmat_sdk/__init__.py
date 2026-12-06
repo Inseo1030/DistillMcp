@@ -1,6 +1,6 @@
 """Apache-2.0 Python SDK, CI Gate & MCP Bridge for MFMAT (Multi-Fundamental Matrix)."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .agent_tools import (
     AgentToolDispatcher,
@@ -26,9 +26,19 @@ from .mcp_session import (
 )
 from .schemas import (
     FACTOR_MATRIX_SCHEMA_VERSION,
+    FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
+    MATRIX_CATALOG_SCHEMA_VERSION,
+    BatchExecuteRequest,
+    BatchExecuteResponse,
+    BatchItemRequest,
+    BatchItemResult,
     CallReceipt,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
+    FundamentalMatrixQueryRequest,
+    FundamentalMatrixQueryResponse,
+    FundamentalMatrixSummary,
+    FundamentalMatrixView,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     PointInTimeRow,
@@ -40,10 +50,13 @@ from .schemas import (
     VintageAsOfRow,
 )
 from .synthetic import (
+    PreviewModelAccessError,
     evaluate_point_in_time_local,
     evaluate_split_overlap_local,
     evaluate_vintage_asof_local,
+    query_fundamental_matrix_local,
     synthetic_factor_matrix_snapshot,
+    synthetic_fundamental_catalog,
     synthetic_point_in_time_cases,
     synthetic_split_overlap_cases,
     synthetic_vintage_asof_cases,
@@ -53,11 +66,21 @@ __all__ = [
     "__version__",
     "AgentToolDispatcher",
     "AsyncMfmatClient",
+    "BatchExecuteRequest",
+    "BatchExecuteResponse",
+    "BatchItemRequest",
+    "BatchItemResult",
     "CallReceipt",
     "FACTOR_MATRIX_SCHEMA_VERSION",
+    "FUNDAMENTAL_MATRIX_SCHEMA_VERSION",
     "FactorMatrixRequest",
     "FactorMatrixSnapshot",
+    "FundamentalMatrixQueryRequest",
+    "FundamentalMatrixQueryResponse",
+    "FundamentalMatrixSummary",
+    "FundamentalMatrixView",
     "LocalDemoMcpServer",
+    "MATRIX_CATALOG_SCHEMA_VERSION",
     "MfmatApiError",
     "MfmatAuthError",
     "MfmatClient",
@@ -70,6 +93,7 @@ __all__ = [
     "PointInTimeAuditReport",
     "PointInTimeAuditRequest",
     "PointInTimeRow",
+    "PreviewModelAccessError",
     "SplitOverlapAuditReport",
     "SplitOverlapAuditRequest",
     "SplitSpanRow",
@@ -82,8 +106,10 @@ __all__ = [
     "export_anthropic_tools",
     "export_openai_function_tools",
     "mcp_tool_definitions",
+    "query_fundamental_matrix_local",
     "run_ci_gate",
     "synthetic_factor_matrix_snapshot",
+    "synthetic_fundamental_catalog",
     "synthetic_point_in_time_cases",
     "synthetic_split_overlap_cases",
     "synthetic_vintage_asof_cases",

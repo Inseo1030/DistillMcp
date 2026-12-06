@@ -11,7 +11,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Non-advisory Multi-Fundamental Matrix (mfmat.factor-matrix.v1) slope snapshots and deterministic point-in-time, vintage-revision, and chronological split hygiene audits.",
+  "description": "Non-advisory Multi-Fundamental Matrix slope & correlation snapshots, multi-request batching, and deterministic point-in-time, vintage-revision, and chronological split hygiene audits.",
   "legalClassification": "non-advisory-statistical-and-timing-utility",
   "name": "MFMAT",
   "provider": {
@@ -26,6 +26,11 @@
       "name": "MFMAT Multi-Fundamental Weight Matrix"
     },
     {
+      "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro slopes, macro->micro slopes, cross-fundamental slopes, and pairwise correlation matrices [-1, +1] with optional row/column/horizon slicing. Preview-stage models require early-access sponsor or design-partner access.",
+      "id": "query_fundamental_matrix",
+      "name": "Multi-Fundamental Slope & Correlation Query"
+    },
+    {
       "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
       "id": "audit_point_in_time",
       "name": "Point-in-Time Visibility Audit"
@@ -36,10 +41,15 @@
       "name": "Chronological Split & Embargo Audit"
     },
     {
-      "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only.",
+      "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`).",
       "id": "audit_vintage_asof",
       "name": "Vintage & Revision As-Of Audit"
+    },
+    {
+      "description": "Execute 1 to 16 MFMAT matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
+      "id": "batch_execute",
+      "name": "MFMAT Multi-Request Batch Execution"
     }
   ],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

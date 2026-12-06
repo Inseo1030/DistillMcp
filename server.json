@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.Inseo1030/mfmat",
-  "title": "MFMAT: Multi-Fundamental Matrix & Point-in-Time / Vintage Audits",
-  "description": "Non-advisory Apache-2.0 MCP stdio bridge, CI gate, and Python SDK for reading signed micro-to-macro factor slope matrices (mfmat.factor-matrix.v1) and auditing non-personal dataset timestamps and vintages. --demo-local uses synthetic fixtures.",
-  "version": "0.3.0",
+  "title": "MFMAT: Multi-Fundamental Slope/Correlation Matrices & Point-in-Time Audits",
+  "description": "Non-advisory Apache-2.0 MCP stdio bridge, CI gate, and Python SDK for querying micro<->macro, cross-fundamental slope, and correlation matrices, batching requests, and auditing dataset timestamps/vintages.",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/Inseo1030/MFMAT",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "mfmat-sdk",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },

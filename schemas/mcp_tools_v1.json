@@ -220,6 +220,448 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
+      "title": "Multi-Fundamental Slope & Correlation Query"
+    },
+    "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro slopes, macro->micro slopes, cross-fundamental slopes, and pairwise correlation matrices [-1, +1] with optional row/column/horizon slicing. Preview-stage models require early-access sponsor or design-partner access.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "description": "Input contract for `query_fundamental_matrix` / `POST /v1/factors/query`.",
+      "properties": {
+        "col_factors": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Col Factors"
+        },
+        "horizons": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Horizons"
+        },
+        "matrix_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matrix Id"
+        },
+        "relation_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "micro_to_macro_slope",
+                "macro_to_micro_slope",
+                "cross_fundamental_slope",
+                "pairwise_correlation"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relation Type"
+        },
+        "row_factors": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row Factors"
+        }
+      },
+      "title": "FundamentalMatrixQueryRequest",
+      "type": "object"
+    },
+    "name": "query_fundamental_matrix",
+    "outputSchema": {
+      "$defs": {
+        "FundamentalMatrixSummary": {
+          "additionalProperties": false,
+          "description": "Catalog metadata entry describing an available GA or upcoming preview matrix.",
+          "properties": {
+            "accessible": {
+              "title": "Accessible",
+              "type": "boolean"
+            },
+            "as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "As Of Ms",
+              "type": "integer"
+            },
+            "col_count": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Col Count",
+              "type": "integer"
+            },
+            "horizons": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "title": "Horizons",
+              "type": "array"
+            },
+            "matrix_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "Matrix Id",
+              "type": "string"
+            },
+            "relation_type": {
+              "enum": [
+                "micro_to_macro_slope",
+                "macro_to_micro_slope",
+                "cross_fundamental_slope",
+                "pairwise_correlation"
+              ],
+              "title": "Relation Type",
+              "type": "string"
+            },
+            "release_stage": {
+              "enum": [
+                "ga",
+                "preview"
+              ],
+              "title": "Release Stage",
+              "type": "string"
+            },
+            "row_count": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Row Count",
+              "type": "integer"
+            },
+            "source_basis": {
+              "enum": [
+                "synthetic",
+                "operator_panel",
+                "bls_first_release",
+                "authorized_panel"
+              ],
+              "title": "Source Basis",
+              "type": "string"
+            }
+          },
+          "required": [
+            "matrix_id",
+            "release_stage",
+            "relation_type",
+            "source_basis",
+            "as_of_ms",
+            "horizons",
+            "row_count",
+            "col_count",
+            "accessible"
+          ],
+          "title": "FundamentalMatrixSummary",
+          "type": "object"
+        },
+        "FundamentalMatrixView": {
+          "additionalProperties": false,
+          "description": "Generalized multi-fundamental matrix (`micro->macro`, `macro->micro`, `cross_fundamental`, or `pairwise_correlation`).",
+          "properties": {
+            "as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "As Of Ms",
+              "type": "integer"
+            },
+            "col_factors": {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Col Factors",
+              "type": "array"
+            },
+            "col_received_ms": {
+              "items": {
+                "anyOf": [
+                  {
+                    "maximum": 253402300799999,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Col Received Ms",
+              "type": "array"
+            },
+            "col_status": {
+              "items": {
+                "enum": [
+                  "observed",
+                  "stale",
+                  "missing"
+                ],
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Col Status",
+              "type": "array"
+            },
+            "horizon_unit": {
+              "const": "release_steps",
+              "default": "release_steps",
+              "title": "Horizon Unit",
+              "type": "string"
+            },
+            "horizons": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Horizons",
+              "type": "array"
+            },
+            "matrix_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "Matrix Id",
+              "type": "string"
+            },
+            "model_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Model Sha256",
+              "type": "string"
+            },
+            "normalization": {
+              "const": "training_zscore",
+              "default": "training_zscore",
+              "title": "Normalization",
+              "type": "string"
+            },
+            "panel_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Panel Sha256",
+              "type": "string"
+            },
+            "receipt_basis": {
+              "enum": [
+                "simulated_clock",
+                "recorded_receipt",
+                "archived_publication_time"
+              ],
+              "title": "Receipt Basis",
+              "type": "string"
+            },
+            "relation_type": {
+              "enum": [
+                "micro_to_macro_slope",
+                "macro_to_micro_slope",
+                "cross_fundamental_slope",
+                "pairwise_correlation"
+              ],
+              "title": "Relation Type",
+              "type": "string"
+            },
+            "release_stage": {
+              "enum": [
+                "ga",
+                "preview"
+              ],
+              "title": "Release Stage",
+              "type": "string"
+            },
+            "row_factors": {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Row Factors",
+              "type": "array"
+            },
+            "sample_counts": {
+              "items": {
+                "items": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Sample Counts",
+              "type": "array"
+            },
+            "schema_version": {
+              "const": "mfmat.fundamental-matrix.v1",
+              "default": "mfmat.fundamental-matrix.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "source_basis": {
+              "enum": [
+                "synthetic",
+                "operator_panel",
+                "bls_first_release",
+                "authorized_panel"
+              ],
+              "title": "Source Basis",
+              "type": "string"
+            },
+            "training_cutoff_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Training Cutoff Ms",
+              "type": "integer"
+            },
+            "training_rows": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Training Rows",
+              "type": "integer"
+            },
+            "values": {
+              "items": {
+                "items": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Values",
+              "type": "array"
+            }
+          },
+          "required": [
+            "matrix_id",
+            "release_stage",
+            "relation_type",
+            "source_basis",
+            "receipt_basis",
+            "model_sha256",
+            "panel_sha256",
+            "as_of_ms",
+            "training_cutoff_ms",
+            "training_rows",
+            "horizons",
+            "row_factors",
+            "col_factors",
+            "col_status",
+            "col_received_ms",
+            "sample_counts",
+            "values"
+          ],
+          "title": "FundamentalMatrixView",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Selected (optionally sliced) fundamental matrix view plus catalog availability summary.",
+      "properties": {
+        "available_matrices": {
+          "items": {
+            "$ref": "#/$defs/FundamentalMatrixSummary"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Available Matrices",
+          "type": "array"
+        },
+        "selected": {
+          "$ref": "#/$defs/FundamentalMatrixView"
+        }
+      },
+      "required": [
+        "selected",
+        "available_matrices"
+      ],
+      "title": "FundamentalMatrixQueryResponse",
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
       "title": "Point-in-Time Visibility Audit"
     },
     "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
@@ -227,7 +669,6 @@
       "$defs": {
         "PointInTimeRow": {
           "additionalProperties": false,
-          "description": "Non-personal UTC millisecond clocks for one observation.",
           "properties": {
             "observed_ms": {
               "maximum": 253402300799999,
@@ -258,7 +699,6 @@
         }
       },
       "additionalProperties": false,
-      "description": "Input contract for `audit_point_in_time` / `POST /v1/quality/point-in-time`.",
       "properties": {
         "as_of_ms": {
           "maximum": 253402300799999,
@@ -295,7 +735,6 @@
     "name": "audit_point_in_time",
     "outputSchema": {
       "additionalProperties": false,
-      "description": "Aggregate-only timestamp visibility report.",
       "properties": {
         "future_rows": {
           "maximum": 9007199254740991,
@@ -350,7 +789,6 @@
       "$defs": {
         "SplitSpanRow": {
           "additionalProperties": false,
-          "description": "Closed `[decision_ms, outcome_ms]` interval in UTC milliseconds.",
           "properties": {
             "decision_ms": {
               "maximum": 253402300799999,
@@ -374,7 +812,6 @@
         }
       },
       "additionalProperties": false,
-      "description": "Input contract for `audit_split_overlap` / `POST /v1/quality/split-overlap`.",
       "properties": {
         "embargo_ms": {
           "maximum": 253402300799999,
@@ -428,7 +865,6 @@
     "name": "audit_split_overlap",
     "outputSchema": {
       "additionalProperties": false,
-      "description": "Aggregate-only train/validation boundary, embargo, and interval overlap report.",
       "properties": {
         "invalid_train_rows": {
           "maximum": 9007199254740991,
@@ -506,12 +942,11 @@
       "readOnlyHint": true,
       "title": "Vintage & Revision As-Of Audit"
     },
-    "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`). Returns aggregate counts and verdict status (`PASS` | `FAIL` | `UNKNOWN`) only.",
+    "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`).",
     "inputSchema": {
       "$defs": {
         "VintageAsOfRow": {
           "additionalProperties": false,
-          "description": "Non-personal vintage/revision clock metadata for one `(series_key, observed_ms, vintage_seq)` entry.",
           "properties": {
             "observed_ms": {
               "maximum": 253402300799999,
@@ -571,7 +1006,6 @@
         }
       },
       "additionalProperties": false,
-      "description": "Input contract for `audit_vintage_asof` / `POST /v1/quality/vintage-asof`.",
       "properties": {
         "as_of_ms": {
           "maximum": 253402300799999,
@@ -617,7 +1051,6 @@
     "name": "audit_vintage_asof",
     "outputSchema": {
       "additionalProperties": false,
-      "description": "Aggregate-only vintage revision, clock-basis, and date-precision verdict (`PASS` / `FAIL` / `UNKNOWN`).",
       "properties": {
         "ambiguous_precision_rows": {
           "maximum": 9007199254740991,
@@ -694,6 +1127,182 @@
         "passed"
       ],
       "title": "VintageAsOfAuditReport",
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "MFMAT Multi-Request Batch Execution"
+    },
+    "description": "Execute 1 to 16 MFMAT matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
+    "inputSchema": {
+      "$defs": {
+        "BatchItemRequest": {
+          "additionalProperties": false,
+          "description": "One sub-request inside `batch_execute` / `POST /v1/batch`.",
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "title": "Params",
+              "type": "object"
+            },
+            "tool": {
+              "enum": [
+                "get_factor_matrix",
+                "query_fundamental_matrix",
+                "audit_point_in_time",
+                "audit_split_overlap",
+                "audit_vintage_asof"
+              ],
+              "title": "Tool",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "tool"
+          ],
+          "title": "BatchItemRequest",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Multi-request batch payload (`1..16` items) for `batch_execute` / `POST /v1/batch`.",
+      "properties": {
+        "requests": {
+          "items": {
+            "$ref": "#/$defs/BatchItemRequest"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Requests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requests"
+      ],
+      "title": "BatchExecuteRequest",
+      "type": "object"
+    },
+    "name": "batch_execute",
+    "outputSchema": {
+      "$defs": {
+        "BatchItemResult": {
+          "additionalProperties": false,
+          "description": "Per-item outcome returned by `batch_execute`.",
+          "properties": {
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "ok": {
+              "title": "Ok",
+              "type": "boolean"
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Result"
+            },
+            "status": {
+              "title": "Status",
+              "type": "integer"
+            },
+            "tool": {
+              "enum": [
+                "get_factor_matrix",
+                "query_fundamental_matrix",
+                "audit_point_in_time",
+                "audit_split_overlap",
+                "audit_vintage_asof"
+              ],
+              "title": "Tool",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "tool",
+            "ok",
+            "status"
+          ],
+          "title": "BatchItemResult",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Aggregated response for `batch_execute` / `POST /v1/batch`.",
+      "properties": {
+        "failed": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/BatchItemResult"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Results",
+          "type": "array"
+        },
+        "succeeded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Succeeded",
+          "type": "integer"
+        },
+        "total": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "succeeded",
+        "failed",
+        "results"
+      ],
+      "title": "BatchExecuteResponse",
       "type": "object"
     }
   }
