@@ -31,3 +31,4 @@
 - [Autonomous 402 Budget & Compliance Guard Example](examples/autonomous_402_budget_and_compliance_guard.py)
 - [Event Burst Shaper & Panel Hygiene Example](examples/event_burst_shaper_and_panel_hygiene.py)
 - [Walk-Forward Purged Splits Pipeline Example](examples/walk_forward_purged_splits_pipeline.py)
+- [Why DistillMCP vs Raw Third-Party APIs Example](examples/why_distillmcp_vs_raw_api.py)

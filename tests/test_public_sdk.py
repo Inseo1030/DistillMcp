@@ -293,6 +293,7 @@ def test_agent_tools_openai_anthropic_exports_and_dispatcher():
         "autonomous_402_budget_and_compliance_guard.py",
         "event_burst_shaper_and_panel_hygiene.py",
         "walk_forward_purged_splits_pipeline.py",
+        "why_distillmcp_vs_raw_api.py",
     ],
 )
 def test_all_public_examples_run_offline(script_name: str):

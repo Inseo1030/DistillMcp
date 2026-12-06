@@ -1,5 +1,5 @@
 {
-  "file_count": 30,
+  "file_count": 31,
   "files_sha256": {
     ".github/FUNDING.yml": "4ea98721b0668684119945529c9de4ab1aed2516de8a1661bca5b282eeacc4ab",
     ".github/workflows/sdk-ci.yml": "6fa1427fd70cc43a16c7024de43621bf480749a516a39c24d525b4e98cea572e",
@@ -7,9 +7,9 @@
     "COMPLIANCE.md": "cc2f521fb55f14657af08135f8685662d2b4154f887e56a0cdd73789aef7e39f",
     "FUNDING_AND_ROADMAP.md": "b4d934bcaf88d493ca58b138bb4721c300a247b8a9d11948384164b40ead6570",
     "LICENSE": "a0b7d407527d1e3b3355332fbf8c229b483bb00a2abd8509c5df9647ea9cd429",
-    "README.md": "cec550fcc4b5d15353b39abb7fb5a7bf4396026c9dab7c398cfa4391810ae6a0",
+    "README.md": "15c11e957433d6a6f2df792d7fc0a05f63f8ca1f020dfe3886e55aa0635a0d21",
     "TERMS_SUMMARY.md": "2c323a75ff3953d541980052836c2402890844e309b6a71e3f64b8abdc7e3aba",
-    "examples/README.md": "0506b85114bbb9b2fb548a611f9a47e9fa37e48ea9de0f771eb1296136c44c3f",
+    "examples/README.md": "bbcd0f87796a5cc4cf768813be5ec1a05f274586dd9ca55c66c9c4a2a5bb8493",
     "examples/agent_token_roi_benchmark.py": "ed04c2dd4a861087ce1f02e0fb50db86a2ee067d7c375f093136b318397bb98d",
     "examples/autonomous_402_budget_and_compliance_guard.py": "b30913f45ac253d228b46f0e186b8f6fe19e958f091adc79b26f98504c788f68",
     "examples/catch_multi_agent_echo_chamber.py": "7532443f32ca44c8c1b168183539cb5ff86e994f6b635bbe6996bf19e49acc1c",
@@ -17,7 +17,8 @@
     "examples/event_burst_shaper_and_panel_hygiene.py": "953eb1d77c2d722c53c2b03f59a0fd68b23c22ab4bd73cc40bcf3455edbac1e2",
     "examples/openai_anthropic_agent_tool_loop.py": "f4cdd2477356a6a03201a17044e8f5965b90a6f42b56f5ae2b305b753bc71486",
     "examples/walk_forward_purged_splits_pipeline.py": "937434746e18223ff651fb752ce18f8b85d49a1f235635a98f071c235d9d14e7",
-    "llms.txt": "7f960b2b559d2a7771b317784d93e21bec66268ecac926e1451754fd8f890f57",
+    "examples/why_distillmcp_vs_raw_api.py": "d65aceb46bfb4e52c8d53c6651725d755ffd71fbf1563effb3450ad66993257a",
+    "llms.txt": "2671c3b21bb0c1018db506f280a9ce26006f25c13f3e014c6f56854e5ad392ce",
     "mcp.json": "53af4ab110619971bf93ed2ffd3a64e0abbde1200c97b724488141673c36397c",
     "pyproject.toml": "0149bfdadf38568e7c86d9e5828a2a5f3b739e6be5b931ad473a0865766110a8",
     "schemas/agent_card_v1.json": "cab6915c122cca8eb5d8344f22afe35243ce7db9f484b9d23e877c6854ecbaa6",
@@ -30,7 +31,7 @@
     "src/distill_mcp_sdk/mcp_bridge.py": "bf6a6922bc257fcf43c9b0cd06fe4e4208dcfc2b8995357b25824808252ff7a3",
     "src/distill_mcp_sdk/schemas.py": "57a4e450844c73589b059b06a33d65020993c1344166151127ac43e317580e5a",
     "src/distill_mcp_sdk/synthetic.py": "850ed4375d8ca78d2e1ba8e591a6c4d20c46f4cf60d7c60b44733e8323a67713",
-    "tests/test_public_sdk.py": "b09c1c5e1ee6c1a41c5ddc8a4050f26e4694771645bf65f389aa96e2c4210629"
+    "tests/test_public_sdk.py": "865721c247b75186f71c9b193a1d8a2a9bcabf4b7c77d9a62fe997d46139efec"
   },
   "license": "Apache-2.0",
   "schema": "distill-public-release/1",

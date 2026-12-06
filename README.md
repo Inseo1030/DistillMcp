@@ -45,6 +45,7 @@ python examples/openai_anthropic_agent_tool_loop.py
 python examples/autonomous_402_budget_and_compliance_guard.py
 python examples/event_burst_shaper_and_panel_hygiene.py
 python examples/walk_forward_purged_splits_pipeline.py
+python examples/why_distillmcp_vs_raw_api.py
 ```
 
 See [`examples/README.md`](examples/README.md) for OpenAI (`export_openai_function_tools`), Anthropic (`export_anthropic_tools`), and MCP wiring recipes.

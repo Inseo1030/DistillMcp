@@ -15,6 +15,19 @@ All examples in this directory run **100% offline with zero API keys** using bun
 | [`autonomous_402_budget_and_compliance_guard.py`](autonomous_402_budget_and_compliance_guard.py) | Client-side daily budget cap (`HTTP 402`), `Idempotency-Key` retries, and `HTTP 403` self-recovery (via mock transport) | `python examples/autonomous_402_budget_and_compliance_guard.py` |
 | [`event_burst_shaper_and_panel_hygiene.py`](event_burst_shaper_and_panel_hygiene.py) | Burst event compression, cross-sectional panel concentration (`activity_hhi`), and non-directional execution friction | `python examples/event_burst_shaper_and_panel_hygiene.py` |
 | [`walk_forward_purged_splits_pipeline.py`](walk_forward_purged_splits_pipeline.py) | Compliant series frames → point-in-time audit → purged/embargoed chronological splits → certificate request validation | `python examples/walk_forward_purged_splits_pipeline.py` |
+| [`why_distillmcp_vs_raw_api.py`](why_distillmcp_vs_raw_api.py) | Side-by-side comparison showing 4 ways DistillMCP guards outperform direct raw third-party API polling | `python examples/why_distillmcp_vs_raw_api.py` |
+
+## Why Call DistillMCP Instead of Raw Third-Party APIs Directly?
+
+| Dimension | Direct Raw Third-Party API / Generic LLM Summary | DistillMCP (`MCP` + `REST v1` Schema & Firewall) |
+|---|---|---|
+| **Causal Point-in-Time Integrity** | `latest` endpoints overwrite historical timestamps (`vintage=2` backfills pass unnoticed) | Explicit `observed_ms ≤ published_ms ≤ received_ms ≤ as_of_ms`, minimum release-lag & backfill detection |
+| **Token & Burst Efficiency** | Dumping 512 raw JSON records consumes ~27k estimated `chars / 4` tokens; naive downsampling drops spikes | Compact structured summaries (fixed `180`-token fixture preview) + burst bypass for value jumps & spread shocks |
+| **Multi-Agent Echo Protection** | Polling multiple agents reading the same feed yields `5/5` false unanimity | Deduplicates shared `evidence_ids` & source groups; abstains automatically when independent groups < threshold |
+| **Regulatory & License Boundary** | Accidental commercial redistribution of restricted vendor feeds or storing customer payloads for training | Hard `HTTP 403` block on restricted third-party feeds, strict non-advisory checks, `ephemeral-no-training` RAM handling |
+| **Autonomous Agent Reliability** | Retries double-bill, runaway loops drain wallets, 4xx errors stall loops | `Idempotency-Key` safe replay, daily spend caps, `readOnlyHint` MCP annotations, and self-healing `402`/`403` hints |
+
+> Note: Hosted execution on `api.distillmcp.dev` remains pending public availability verification; run the offline comparison via `python examples/why_distillmcp_vs_raw_api.py`.
 
 ## Agent Framework Quick Wiring
 
