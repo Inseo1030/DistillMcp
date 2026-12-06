@@ -37,6 +37,9 @@
     "distill_multimodal_stream",
     "analyze_execution_friction",
     "transport_compliant_series",
+    "audit_agent_consensus",
+    "compress_stream_burst",
+    "audit_cross_sectional_panel",
     "get_quota_and_pricing"
   ]
 }

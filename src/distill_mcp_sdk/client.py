@@ -8,9 +8,13 @@ from typing import Any, Awaitable, Callable
 import httpx
 
 from .schemas import (
+    AgentConsensusAuditReport,
+    AgentConsensusAuditRequest,
     AgentPaymentChallenge,
     CompliantSeriesTransportRequest,
     CompliantSeriesTransportResponse,
+    CrossSectionalHygieneReport,
+    CrossSectionalHygieneRequest,
     ExecutionFrictionReport,
     ExecutionFrictionRequest,
     MultimodalDistillReport,
@@ -20,6 +24,8 @@ from .schemas import (
     PricingCatalogResponse,
     PurgedSplitReport,
     PurgedSplitRequest,
+    StreamBurstCompressReport,
+    StreamBurstCompressRequest,
     UsageReport,
     ValidationCertificateRequest,
     ValidationCertificateResponse,
@@ -171,6 +177,45 @@ class DistillMcpClient:
             self._request("POST", "/v1/transport/compliant-series", json_body=req.model_dump())
         )
 
+    def audit_agent_consensus(
+        self, request: AgentConsensusAuditRequest | dict[str, Any]
+    ) -> AgentConsensusAuditReport:
+        req = (
+            request
+            if isinstance(request, AgentConsensusAuditRequest)
+            else AgentConsensusAuditRequest.model_validate(request)
+        )
+        return AgentConsensusAuditReport.model_validate(
+            self._request("POST", "/v1/analysis/agent-consensus", json_body=req.model_dump())
+        )
+
+    def compress_stream_burst(
+        self, request: StreamBurstCompressRequest | dict[str, Any]
+    ) -> StreamBurstCompressReport:
+        req = (
+            request
+            if isinstance(request, StreamBurstCompressRequest)
+            else StreamBurstCompressRequest.model_validate(request)
+        )
+        return StreamBurstCompressReport.model_validate(
+            self._request("POST", "/v1/analysis/stream-shaper", json_body=req.model_dump())
+        )
+
+    def audit_cross_sectional_panel(
+        self, request: CrossSectionalHygieneRequest | dict[str, Any]
+    ) -> CrossSectionalHygieneReport:
+        req = (
+            request
+            if isinstance(request, CrossSectionalHygieneRequest)
+            else CrossSectionalHygieneRequest.model_validate(request)
+        )
+        return CrossSectionalHygieneReport.model_validate(
+            self._request("POST", "/v1/analysis/cross-sectional-hygiene", json_body=req.model_dump())
+        )
+
+    def benchmark_proof(self) -> dict[str, Any]:
+        return self._request("GET", "/v1/public/benchmark-proof")
+
     def mcp_call(self, rpc_payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", "/mcp", json_body=rpc_payload)
 
@@ -228,3 +273,42 @@ class AsyncDistillMcpClient:
         return MultimodalDistillReport.model_validate(
             await self._request("POST", "/v1/analysis/multimodal-distill", json_body=req.model_dump())
         )
+
+    async def audit_agent_consensus(
+        self, request: AgentConsensusAuditRequest | dict[str, Any]
+    ) -> AgentConsensusAuditReport:
+        req = (
+            request
+            if isinstance(request, AgentConsensusAuditRequest)
+            else AgentConsensusAuditRequest.model_validate(request)
+        )
+        return AgentConsensusAuditReport.model_validate(
+            await self._request("POST", "/v1/analysis/agent-consensus", json_body=req.model_dump())
+        )
+
+    async def compress_stream_burst(
+        self, request: StreamBurstCompressRequest | dict[str, Any]
+    ) -> StreamBurstCompressReport:
+        req = (
+            request
+            if isinstance(request, StreamBurstCompressRequest)
+            else StreamBurstCompressRequest.model_validate(request)
+        )
+        return StreamBurstCompressReport.model_validate(
+            await self._request("POST", "/v1/analysis/stream-shaper", json_body=req.model_dump())
+        )
+
+    async def audit_cross_sectional_panel(
+        self, request: CrossSectionalHygieneRequest | dict[str, Any]
+    ) -> CrossSectionalHygieneReport:
+        req = (
+            request
+            if isinstance(request, CrossSectionalHygieneRequest)
+            else CrossSectionalHygieneRequest.model_validate(request)
+        )
+        return CrossSectionalHygieneReport.model_validate(
+            await self._request("POST", "/v1/analysis/cross-sectional-hygiene", json_body=req.model_dump())
+        )
+
+    async def benchmark_proof(self) -> dict[str, Any]:
+        return await self._request("GET", "/v1/public/benchmark-proof")

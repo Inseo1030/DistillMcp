@@ -11,10 +11,15 @@ from typing import Any
 import httpx
 
 from .schemas import (
+    AgentConsensusAuditReport,
+    AgentConsensusAuditRequest,
     ComplianceAttestation,
     CompliantSeriesFrame,
     CompliantSeriesTransportRequest,
     CompliantSeriesTransportResponse,
+    CompressedStreamSlot,
+    CrossSectionalHygieneReport,
+    CrossSectionalHygieneRequest,
     ExecutionFrictionReport,
     ExecutionFrictionRequest,
     FoldBoundary,
@@ -26,6 +31,8 @@ from .schemas import (
     PurgedSplitReport,
     PurgedSplitRequest,
     SeriesAuditSummary,
+    StreamBurstCompressReport,
+    StreamBurstCompressRequest,
 )
 
 DEMO_SCHEMA_VERSION = "distill-mcp/v1"
@@ -73,6 +80,21 @@ def _local_preview_tools() -> list[dict[str, Any]]:
             "name": "transport_compliant_series",
             "description": "Static fixture preview for compliant series transport.",
             "inputSchema": CompliantSeriesTransportRequest.model_json_schema(),
+        },
+        {
+            "name": "audit_agent_consensus",
+            "description": "Static fixture preview for multi-agent echo-chamber consensus auditing.",
+            "inputSchema": AgentConsensusAuditRequest.model_json_schema(),
+        },
+        {
+            "name": "compress_stream_burst",
+            "description": "Static fixture preview for adaptive event-burst stream compression.",
+            "inputSchema": StreamBurstCompressRequest.model_json_schema(),
+        },
+        {
+            "name": "audit_cross_sectional_panel",
+            "description": "Static fixture preview for cross-sectional panel hygiene auditing.",
+            "inputSchema": CrossSectionalHygieneRequest.model_json_schema(),
         },
     ]
 
@@ -260,6 +282,90 @@ class LocalDemoMcpServer:
                     frames=frames,
                     batch_sha256=_canonical_sha256([f.model_dump() for f in frames]),
                     compliance_attestation=_preview_attestation("synthetic_benchmark"),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "audit_agent_consensus":
+                req = AgentConsensusAuditRequest.model_validate(args)
+                first_ev_ids = {s.evidence_ids[0] for s in req.submissions}
+                echo_detected = len(req.submissions) > 1 and len(first_ev_ids) <= 1
+                n_groups = 1 if echo_detected else min(len(req.submissions), 3)
+                labels = list(req.hypothesis_labels)
+                probs = {lbl: round(1.0 / len(labels), 6) for lbl in labels}
+                if not echo_detected and labels:
+                    probs[labels[0]] = round(0.70, 6)
+                    rem = round(0.30 / max(1, len(labels) - 1), 6)
+                    for lbl in labels[1:]:
+                        probs[lbl] = rem
+                rep = AgentConsensusAuditReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    consensus_status=(
+                        "ABSTAIN_INSUFFICIENT_INDEPENDENT_GROUPS" if echo_detected else "CONSENSUS_REACHED"
+                    ),
+                    as_of_ms=req.as_of_ms,
+                    total_submissions=len(req.submissions),
+                    causally_valid_submissions=len(req.submissions),
+                    conflicting_or_stale_dropped=0,
+                    correlated_echo_dropped=(len(req.submissions) - 1) if echo_detected else 0,
+                    independent_groups_used=[f"preview_group_{i}" for i in range(n_groups)],
+                    calibrated_weighting_active=False,
+                    consensus_probabilities=probs,
+                    normalized_entropy=1.0 if echo_detected else 0.55,
+                    effective_independent_ratio=round(n_groups / float(len(req.submissions)), 6),
+                    audit_sha256=_canonical_sha256({"mode": "static-fixture-preview", "echo": echo_detected}),
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "compress_stream_burst":
+                req = StreamBurstCompressRequest.model_validate(args)
+                raw_tokens = max(1, len(json.dumps(req.model_dump(), separators=(",", ":"))) // 4)
+                canned_slot = CompressedStreamSlot(
+                    slot_start_ms=req.events[0].received_ms,
+                    slot_end_ms=req.events[-1].received_ms,
+                    raw_event_count=len(req.events),
+                    volume_weighted_value=req.events[-1].primary_value,
+                    latest_value=req.events[-1].primary_value,
+                    total_volume=sum(float(e.event_volume or 0.0) for e in req.events),
+                    signed_flow_imbalance=0.0,
+                    spread_bps=1.0,
+                    urgent_bypass_reason="NONE",
+                )
+                rep = StreamBurstCompressReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    status="PASS",
+                    as_of_ms=req.as_of_ms,
+                    raw_events_processed=len(req.events),
+                    compressed_slot_count=1,
+                    urgent_bypass_count=0,
+                    frame_compression_ratio=float(len(req.events)),
+                    raw_estimated_llm_tokens=raw_tokens,
+                    distilled_response_tokens=150,
+                    token_compression_ratio=round(raw_tokens / 150.0, 4),
+                    slots=[canned_slot],
+                    batch_sha256=_canonical_sha256({"mode": "static-fixture-preview", "n": len(req.events)}),
+                    compliance_attestation=_preview_attestation(req.source_id),
+                ).model_dump()
+                return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
+
+            if tool == "audit_cross_sectional_panel":
+                req = CrossSectionalHygieneRequest.model_validate(args)
+                cohort = sorted({b.entity_id for b in req.bars})[: req.top_k]
+                rep = CrossSectionalHygieneReport(
+                    schema_version=DEMO_SCHEMA_VERSION,
+                    hygiene_status="PASS",
+                    as_of_ms=req.as_of_ms,
+                    entities_evaluated=len({b.entity_id for b in req.bars}),
+                    future_bars_masked=0,
+                    revisions_deduplicated=0,
+                    active_cohort_ids=cohort,
+                    cohort_turnover_ratio=0.0,
+                    activity_hhi=round(1.0 / max(1, len(cohort)), 6),
+                    cross_sectional_dispersion=0.01,
+                    positive_change_breadth=0.5,
+                    effective_independent_n=float(len(cohort)),
+                    panel_sha256=_canonical_sha256({"mode": "static-fixture-preview", "cohort": cohort}),
+                    compliance_attestation=_preview_attestation(req.source_id),
                 ).model_dump()
                 return ok({"content": [{"type": "text", "text": json.dumps(rep)}], "structuredContent": rep, "isError": False})
 

@@ -288,12 +288,167 @@ class PlanSpecification(StrictModel):
     features: list[str]
 
 
+class AgentTrustSpec(StrictModel):
+    agent_id: str = Field(..., min_length=1, max_length=128)
+    source_group: str = Field(..., min_length=1, max_length=128)
+    reliability: float | None = Field(default=None, gt=0.0, le=1.0)
+    temperature: float = Field(default=1.0, ge=0.05, le=10.0)
+    calibrated_until_ms: int | None = Field(default=None, ge=0)
+
+
+class AgentOpinionSubmission(StrictModel):
+    agent_id: str = Field(..., min_length=1, max_length=128)
+    logits: list[float] = Field(..., min_length=2, max_length=16)
+    uncertainty: float = Field(default=0.2, ge=0.0, le=1.0)
+    evidence_ids: list[str] = Field(..., min_length=1, max_length=32)
+    evidence_groups: list[str] = Field(default_factory=list, max_length=32)
+    observed_ms: int = Field(..., ge=0)
+    published_ms: int = Field(..., ge=0)
+    received_ms: int = Field(..., ge=0)
+    expires_ms: int = Field(..., gt=0)
+
+
+class AgentConsensusAuditRequest(StrictModel):
+    source_id: str = Field(default="byod_ephemeral", min_length=1, max_length=128)
+    caller_rights_attested: bool = False
+    as_of_ms: int = Field(..., ge=0)
+    hypothesis_labels: list[str] = Field(
+        default_factory=lambda: ["hypothesis_a", "hypothesis_b", "abstain"],
+        min_length=2,
+        max_length=16,
+    )
+    min_independent_groups: int = Field(default=2, ge=2, le=64)
+    max_normalized_entropy: float = Field(default=0.92, gt=0.0, le=1.0)
+    max_uncertainty: float = Field(default=0.80, gt=0.0, le=1.0)
+    trust_profiles: list[AgentTrustSpec] = Field(..., min_length=1, max_length=64)
+    submissions: list[AgentOpinionSubmission] = Field(..., min_length=1, max_length=256)
+
+
+class AgentConsensusAuditReport(StrictModel):
+    schema_version: str
+    consensus_status: Literal[
+        "CONSENSUS_REACHED",
+        "ABSTAIN_INSUFFICIENT_INDEPENDENT_GROUPS",
+        "ABSTAIN_HIGH_ENTROPY",
+    ]
+    as_of_ms: int
+    total_submissions: int
+    causally_valid_submissions: int
+    conflicting_or_stale_dropped: int
+    correlated_echo_dropped: int
+    independent_groups_used: list[str]
+    calibrated_weighting_active: bool
+    consensus_probabilities: dict[str, float]
+    normalized_entropy: float
+    effective_independent_ratio: float
+    audit_sha256: str
+    compliance_attestation: ComplianceAttestation
+
+
+class StreamBurstEvent(StrictModel):
+    event_ms: int = Field(..., ge=0)
+    received_ms: int = Field(..., ge=0)
+    primary_value: float = Field(..., gt=0.0)
+    bid_value: float | None = Field(default=None, gt=0.0)
+    ask_value: float | None = Field(default=None, gt=0.0)
+    book_imbalance: float | None = Field(default=None, ge=-1.0, le=1.0)
+    event_volume: float | None = Field(default=None, ge=0.0)
+    structural_reset_id: str | None = Field(default=None, max_length=64)
+
+
+class StreamBurstCompressRequest(StrictModel):
+    source_id: str = Field(default="byod_ephemeral", min_length=1, max_length=128)
+    caller_rights_attested: bool = False
+    as_of_ms: int = Field(..., ge=0)
+    slot_window_ms: int = Field(default=100, ge=5, le=60_000)
+    jump_bypass_bps: float = Field(default=10.0, gt=0.0, le=5000.0)
+    spread_bypass_bps: float = Field(default=20.0, gt=0.0, le=5000.0)
+    events: list[StreamBurstEvent] = Field(..., min_length=2, max_length=2000)
+
+
+class CompressedStreamSlot(StrictModel):
+    slot_start_ms: int
+    slot_end_ms: int
+    raw_event_count: int
+    volume_weighted_value: float
+    latest_value: float
+    total_volume: float
+    signed_flow_imbalance: float
+    spread_bps: float
+    urgent_bypass_reason: Literal["NONE", "VALUE_JUMP", "SPREAD_SHOCK", "STRUCTURAL_RESET"]
+
+
+class StreamBurstCompressReport(StrictModel):
+    schema_version: str
+    status: Literal["PASS"]
+    as_of_ms: int
+    raw_events_processed: int
+    compressed_slot_count: int
+    urgent_bypass_count: int
+    frame_compression_ratio: float
+    raw_estimated_llm_tokens: int
+    distilled_response_tokens: int
+    token_compression_ratio: float
+    slots: list[CompressedStreamSlot]
+    batch_sha256: str
+    compliance_attestation: ComplianceAttestation
+
+
+class PanelEntityBar(StrictModel):
+    entity_id: str = Field(..., min_length=1, max_length=64)
+    period_start_ms: int = Field(..., ge=0)
+    end_ms: int = Field(..., gt=0)
+    received_ms: int = Field(..., ge=0)
+    metric_value: float = Field(..., gt=0.0)
+    activity_volume: float = Field(..., ge=0.0)
+    revision: int = Field(default=1, ge=1)
+
+
+class CrossSectionalHygieneRequest(StrictModel):
+    source_id: str = Field(default="byod_ephemeral", min_length=1, max_length=128)
+    caller_rights_attested: bool = False
+    as_of_ms: int = Field(..., ge=0)
+    top_k: int = Field(default=10, ge=2, le=50)
+    hysteresis_buffer: int = Field(default=12, ge=2, le=60)
+    trailing_window_ms: int = Field(default=604_800_000, ge=1000)
+    previous_cohort_ids: list[str] = Field(default_factory=list, max_length=50)
+    bars: list[PanelEntityBar] = Field(..., min_length=4, max_length=2000)
+
+
+class CrossSectionalHygieneReport(StrictModel):
+    schema_version: str
+    hygiene_status: Literal["PASS", "CONCENTRATION_ELEVATED", "LOW_EFFECTIVE_SAMPLE"]
+    as_of_ms: int
+    entities_evaluated: int
+    future_bars_masked: int
+    revisions_deduplicated: int
+    active_cohort_ids: list[str]
+    cohort_turnover_ratio: float
+    activity_hhi: float
+    cross_sectional_dispersion: float
+    positive_change_breadth: float
+    effective_independent_n: float
+    panel_sha256: str
+    compliance_attestation: ComplianceAttestation
+
+
+class SponsorTierSpec(StrictModel):
+    tier_id: str
+    name: str
+    billing_cadence: Literal["one_time", "monthly"]
+    price_usd: float
+    auto_plan: PlanTier
+    included_credit_usd_micros: int
+    perks: list[str]
+
+
 class PricingCatalogResponse(StrictModel):
     schema_version: str
     legal_classification: str
     data_retention: str
     github_sponsors_url: str = "https://github.com/sponsors/Inseo1030"
     plans: list[PlanSpecification]
+    sponsor_tiers: list[SponsorTierSpec] = Field(default_factory=list)
 
 
 class UsageReport(StrictModel):

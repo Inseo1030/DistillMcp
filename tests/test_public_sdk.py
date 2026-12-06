@@ -148,13 +148,93 @@ def test_exported_schemas_and_manifests_present():
     openapi = json.loads((SDK_ROOT / "schemas" / "openapi_v1.json").read_text(encoding="utf-8"))
     mcp_tools = json.loads((SDK_ROOT / "schemas" / "mcp_tools_v1.json").read_text(encoding="utf-8"))
     assert "/v1/analysis/multimodal-distill" in openapi["paths"]
+    assert "/v1/analysis/agent-consensus" in openapi["paths"]
+    assert "/v1/analysis/stream-shaper" in openapi["paths"]
+    assert "/v1/analysis/cross-sectional-hygiene" in openapi["paths"]
+    assert "/v1/public/benchmark-proof" in openapi["paths"]
     assert "/mcp" in openapi["paths"]
-    assert len(mcp_tools) == 7
+    assert len(mcp_tools) == 10
     assert (SDK_ROOT / "llms.txt").is_file()
     assert (SDK_ROOT / "mcp.json").is_file()
     assert (SDK_ROOT / "COMPLIANCE.md").is_file()
+    assert (SDK_ROOT / "FUNDING_AND_ROADMAP.md").is_file()
+    assert (SDK_ROOT / "examples" / "catch_multi_agent_echo_chamber.py").is_file()
     funding_yml = SDK_ROOT / ".github" / "FUNDING.yml"
     assert funding_yml.is_file()
     assert "Inseo1030" in funding_yml.read_text(encoding="utf-8")
     mcp_manifest = json.loads((SDK_ROOT / "mcp.json").read_text(encoding="utf-8"))
     assert mcp_manifest["funding"]["github_sponsors"] == "https://github.com/sponsors/Inseo1030"
+    assert len(mcp_manifest["tools"]) == 10
+
+
+def test_local_preview_and_client_for_consensus_shaper_and_panel():
+    echo_res = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+            "name": "audit_agent_consensus",
+            "arguments": {
+                "source_id": "synthetic_benchmark",
+                "as_of_ms": 1_760_000_010_000,
+                "trust_profiles": [
+                    {"agent_id": "a1", "source_group": "g1"},
+                    {"agent_id": "a2", "source_group": "g2"},
+                ],
+                "submissions": [
+                    {
+                        "agent_id": "a1", "logits": [3.0, 0.2, 0.1], "evidence_ids": ["shared"],
+                        "observed_ms": 1_760_000_000_000, "published_ms": 1_760_000_001_000,
+                        "received_ms": 1_760_000_002_000, "expires_ms": 1_760_000_100_000,
+                    },
+                    {
+                        "agent_id": "a2", "logits": [2.9, 0.2, 0.1], "evidence_ids": ["shared"],
+                        "observed_ms": 1_760_000_000_000, "published_ms": 1_760_000_001_000,
+                        "received_ms": 1_760_000_002_000, "expires_ms": 1_760_000_100_000,
+                    },
+                ],
+            },
+        },
+    })
+    assert echo_res["result"]["structuredContent"]["consensus_status"] == "ABSTAIN_INSUFFICIENT_INDEPENDENT_GROUPS"
+
+    shaper_res = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+            "name": "compress_stream_burst",
+            "arguments": {
+                "source_id": "synthetic_benchmark",
+                "as_of_ms": 1_760_000_001_000,
+                "events": [
+                    {"event_ms": 1_760_000_000_000, "received_ms": 1_760_000_000_005, "primary_value": 100.0},
+                    {"event_ms": 1_760_000_000_020, "received_ms": 1_760_000_000_025, "primary_value": 100.1},
+                ],
+            },
+        },
+    })
+    assert shaper_res["result"]["structuredContent"]["status"] == "PASS"
+
+    panel_res = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+            "name": "audit_cross_sectional_panel",
+            "arguments": {
+                "source_id": "synthetic_benchmark",
+                "as_of_ms": 1_760_000_200_000,
+                "top_k": 2,
+                "hysteresis_buffer": 2,
+                "bars": [
+                    {"entity_id": "E1", "period_start_ms": 1_760_000_000_000, "end_ms": 1_760_000_060_000, "received_ms": 1_760_000_060_100, "metric_value": 100.0, "activity_volume": 10.0},
+                    {"entity_id": "E1", "period_start_ms": 1_760_000_060_000, "end_ms": 1_760_000_120_000, "received_ms": 1_760_000_120_100, "metric_value": 101.0, "activity_volume": 10.0},
+                    {"entity_id": "E2", "period_start_ms": 1_760_000_000_000, "end_ms": 1_760_000_060_000, "received_ms": 1_760_000_060_100, "metric_value": 100.0, "activity_volume": 10.0},
+                    {"entity_id": "E2", "period_start_ms": 1_760_000_060_000, "end_ms": 1_760_000_120_000, "received_ms": 1_760_000_120_100, "metric_value": 102.0, "activity_volume": 10.0},
+                ],
+            },
+        },
+    })
+    assert panel_res["result"]["structuredContent"]["hygiene_status"] == "PASS"
+    assert isinstance(DistillMcpClient, type)

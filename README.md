@@ -31,7 +31,7 @@ Add the bridge to your MCP runner. Set `command` to the Python interpreter where
 }
 ```
 
-The local bridge shows request and response shapes for stream distillation, point-in-time audits, chronological splits, execution-friction metrics, and data transport. It returns fixture results; it does not run the hosted algorithms or audit real datasets.
+The local bridge shows request and response shapes for stream distillation, point-in-time audits, chronological splits, multi-agent consensus, stream-burst conflation, cross-sectional panel hygiene, execution-friction metrics, and data transport. It returns fixture results; it does not run the hosted algorithms or audit real datasets.
 
 ## Synthetic token and cost example
 
@@ -40,6 +40,7 @@ Run the local examples from the repository root:
 ```sh
 python examples/agent_token_roi_benchmark.py
 python examples/catch_silent_lookahead_leak.py
+python examples/catch_multi_agent_echo_chamber.py
 ```
 
 The benchmark estimates raw input tokens by dividing the compact JSON character count by four and uses a fixed 180-token fixture response. This is not a tokenizer measurement. The dollar figures assume $2.50 per million LLM input tokens and an illustrative $0.005 analysis fee. The last column divides estimated LLM savings by that fee; it is not net ROI. None of these figures are hosted measurements, actual costs, or live pricing.
@@ -88,7 +89,7 @@ DistillMCP is engineered from the ground up for **domestic (South Korea) and int
 - **No Restricted Financial Feed Resale**: Does not store, bundle, or redistribute proprietary exchange quotes or licensed equity indices. Transports only US Federal public-domain vintages (`us_treasury_fiscal`, `cftc_cot`, `frb_announcements_meta`), `synthetic_benchmark`, and caller-owned ephemeral payloads.
 - **Zero-Training RAM-Only Privacy**: All caller payloads are processed strictly in volatile memory (`X-Data-Retention: ephemeral-no-training`).
 
-Full compliance details: [`COMPLIANCE.md`](COMPLIANCE.md) · [`TERMS_SUMMARY.md`](TERMS_SUMMARY.md) · [`llms.txt`](llms.txt) · [`schemas/openapi_v1.json`](schemas/openapi_v1.json)
+Full compliance details: [`COMPLIANCE.md`](COMPLIANCE.md) · [`TERMS_SUMMARY.md`](TERMS_SUMMARY.md) · [`FUNDING_AND_ROADMAP.md`](FUNDING_AND_ROADMAP.md) · [`llms.txt`](llms.txt) · [`schemas/openapi_v1.json`](schemas/openapi_v1.json)
 
 ---
 
