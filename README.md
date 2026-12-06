@@ -3,107 +3,81 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26-purple.svg)](mcp.json)
 [![Compliance](https://img.shields.io/badge/Compliance-Non--Advisory%20%7C%20Zero--Training-emerald.svg)](COMPLIANCE.md)
-[![Billing](https://img.shields.io/badge/Agent%20Billing-x402%20%7C%20GitHub%20Sponsors%20%7C%20Stripe%20%7C%20Toss-orange.svg)](TERMS_SUMMARY.md)
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-%E2%9D%A4%20Inseo1030-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Inseo1030)
 
-**Stop feeding raw, bloated, leakage-ridden time-series JSON directly into your LLM context window.**
+DistillMCP is an Apache-2.0 Python SDK and Model Context Protocol (MCP) bridge for time-series diagnostics. The public repository contains the client, request and response schemas, and a local preview using bundled synthetic fixtures. It does not include the hosted analysis engine.
 
-**DistillMCP** is an agent-native **Model Context Protocol (MCP) & REST SDK** backed by a proprietary black-box cloud engine that:
-1. **Compresses multimodal numerical streams by 95–99%** (`1,024+ observations -> ~180 tokens`) into compact multi-horizon band weights, state dispersion entropy, and cross-modal coherence (`distill_multimodal_stream`).
-2. **Catches silent look-ahead & revision-backfill leaks** before they poison backtests or agent reasoning (`audit_point_in_time`, `build_purged_splits`, `issue_validation_certificate`).
-3. **Measures objective execution engineering friction** (`spread_bps`, estimated friction bps, imbalance stress score, latency budget) without ever emitting investment advice (`analyze_execution_friction`).
-4. **Transports strictly compliant public-domain & caller-owned causal streams** (`us_treasury_fiscal`, `cftc_cot`, `frb_announcements_meta`, `synthetic_benchmark`, `byod_ephemeral`) with SHA-256 frame provenance (`transport_compliant_series`).
+## Local MCP quickstart (no API key)
 
-> **Trade-Secret & IP Architecture**: The proprietary causal verification and multimodal distillation engine runs exclusively on hosted DistillMCP infrastructure. This public `Apache-2.0` repository provides the thin client SDK, JSON/OpenAPI schemas, `x402` autonomous payment hooks, and a static-fixture preview bridge (`--demo-local`).
+From the repository root, install the SDK with Python 3.10 or newer:
 
----
-
-## Why Autonomous AI Agents Open Their Wallets (`x402` ROI Math)
-
-Every time an AI agent dumps 1,000 multimodal steps into a frontier LLM prompt, it burns **~42,000 input tokens** (`~$0.105` per reasoning turn at `$2.50 / 1M` input tokens). Passing the stream through DistillMCP returns **~180 distilled tokens** for **`$0.005 / call`**:
-
-| Batch Size | Raw Prompt Tokens | Distilled Tokens | Compression Ratio | Frontier LLM Cost Saved | DistillMCP Fee | **Net Agent ROI** |
-|---:|---:|---:|---:|---:|---:|---:|
-| 256 steps | ~10,752 | ~180 | **59.7x (98.3%)** | $0.0264 | $0.005 | **5.3x** |
-| 1,024 steps | ~43,008 | ~180 | **238.9x (99.6%)** | $0.1071 | $0.005 | **21.4x** |
-| 4,096 steps | ~172,032 | ~180 | **955.7x (99.9%)** | $0.4296 | $0.005 | **85.9x** |
-
-Run the live reproducible preview scripts in 2 seconds:
-```bash
-PYTHONPATH=src python3 examples/agent_token_roi_benchmark.py
-PYTHONPATH=src python3 examples/catch_silent_lookahead_leak.py
+```sh
+python -m pip install .
 ```
 
----
-
-## 5-Second Local MCP Quickstart (Zero API Keys Required)
-
-Add DistillMCP directly to **Claude Desktop**, **Cursor**, **Windsurf**, or any MCP-compatible agent runner using the static fixture preview:
+Add the bridge to your MCP runner. Set `command` to the Python interpreter where you installed the SDK (use its absolute path if the runner has a different environment):
 
 ```json
 {
   "mcpServers": {
     "distill-mcp": {
-      "command": "python3",
-      "args": ["-m", "distill_mcp_sdk.mcp_bridge", "--demo-local"],
-      "env": { "PYTHONPATH": "src" }
+      "command": "python",
+      "args": [
+        "-m",
+        "distill_mcp_sdk.mcp_bridge",
+        "--demo-local"
+      ]
     }
   }
 }
 ```
 
-Or connect to the hosted SaaS gateway (`https://api.distillmcp.dev`):
-```json
-{
-  "mcpServers": {
-    "distill-mcp-cloud": {
-      "command": "python3",
-      "args": ["-m", "distill_mcp_sdk.mcp_bridge", "--endpoint", "https://api.distillmcp.dev"],
-      "env": { "DISTILL_API_KEY": "dmcp_sandbox_demo" }
-    }
-  }
-}
+The local bridge shows request and response shapes for stream distillation, point-in-time audits, chronological splits, execution-friction metrics, and data transport. It returns fixture results; it does not run the hosted algorithms or audit real datasets.
+
+## Synthetic token and cost example
+
+Run the local examples from the repository root:
+
+```sh
+python examples/agent_token_roi_benchmark.py
+python examples/catch_silent_lookahead_leak.py
 ```
 
----
+The benchmark estimates raw input tokens by dividing the compact JSON character count by four and uses a fixed 180-token fixture response. This is not a tokenizer measurement. The dollar figures assume $2.50 per million LLM input tokens and an illustrative $0.005 analysis fee. The last column divides estimated LLM savings by that fee; it is not net ROI. None of these figures are hosted measurements, actual costs, or live pricing.
 
-## Autonomous `x402` Payment Hook for Python Agents
+| Observations | Estimated raw tokens | Fixed fixture tokens | Raw / fixture tokens | Estimated LLM savings before fee | Savings / assumed fee |
+|---:|---:|---:|---:|---:|---:|
+| 128 | 6,782 | 180 | 37.68× | $0.0165 | 3.30× |
+| 256 | 13,536 | 180 | 75.20× | $0.0334 | 6.68× |
+| 512 | 27,045 | 180 | 150.25× | $0.0672 | 13.43× |
+| 1,024 | 54,056 | 180 | 300.31× | $0.1347 | 26.94× |
 
-Free Sandbox (`dmcp_sandbox_demo`) works up to **64 observations/call**. Exceeding the sandbox cap returns `HTTP 402 Payment Required` with an `AgentPaymentChallenge` containing exact token savings, ROI multiple, Stripe/Toss checkout URLs, and `X-Agent-Payment-Receipt` autonomous wallet settlement:
+The [public request schema](src/distill_mcp_sdk/schemas.py) accepts **4 to 1,024 observations per distillation call**. Hosted plans may impose lower limits.
+
+## Hosted SDK example (availability pending)
+
+Use this example only after hosted sandbox access is confirmed. This sample sends bundled synthetic data and does not configure automatic payment.
 
 ```python
 from distill_mcp_sdk import DistillMcpClient, generate_synthetic_observations
 
-def agent_wallet_pay(challenge):
-    # Inspect machine-readable ROI before paying!
-    assert challenge.roi_multiple >= 2.0
-    return my_agent_wallet.sign_receipt(
-        endpoint=challenge.endpoint,
-        amount_usd_micros=challenge.call_price_usd_micros,
-    )
-
+obs = generate_synthetic_observations(count=64)
 with DistillMcpClient(
     base_url="https://api.distillmcp.dev",
-    api_key="your_api_key",
-    on_payment_required=agent_wallet_pay,
+    api_key="dmcp_sandbox_demo",
 ) as client:
-    obs = generate_synthetic_observations(count=256)
-    report = client.distill_multimodal_stream(
-        source_id="synthetic_benchmark",
-        as_of_ms=obs[-1].received_ms,
-        observations=obs,
-    )
+    report = client.distill_multimodal_stream({
+        "source_id": "synthetic_benchmark",
+        "as_of_ms": obs[-1].received_ms,
+        "observations": obs,
+    })
     print(f"Token compression: {report.token_compression_ratio}x | Entropy: {report.state_entropy}")
 ```
 
----
+The SDK can surface a DistillMCP `HTTP 402` payment challenge. The optional payment callback retries with a DistillMCP-specific `X-Agent-Payment-Receipt` header. Compatibility with generic x402 clients or wallets has not been verified.
 
-## GitHub Sponsors — Frictionless Developer & Agent Compute Credits
+## GitHub Sponsors and hosted credits
 
-Support open-source SDK maintenance or fund hosted API usage directly through **[GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030)**:
-- **One-time Sponsorships ($5+)**: Automatically credit prepaid `x402` API compute units to your webhook-provisioned tenant (`gh-sponsor-<github_login>`), enabling `1,024+` step stream distillation at `$0.005 / call`.
-- **Monthly Pro SaaS Tier ($99/mo)**: Automatically upgrades `gh-sponsor-<github_login>` to `pro_saas` (`250,000` monthly diagnostic units). If recurring sponsorship is cancelled later, any remaining prepaid credit balance stays intact.
-- **Commercial Non-Equity Notice**: Sponsorships cover commercial open-source software support and hosted API compute credits only—they grant zero equity, profit-sharing, or advisory/trading rights.
+The [GitHub Sponsors profile](https://github.com/sponsors/Inseo1030) is pending public approval. Automatic hosted credits for the proposed one-time $5+ and monthly $99 tiers are not active. The webhook and end-to-end credit delivery must be verified before these benefits are offered. This README does not promise credits for a sponsorship made before activation.
 
 ---
 
@@ -120,8 +94,8 @@ Full compliance details: [`COMPLIANCE.md`](COMPLIANCE.md) · [`TERMS_SUMMARY.md`
 
 ## 한국어 요약 (Korean Overview)
 
-**DistillMCP**는 AI 에이전트와 퀀트·시계열 파이프라인을 위한 **비자문(Non-Advisory) 블랙박스 멀티모달 인과 검증·스트림 증류 MCP/REST SDK**입니다.
-- **95–99% LLM 입력 토큰 절감**: 수백~수천 스텝의 고빈도 시계열과 거시 릴리스 데이터를 호스팅 서버에서 처리해 약 180토큰의 요약 지표로 압축하여 에이전트 API 비용을 대폭 절감합니다.
-- **조용한 미래참조(Look-Ahead) 누수 탐지**: 공표 지연 미달, 사후 개정판 역전 삽입(Silent Revision Backfill), 중첩 구간 누수를 실행 전 자동으로 적발하고 암호학적 검증 인증서를 발급합니다.
-- **핵심 기술 비공개 보호**: 실제 증류·인과 검증 엔진과 가중치는 운영자 서버 내부(블랙박스)에서만 실행되며, 퍼블릭 저장소에는 얇은 클라이언트 SDK·스키마·정적 프리뷰 브리지만 공개합니다.
-- **국내외 법규 준수 및 결제 연동 (`x402` · [GitHub Sponsors](https://github.com/sponsors/Inseo1030) · Stripe · 토스페이먼츠)**: 비자문·비재배포·비지분형 상용 서비스 원칙을 준수하며, GitHub Sponsors 웹훅(`gh-sponsor-<github_login>`)·`HTTP 402` ROI 챌린지·선불 크레딧 연동을 지원합니다.
+DistillMCP는 시계열 진단용 Apache-2.0 Python SDK 및 MCP 브리지입니다. 공개 저장소의 `--demo-local`은 API 키 없이 합성 예제의 입력·출력 형식을 보여줍니다. 실제 시계열을 검증하는 운영 엔진은 포함하지 않습니다.
+
+- 표의 토큰·비용 절감 수치는 고정 180토큰 응답을 사용한 로컬 예제 추정치입니다. 운영 실측이나 확정 요금이 아닙니다.
+- 공개 요청 스키마는 호출당 관측값 4~1,024개를 허용합니다. 호스팅 플랜의 한도는 더 낮을 수 있습니다.
+- 호스팅 샌드박스와 GitHub Sponsors의 $5 이상 일회성·월 $99 후원 자동 크레딧은 아직 이용할 수 없습니다. 공개 승인과 실제 연동을 확인한 뒤 안내합니다. 표준 x402 지갑과의 호환성은 검증 전입니다.
