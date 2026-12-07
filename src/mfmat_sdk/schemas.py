@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 MAX_ROWS = 1000
 MAX_MS = 253_402_300_799_999  # Last millisecond in UTC year 9999.
 MAX_HORIZONS = 32
-MAX_FACTORS = 32
+MAX_FACTORS = 128
 MAX_MATRICES = 32
 MAX_DYNAMICS_VIEWS = 64
 MAX_RETURNED_VIEWS = 8

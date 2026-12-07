@@ -32,8 +32,8 @@
     "mcp.json": "b0eb44a8e525f54ef44ea865e9ba54d3aaf411a0f28bc0b78c2e8b7f84548be9",
     "pyproject.toml": "53b33b47331daca2eda0b5102003557992314575698ac98f930da5db388d063f",
     "schemas/agent_card_v1.json": "4e4d494aaf9485718a014cf8bc738ff6b7da44ca1c63540b8c4742d18625bfb3",
-    "schemas/mcp_tools_v1.json": "3667d765b601ae0609a338afc10fd9b5e2ce51a0d642c3368a37a1a0684ac4cb",
-    "schemas/openapi_v1.json": "43d6dd5955ab5a32f0a1d98be9d79d6e6c1cb74edd16fac0878a1800ca650290",
+    "schemas/mcp_tools_v1.json": "95a23695dc0cac513559db19d158753f4412f768d2a319dcd5ce6071cc6c50a4",
+    "schemas/openapi_v1.json": "ab548e4df0aa48c02618b133ecb64eaba03ff1b2105e0eff8ee32bbe77859017",
     "server.json": "dc594096c2e7fb38e997243aafb2f5b2bbf272158319c81cff86e404e2faa85a",
     "src/mfmat_sdk/__init__.py": "b575741df896f11ed03f251dcb5171bec54be6d33dbe53906da362930c98cbd3",
     "src/mfmat_sdk/agent_tools.py": "bd4a1ce1eb4d081feb10d5034e98c301b01c6afdee170d62a5c4faf99bad998d",
@@ -41,9 +41,9 @@
     "src/mfmat_sdk/client.py": "add9cbf53686b89bdaf4dc81cbb7c214bd28b048d6f1c1d9aa717b8be18903ca",
     "src/mfmat_sdk/mcp_bridge.py": "f778f5b6c9010011535cdf8f0208e097dd41539111510ba708881b87c0b3295f",
     "src/mfmat_sdk/mcp_session.py": "81c75a800e9476c2e011a1b309174852144631e37aef826843e4177ad31a21c9",
-    "src/mfmat_sdk/schemas.py": "fce6751fa29a19c0e26c12dae7a10c418792b92c4a7797860ca7652e337256f4",
+    "src/mfmat_sdk/schemas.py": "45bdfe4c1c861a73ab9d07d3fa96a32720dd1964253f9e92c36bff1d423b412e",
     "src/mfmat_sdk/synthetic.py": "9be0b6ef4399aa13569508b2c7535f5f445e974147fb3c5d83c9f0bc5ea1bb04",
-    "tests/test_public_sdk.py": "7f02e4114b4d5957923c38b586cffc841ff746f6af9e9d5a83dd95e516a68435"
+    "tests/test_public_sdk.py": "d77ce92050b9f900fa8c295cdd0e14d36a5ee8921327fa6fa5daa9dc09556aac"
   },
   "license": "Apache-2.0",
   "schema": "mfmat-public-release/1",

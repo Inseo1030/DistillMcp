@@ -510,7 +510,7 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                   "type": "string"
                 },
-                "maxItems": 32,
+                "maxItems": 128,
                 "minItems": 1,
                 "type": "array"
               },
@@ -582,7 +582,7 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                   "type": "string"
                 },
-                "maxItems": 32,
+                "maxItems": 128,
                 "minItems": 1,
                 "type": "array"
               },
@@ -721,7 +721,7 @@
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Col Factors",
             "type": "array"
@@ -739,7 +739,7 @@
                 }
               ]
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Col Received Ms",
             "type": "array"
@@ -753,7 +753,7 @@
               ],
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Col Status",
             "type": "array"
@@ -832,7 +832,7 @@
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Row Factors",
             "type": "array"
@@ -1084,7 +1084,7 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                   "type": "string"
                 },
-                "maxItems": 32,
+                "maxItems": 128,
                 "minItems": 1,
                 "type": "array"
               },
@@ -1188,7 +1188,7 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                   "type": "string"
                 },
-                "maxItems": 32,
+                "maxItems": 128,
                 "minItems": 1,
                 "type": "array"
               },
@@ -1302,7 +1302,7 @@
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Driver Factors",
             "type": "array"
@@ -1316,7 +1316,7 @@
               ],
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Driver Status",
             "type": "array"
@@ -1399,7 +1399,7 @@
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
               "type": "string"
             },
-            "maxItems": 32,
+            "maxItems": 128,
             "minItems": 1,
             "title": "Target Factors",
             "type": "array"

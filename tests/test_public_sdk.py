@@ -135,6 +135,69 @@ def test_multiscale_macro_macro_micro_micro_epoch_contrast_and_disclaimer():
     assert ok_prev.matched_views[0].scale == "quarterly"
 
 
+def test_clients_accept_wide_factor_requests_and_responses():
+    factors = [f"synthetic_{index:03d}" for index in range(128)]
+    matrix = [[float(row == col) for col in range(len(factors))] for row in range(len(factors))]
+    matrix[0][-1] = matrix[-1][0] = -0.25
+
+    factor_reply = query_fundamental_matrix_local(
+        {"relation_type": "pairwise_correlation", "horizons": [1]}
+    ).model_dump()
+    factor_view = factor_reply["selected"]
+    factor_view.update(
+        row_factors=factors,
+        col_factors=factors,
+        col_status=["observed"] * len(factors),
+        col_received_ms=[factor_view["as_of_ms"]] * len(factors),
+        sample_counts=[[1] * len(factors)],
+        values=[matrix],
+    )
+    for item in factor_reply["available_matrices"]:
+        if item["matrix_id"] == factor_view["matrix_id"]:
+            item.update(row_count=len(factors), col_count=len(factors))
+
+    dynamics_reply = query_multi_dynamics_local(
+        {"domain_pair": "macro_to_macro", "epoch_id": "epoch_current", "horizons": [1]}
+    ).model_dump()
+    dynamics_view = dynamics_reply["matched_views"][0]
+    dynamics_view.update(
+        target_factors=factors,
+        driver_factors=factors,
+        driver_status=["observed"] * len(factors),
+        dynamics_type="pairwise_correlation",
+        values=[matrix],
+    )
+    for item in dynamics_reply["catalog_index"]:
+        if item["view_id"] == dynamics_view["view_id"]:
+            item["dynamics_type"] = "pairwise_correlation"
+
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        calls.append(path)
+        payload = json.loads(request.content)
+        if path == "/v1/factors/query":
+            assert payload["row_factors"] == payload["col_factors"] == factors
+            return httpx.Response(200, json=factor_reply)
+        assert path == "/v1/dynamics/query"
+        assert payload["target_factors"] == payload["driver_factors"] == factors
+        return httpx.Response(200, json=dynamics_reply)
+
+    transport = httpx.MockTransport(handler)
+    with MfmatClient(api_key="test-secret", transport=transport) as client:
+        factor_result = client.query_fundamental_matrix({"row_factors": factors, "col_factors": factors})
+        assert factor_result.selected.cell(1, factors[0], factors[-1]) == -0.25
+        dynamics_result = client.query_multi_dynamics({"target_factors": factors, "driver_factors": factors})
+        assert dynamics_result.matched_views[0].cell(1, factors[0], factors[-1]) == -0.25
+        too_many = [*factors, "synthetic_overflow"]
+        with pytest.raises(ValidationError):
+            client.query_fundamental_matrix({"row_factors": too_many})
+        with pytest.raises(ValidationError):
+            client.query_multi_dynamics({"driver_factors": too_many})
+    assert calls == ["/v1/factors/query", "/v1/dynamics/query"]
+
+
 def test_cross_fundamental_correlation_preview_gate_and_batch_local():
     catalog = synthetic_fundamental_catalog()
     corr_raw = catalog[1].model_dump()
