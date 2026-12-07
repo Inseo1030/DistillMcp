@@ -7,7 +7,7 @@
       "readOnlyHint": true,
       "title": "MFMAT Multi-Fundamental Weight Matrix"
     },
-    "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). Approximate AI/statistical model output only \u2014 can contain errors, is not an exact indicator, and is never investment advice; all investment risks rest with the user.",
+    "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). Approximate AI/statistical model output only — can contain errors, is not an exact indicator, and is never investment advice; all investment risks rest with the user.",
     "inputSchema": {
       "additionalProperties": false,
       "description": "Empty JSON request object (`{}`) for `get_factor_matrix` / `POST /v1/factors/matrix`.",
@@ -426,7 +426,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Col Factors",
               "type": "array"
@@ -444,7 +444,7 @@
                   }
                 ]
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Col Received Ms",
               "type": "array"
@@ -458,7 +458,7 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Col Status",
               "type": "array"
@@ -537,7 +537,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Row Factors",
               "type": "array"
@@ -661,7 +661,7 @@
       "readOnlyHint": true,
       "title": "Multi-Scale & Epoch-Contrast Fundamental Dynamics"
     },
-    "description": "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only \u2014 may contain errors, not an exact indicator; all investment responsibility rests with the user.",
+    "description": "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only — may contain errors, not an exact indicator; all investment responsibility rests with the user.",
     "inputSchema": {
       "additionalProperties": false,
       "description": "Universal query contract for `query_multi_dynamics` / `POST /v1/dynamics/query`.",
@@ -897,7 +897,7 @@
         },
         "EpochContrastView": {
           "additionalProperties": false,
-          "description": "Epoch-vs-epoch (`\uc2dc\uc810 \ub300\ube44 \uc2dc\uc810`) shift `delta_values = current - baseline`.",
+          "description": "Epoch-vs-epoch (`시점 대비 시점`) shift `delta_values = current - baseline`.",
           "properties": {
             "baseline_as_of_ms": {
               "maximum": 253402300799999,
@@ -1131,7 +1131,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Driver Factors",
               "type": "array"
@@ -1145,7 +1145,7 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Driver Status",
               "type": "array"
@@ -1228,7 +1228,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
                 "type": "string"
               },
-              "maxItems": 32,
+              "maxItems": 128,
               "minItems": 1,
               "title": "Target Factors",
               "type": "array"
@@ -1315,660 +1315,6 @@
         "disclaimer"
       ],
       "title": "MultiDynamicsQueryResponse",
-      "type": "object"
-    }
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Grounded Multi-Scale Dynamics Explanation"
-    },
-    "description": "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics or correlation views with attestation evidence IDs, stale/missing exclusions, optional earlier-view contrast, and mandatory non-advisory disclaimers.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "description": "Request contract for `explain_multi_dynamics` / `POST /v1/dynamics/explain`.",
-      "properties": {
-        "as_of_ms": {
-          "anyOf": [
-            {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "As Of Ms"
-        },
-        "compare_epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare Epoch Id"
-        },
-        "compare_view_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare View Id"
-        },
-        "context_regime": {
-          "anyOf": [
-            {
-              "enum": [
-                "baseline",
-                "expansion",
-                "tightening",
-                "stress_volatility",
-                "custom_regime"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Context Regime"
-        },
-        "domain_pair": {
-          "anyOf": [
-            {
-              "enum": [
-                "macro_to_macro",
-                "micro_to_micro",
-                "macro_to_micro",
-                "micro_to_macro",
-                "cross_domain"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Domain Pair"
-        },
-        "driver_factors": {
-          "anyOf": [
-            {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Driver Factors"
-        },
-        "dynamics_type": {
-          "anyOf": [
-            {
-              "enum": [
-                "directional_slope",
-                "pairwise_correlation",
-                "lead_lag_elasticity",
-                "dispersion_coupling"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Dynamics Type"
-        },
-        "epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Epoch Id"
-        },
-        "horizon": {
-          "anyOf": [
-            {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Horizon"
-        },
-        "scale": {
-          "anyOf": [
-            {
-              "enum": [
-                "intraday",
-                "daily",
-                "weekly",
-                "monthly",
-                "quarterly",
-                "release_steps"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Scale"
-        },
-        "target_factors": {
-          "anyOf": [
-            {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Target Factors"
-        },
-        "top_k": {
-          "default": 5,
-          "maximum": 16,
-          "minimum": 1,
-          "title": "Top K",
-          "type": "integer"
-        },
-        "use_local_llm": {
-          "default": false,
-          "title": "Use Local Llm",
-          "type": "boolean"
-        },
-        "view_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "View Id"
-        }
-      },
-      "title": "DynamicsExplanationRequest",
-      "type": "object"
-    },
-    "name": "explain_multi_dynamics",
-    "outputSchema": {
-      "$defs": {
-        "DynamicsDisclaimer": {
-          "additionalProperties": false,
-          "description": "Mandatory AI fallibility, non-exact-indicator, and 100% user-liability notice.",
-          "properties": {
-            "ai_fallibility": {
-              "title": "Ai Fallibility",
-              "type": "string"
-            },
-            "data_policy": {
-              "title": "Data Policy",
-              "type": "string"
-            },
-            "non_advisory": {
-              "title": "Non Advisory",
-              "type": "string"
-            },
-            "user_liability": {
-              "title": "User Liability",
-              "type": "string"
-            }
-          },
-          "required": [
-            "ai_fallibility",
-            "non_advisory",
-            "user_liability",
-            "data_policy"
-          ],
-          "title": "DynamicsDisclaimer",
-          "type": "object"
-        },
-        "DynamicsHighlightItem": {
-          "additionalProperties": false,
-          "description": "One grounded pair coefficient and reproducible evidence identifier.",
-          "properties": {
-            "delta_value": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Delta Value"
-            },
-            "direction": {
-              "enum": [
-                "positive",
-                "negative",
-                "neutral"
-              ],
-              "title": "Direction",
-              "type": "string"
-            },
-            "driver_factor": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Driver Factor",
-              "type": "string"
-            },
-            "evidence_id": {
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Evidence Id",
-              "type": "string"
-            },
-            "prior_value": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Prior Value"
-            },
-            "sign_flipped": {
-              "title": "Sign Flipped",
-              "type": "boolean"
-            },
-            "summary_en": {
-              "title": "Summary En",
-              "type": "string"
-            },
-            "summary_ko": {
-              "title": "Summary Ko",
-              "type": "string"
-            },
-            "target_factor": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Target Factor",
-              "type": "string"
-            },
-            "value": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                }
-              ],
-              "title": "Value"
-            }
-          },
-          "required": [
-            "evidence_id",
-            "target_factor",
-            "driver_factor",
-            "direction",
-            "value",
-            "sign_flipped",
-            "summary_ko",
-            "summary_en"
-          ],
-          "title": "DynamicsHighlightItem",
-          "type": "object"
-        },
-        "ExcludedDriverItem": {
-          "additionalProperties": false,
-          "properties": {
-            "driver_factor": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Driver Factor",
-              "type": "string"
-            },
-            "status": {
-              "enum": [
-                "stale",
-                "missing"
-              ],
-              "title": "Status",
-              "type": "string"
-            }
-          },
-          "required": [
-            "driver_factor",
-            "status"
-          ],
-          "title": "ExcludedDriverItem",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Grounded bilingual explanation of a frozen multi-dynamics view (`mfmat.dynamics-explanation.v1`).",
-      "properties": {
-        "as_of_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
-        },
-        "attestation_id": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Attestation Id",
-          "type": "string"
-        },
-        "compare_as_of_ms": {
-          "anyOf": [
-            {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare As Of Ms"
-        },
-        "compare_attestation_id": {
-          "anyOf": [
-            {
-              "pattern": "^[0-9a-f]{64}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare Attestation Id"
-        },
-        "compare_epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare Epoch Id"
-        },
-        "compare_view_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare View Id"
-        },
-        "context_regime": {
-          "enum": [
-            "baseline",
-            "expansion",
-            "tightening",
-            "stress_volatility",
-            "custom_regime"
-          ],
-          "title": "Context Regime",
-          "type": "string"
-        },
-        "disclaimer": {
-          "$ref": "#/$defs/DynamicsDisclaimer"
-        },
-        "domain_pair": {
-          "enum": [
-            "macro_to_macro",
-            "micro_to_micro",
-            "macro_to_micro",
-            "micro_to_macro",
-            "cross_domain"
-          ],
-          "title": "Domain Pair",
-          "type": "string"
-        },
-        "dynamics_type": {
-          "enum": [
-            "directional_slope",
-            "pairwise_correlation",
-            "lead_lag_elasticity",
-            "dispersion_coupling"
-          ],
-          "title": "Dynamics Type",
-          "type": "string"
-        },
-        "epoch_id": {
-          "maxLength": 64,
-          "minLength": 2,
-          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-          "title": "Epoch Id",
-          "type": "string"
-        },
-        "excluded_drivers": {
-          "items": {
-            "$ref": "#/$defs/ExcludedDriverItem"
-          },
-          "title": "Excluded Drivers",
-          "type": "array"
-        },
-        "horizon": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "title": "Horizon",
-          "type": "integer"
-        },
-        "limitations": {
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Limitations",
-          "type": "array"
-        },
-        "observed_pair_count": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Observed Pair Count",
-          "type": "integer"
-        },
-        "quantization_decimals": {
-          "const": 4,
-          "default": 4,
-          "title": "Quantization Decimals",
-          "type": "integer"
-        },
-        "ranking_source": {
-          "enum": [
-            "deterministic_fallback",
-            "local_model_verified"
-          ],
-          "title": "Ranking Source",
-          "type": "string"
-        },
-        "regime_sign_flips": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Regime Sign Flips",
-          "type": "array"
-        },
-        "release_stage": {
-          "enum": [
-            "ga",
-            "preview"
-          ],
-          "title": "Release Stage",
-          "type": "string"
-        },
-        "rms_off_diagonal_coupling": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "integer"
-            }
-          ],
-          "ge": 0,
-          "title": "Rms Off Diagonal Coupling"
-        },
-        "scale": {
-          "enum": [
-            "intraday",
-            "daily",
-            "weekly",
-            "monthly",
-            "quarterly",
-            "release_steps"
-          ],
-          "title": "Scale",
-          "type": "string"
-        },
-        "schema_version": {
-          "const": "mfmat.dynamics-explanation.v1",
-          "default": "mfmat.dynamics-explanation.v1",
-          "title": "Schema Version",
-          "type": "string"
-        },
-        "selected_highlights": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Selected Highlights",
-          "type": "array"
-        },
-        "top_epoch_shifts": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Top Epoch Shifts",
-          "type": "array"
-        },
-        "top_negative_hedges": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Top Negative Hedges",
-          "type": "array"
-        },
-        "top_positive_comovements": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Top Positive Comovements",
-          "type": "array"
-        },
-        "view_id": {
-          "maxLength": 64,
-          "minLength": 2,
-          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-          "title": "View Id",
-          "type": "string"
-        }
-      },
-      "required": [
-        "view_id",
-        "release_stage",
-        "domain_pair",
-        "dynamics_type",
-        "scale",
-        "context_regime",
-        "epoch_id",
-        "as_of_ms",
-        "horizon",
-        "attestation_id",
-        "ranking_source",
-        "rms_off_diagonal_coupling",
-        "observed_pair_count",
-        "excluded_drivers",
-        "selected_highlights",
-        "top_positive_comovements",
-        "top_negative_hedges",
-        "top_epoch_shifts",
-        "regime_sign_flips",
-        "limitations",
-        "disclaimer"
-      ],
-      "title": "DynamicsExplanationResponse",
       "type": "object"
     }
   },
@@ -2477,7 +1823,6 @@
                 "get_factor_matrix",
                 "query_fundamental_matrix",
                 "query_multi_dynamics",
-                "explain_multi_dynamics",
                 "audit_point_in_time",
                 "audit_split_overlap",
                 "audit_vintage_asof"
@@ -2563,7 +1908,6 @@
                 "get_factor_matrix",
                 "query_fundamental_matrix",
                 "query_multi_dynamics",
-                "explain_multi_dynamics",
                 "audit_point_in_time",
                 "audit_split_overlap",
                 "audit_vintage_asof"
