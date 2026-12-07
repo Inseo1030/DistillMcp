@@ -45,7 +45,7 @@
     "src/mfmat_sdk/mcp_session.py": "1123cfe8538fb3fa4f7c9d326299e51849d4db7e2778bb82a6826ef211136d64",
     "src/mfmat_sdk/schemas.py": "e8f6e94c62c0da10804d03a76fb04a771d29fcdd328882653e35e62eb1f7ccb9",
     "src/mfmat_sdk/synthetic.py": "b726091becd3a6560c1bbfea155443dce30b840a1cd70377f4d461ed99fab2de",
-    "tests/test_public_sdk.py": "cfa9e25c6bafdab2ef4417e271ba26407dc4338d827c6d52393d9474ceff3482"
+    "tests/test_public_sdk.py": "2abb8d9ad90fca227ffe32843ea8c391c0c371c1e33de6cac004b3ca2ccacb8a"
   },
   "license": "Apache-2.0",
   "schema": "mfmat-public-release/1",
