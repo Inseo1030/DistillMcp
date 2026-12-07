@@ -1,33 +1,28 @@
-# Legal, Regulatory & Data-Minimization Charter (`MFMAT`)
+# Legal, Regulatory, AI-Fallibility & Data-Confidentiality Charter (`MFMAT`)
 
-**Product**: MFMAT (*Multi-Fundamental Matrix*) Public SDK, CI Gate & MCP Bridge (`mfmat-sdk`)  
-**Operational Scope**: Non-Advisory Statistical Factor Projection & Timestamp / Vintage Hygiene Utility  
+**Product**: MFMAT (*Multi-Fundamental Matrix*) Public SDK, CI Gate & MCP Bridge (`mfmat-sdk` `v0.5.0`)  
+**Operational Scope**: Approximate Non-Advisory Statistical Dynamics & Timestamp Hygiene Utility  
 **Data Handling**: Bounded Non-Personal Metadata (`<= 128 KiB`, `Cache-Control: no-store`, Zero Row Retention)
 
-## 1. Non-Advisory & Non-Financial-Intermediation Boundary
+## 1. AI Fallibility, Non-Exact Indicator & 100% User Liability Notice
 
-1. **No Investment Advice or Asset Recommendations**
-   - MFMAT outputs standardized statistical slope matrices (`weights[h][m][f]`) over aggregate indicators and deterministic timestamp / vintage validation counts (`status`, `passed`, violation tallies).
-   - MFMAT never generates, recommends, or transmits securities or digital-asset valuations, portfolio weights, directional buy/sell/hold signals, or execution orders.
-2. **No Custody, Brokerage, Wallet, or Token Mechanics**
-   - MFMAT never accepts exchange API keys, wallet credentials, account balances, or order instructions, and issues no tokens, NFTs, equity shares, or revenue-sharing instruments.
+1. **AI & Statistical Models Can Make Mistakes and Are Not Exact Indicators**
+   - Every matrix, slope, correlation, elasticity, dispersion coupling, and epoch-vs-epoch shift produced by MFMAT is an approximate statistical or AI-assisted estimate.
+   - **AI and statistical models are inherently fallible, inaccurate, and subject to estimation error, regime shifts, data lag, and specification limits. No MFMAT output is an exact economic, market, or financial indicator.**
+   - **한국어 명시**: AI 및 통계 모델은 정확하지 않으며 실수나 오류를 포함할 수 있습니다. 본 서비스의 어떠한 수치도 정확한 지표가 아닙니다.
+2. **Zero Investment Advice & Exclusive User Assumption of Risk**
+   - MFMAT never provides investment advice, quasi-investment advisory services, asset valuations, portfolio weights, buy/sell/hold recommendations, or order execution.
+   - **100% of all financial outcomes, trading or investment losses, model deployment consequences, and legal or regulatory liabilities resulting from referencing MFMAT outputs rest exclusively with the user.**
+   - **한국어 명시**: 본 산출물을 참조하여 행하는 모든 투자·매매·자산배분 및 의사결정에 따른 손익과 모든 법적·경제적 책임은 100% 전적으로 사용자 본인에게 귀속되며, 제공자는 어떠한 책임도 지지 않습니다.
 
-## 2. Third-Party Data Rights & Clean-Room Isolation
+## 2. Training Data Confidentiality, Clean-Room & Anti-Reverse-Engineering
 
-1. **Zero Restricted Feed Redistribution**
-   - This repository bundles **synthetic preview fixtures only** (`source_basis="synthetic"`). It does not store, broker, or redistribute proprietary exchange market data, restricted index series, or third-party databases.
-   - Any empirical macro statistics referenced in documentation (such as U.S. Bureau of Labor Statistics first-release employment aggregates) carry explicit source attribution and non-endorsement disclosures.
-2. **Strict Trade-Secret & Clean-Room Boundary**
-   - Server-side model architectures, training routines, regime selectors, and frozen parameter bundles remain isolated outside this repository under separate proprietary rights.
+1. **Confidentiality of Training Datasets & High-Level Public Reference**
+   - Internal training dataset compositions, sampling horizons, preprocessing pipelines, and proprietary panels are confidential trade secrets and are not disclosed.
+   - Where public-domain macroeconomic releases (such as U.S. Bureau of Labor Statistics publications) were referenced at a high level during offline validation, those agencies do not endorse or vouch for any derived MFMAT estimates. This public repository distributes **100% synthetic preview fixtures only** (`source_basis="synthetic"`).
+2. **Prohibition of Reverse Engineering & Model Extraction**
+   - Server-side model architectures, regime selectors, shrinkage estimators, and frozen parameter bundles remain strictly private outside this repository. Decompilation, reverse engineering (including static/dynamic binary or traffic extraction tools), systematic oracle probing, and model extraction against proprietary MFMAT serving runtimes or snapshots are strictly prohibited.
 
-## 3. Privacy, Input Minimization & AI Output Transparency
+## 3. Privacy & Strict Schema Minimization
 
-1. **Strict Schema Rejection of Personal or Sensitive Fields**
-   - `audit_point_in_time`, `audit_split_overlap`, and `audit_vintage_asof` accept only integer UTC millisecond timestamps (`observed_ms`, `published_ms`, `received_ms`, `decision_ms`, `outcome_ms`), non-personal vintage sequence metadata (`series_key`, `vintage_seq`, `precision`, `selected`), and `source_basis` (`"synthetic"` | `"authorized"`). Any extra field (names, identifiers, prices, symbols, text) is rejected (`HTTP 422` / `extra="forbid"`).
-   - Callers must submit only synthetic or lawfully authorized non-personal timestamp metadata and never reuse caller inputs for model training.
-2. **Model-Generated Coefficient Transparency**
-   - Coefficients served by `get_factor_matrix` (`method="routed_affine_slopes"`) are statistical estimates produced by an offline machine-learning model fitted prior to `training_cutoff_ms`, whereas `audit_point_in_time`, `audit_split_overlap`, and `audit_vintage_asof` execute fixed deterministic arithmetic checks.
-
-## 4. Open-Source Maintenance Sponsorship Notice
-
-- Optional sponsorships via [GitHub Sponsors (@Inseo1030)](https://github.com/sponsors/Inseo1030) support open-source SDK maintenance only. They convey zero equity, profit-sharing, or investment rights, and do not automatically provision hosted API credits prior to formal commercial service activation.
+- `audit_point_in_time`, `audit_split_overlap`, and `audit_vintage_asof` accept only integer UTC millisecond timestamps and non-personal vintage sequence metadata. Extra fields (names, accounts, prices, tickers, free text) are rejected immediately (`HTTP 422` / `extra="forbid"`), and caller inputs are never logged or used to train models.

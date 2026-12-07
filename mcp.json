@@ -1,10 +1,10 @@
 {
   "schema_version": "mcp-registry/v1",
   "name": "mfmat",
-  "title": "MFMAT: Multi-Fundamental Slope/Correlation Matrices & Point-in-Time Audits",
-  "version": "0.4.0",
+  "title": "MFMAT: Multi-Scale Fundamental Dynamics & Point-in-Time Audits",
+  "version": "0.5.0",
   "license": "Apache-2.0",
-  "legal_classification": "non-advisory-statistical-and-timing-utility",
+  "legal_classification": "non-advisory-approximate-statistical-and-timing-utility",
   "data_retention": "none-no-store",
   "repository": "https://github.com/Inseo1030/MFMAT",
   "transports": [
@@ -17,6 +17,7 @@
   "tools": [
     "get_factor_matrix",
     "query_fundamental_matrix",
+    "query_multi_dynamics",
     "audit_point_in_time",
     "audit_split_overlap",
     "audit_vintage_asof",

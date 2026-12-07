@@ -1,7 +1,7 @@
 """Deterministic synthetic fixtures and strict JSON/timestamp reference helpers.
 
-All values in this module are synthetic test fixtures (`source_basis="synthetic"`).
-Zero proprietary training code, model weights, or external market feeds are included.
+All values in this module are 100% synthetic test fixtures (`source_basis="synthetic"`).
+Zero proprietary training code, model weights, or internal training datasets are included.
 """
 from __future__ import annotations
 
@@ -15,11 +15,19 @@ from .schemas import (
     FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
     INDEX_MACROS,
     INDEX_MICROS,
+    MANDATORY_AI_DISCLAIMER,
+    MULTI_DYNAMICS_SCHEMA_VERSION,
+    DynamicsDisclaimer,
+    EpochContrastView,
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
     FundamentalMatrixSummary,
     FundamentalMatrixView,
+    MultiDynamicsIndexItem,
+    MultiDynamicsQueryRequest,
+    MultiDynamicsQueryResponse,
+    MultiDynamicsView,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -33,7 +41,15 @@ DAY_MS = 86_400_000
 
 
 class PreviewModelAccessError(PermissionError):
-    """Raised in local preview when a `release_stage='preview'` model is queried without preview access."""
+    """Raised when a `release_stage='preview'` model is queried without preview access."""
+
+
+def _quantize4(val: float | int) -> float:
+    num = float(val)
+    if abs(num) < 1e-4:
+        return 0.0
+    rounded = round(num, 4)
+    return 0.0 if rounded == 0.0 else rounded
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -50,7 +66,6 @@ def _reject_nonfinite_constant(token: str) -> Any:
 
 
 def decode_strict_json(raw: bytes | str) -> Any:
-    """Decode UTF-8 JSON while rejecting duplicate keys and NaN/Infinity tokens."""
     text = raw.decode("utf-8") if isinstance(raw, bytes) else raw
     return json.loads(
         text,
@@ -60,7 +75,6 @@ def decode_strict_json(raw: bytes | str) -> Any:
 
 
 def synthetic_factor_matrix_snapshot(*, as_of_ms: int = DEMO_AS_OF_MS) -> FactorMatrixSnapshot:
-    """Return a deterministic synthetic `mfmat.factor-matrix.v1` preview snapshot."""
     return FactorMatrixSnapshot(
         schema_version=FACTOR_MATRIX_SCHEMA_VERSION,
         source_basis="synthetic",
@@ -101,7 +115,6 @@ def synthetic_factor_matrix_snapshot(*, as_of_ms: int = DEMO_AS_OF_MS) -> Factor
 
 
 def synthetic_fundamental_catalog(*, as_of_ms: int = DEMO_AS_OF_MS) -> list[FundamentalMatrixView]:
-    """Return synthetic `macro->micro`, `pairwise_correlation`, and gated `preview` cross-fundamental fixtures."""
     universe = ["yield_change_index", "liquidity_index", "flow_imbalance", "funding_rate"]
     corr_h1 = [
         [1.0, -0.35, 0.42, 0.18],
@@ -199,13 +212,251 @@ def synthetic_fundamental_catalog(*, as_of_ms: int = DEMO_AS_OF_MS) -> list[Fund
     ]
 
 
+def synthetic_multi_dynamics_catalog(*, as_of_ms: int = DEMO_AS_OF_MS) -> list[MultiDynamicsView]:
+    """Return synthetic multi-scale (`intraday`..`quarterly`), `macro:macro`, `micro:micro` & epoch-contrast views."""
+    macros = list(INDEX_MACROS)
+    micros = ["flow_imbalance", "spread_bps", "funding_rate"]
+    return [
+        MultiDynamicsView(
+            schema_version=MULTI_DYNAMICS_SCHEMA_VERSION,
+            view_id="synth_macro_macro_daily_prior",
+            release_stage="ga",
+            domain_pair="macro_to_macro",
+            dynamics_type="directional_slope",
+            scale="daily",
+            context_regime="baseline",
+            epoch_id="epoch_prior",
+            as_of_ms=as_of_ms - 30 * DAY_MS,
+            quantization_decimals=4,
+            data_disclosure="synthetic_preview_fixture",
+            attestation_id="1" * 64,
+            horizons=[1, 3],
+            target_factors=macros,
+            driver_factors=macros,
+            driver_status=["observed", "observed", "observed"],
+            values=[
+                [[0.30, -0.12, 0.05], [-0.20, 0.40, -0.15], [0.10, -0.25, 0.35]],
+                [[0.15, -0.06, 0.02], [-0.10, 0.22, -0.08], [0.05, -0.12, 0.18]],
+            ],
+        ),
+        MultiDynamicsView(
+            schema_version=MULTI_DYNAMICS_SCHEMA_VERSION,
+            view_id="synth_macro_macro_daily_current",
+            release_stage="ga",
+            domain_pair="macro_to_macro",
+            dynamics_type="directional_slope",
+            scale="daily",
+            context_regime="baseline",
+            epoch_id="epoch_current",
+            as_of_ms=as_of_ms,
+            quantization_decimals=4,
+            data_disclosure="synthetic_preview_fixture",
+            attestation_id="2" * 64,
+            horizons=[1, 3],
+            target_factors=macros,
+            driver_factors=macros,
+            driver_status=["observed", "observed", "observed"],
+            values=[
+                [[0.45, -0.22, 0.14], [-0.28, 0.32, -0.24], [0.18, -0.34, 0.48]],
+                [[0.22, -0.11, 0.07], [-0.14, 0.16, -0.12], [0.09, -0.18, 0.25]],
+            ],
+        ),
+        MultiDynamicsView(
+            schema_version=MULTI_DYNAMICS_SCHEMA_VERSION,
+            view_id="synth_micro_micro_intraday_stress",
+            release_stage="ga",
+            domain_pair="micro_to_micro",
+            dynamics_type="dispersion_coupling",
+            scale="intraday",
+            context_regime="stress_volatility",
+            epoch_id="epoch_current",
+            as_of_ms=as_of_ms,
+            quantization_decimals=4,
+            data_disclosure="synthetic_preview_fixture",
+            attestation_id="3" * 64,
+            horizons=[1],
+            target_factors=micros,
+            driver_factors=micros,
+            driver_status=["observed", "observed", "observed"],
+            values=[
+                [[0.62, 0.41, 0.29], [0.38, 0.71, 0.33], [0.24, 0.30, 0.55]],
+            ],
+        ),
+        MultiDynamicsView(
+            schema_version=MULTI_DYNAMICS_SCHEMA_VERSION,
+            view_id="nextgen_quarterly_preview_v3",
+            release_stage="preview",
+            domain_pair="cross_domain",
+            dynamics_type="lead_lag_elasticity",
+            scale="quarterly",
+            context_regime="tightening",
+            epoch_id="epoch_current",
+            as_of_ms=as_of_ms,
+            quantization_decimals=4,
+            data_disclosure="synthetic_preview_fixture",
+            attestation_id="4" * 64,
+            horizons=[1, 2],
+            target_factors=macros,
+            driver_factors=micros,
+            driver_status=["observed", "observed", "observed"],
+            values=[
+                [[0.31, -0.19, 0.14], [-0.27, -0.33, 0.09], [0.22, 0.37, 0.18]],
+                [[0.16, -0.09, 0.07], [-0.13, -0.17, 0.04], [0.11, 0.19, 0.09]],
+            ],
+        ),
+    ]
+
+
+def _slice_multi_dynamics(
+    item: MultiDynamicsView,
+    *,
+    horizons: list[int] | None,
+    target_factors: list[str] | None,
+    driver_factors: list[str] | None,
+) -> MultiDynamicsView:
+    h_idx = list(range(len(item.horizons))) if horizons is None else [item.horizons.index(h) for h in horizons]
+    t_idx = list(range(len(item.target_factors))) if target_factors is None else [item.target_factors.index(f) for f in target_factors]
+    d_idx = list(range(len(item.driver_factors))) if driver_factors is None else [item.driver_factors.index(f) for f in driver_factors]
+    raw = item.model_dump()
+    return MultiDynamicsView.model_validate({
+        **raw,
+        "horizons": [item.horizons[i] for i in h_idx],
+        "target_factors": [item.target_factors[i] for i in t_idx],
+        "driver_factors": [item.driver_factors[i] for i in d_idx],
+        "driver_status": [item.driver_status[i] for i in d_idx],
+        "values": [
+            [[_quantize4(item.values[hi][ti][di]) for di in d_idx] for ti in t_idx]
+            for hi in h_idx
+        ],
+    })
+
+
+def query_multi_dynamics_local(
+    request: MultiDynamicsQueryRequest | dict[str, Any] | None = None,
+    *,
+    catalog: list[MultiDynamicsView] | None = None,
+    allow_preview: bool = True,
+) -> MultiDynamicsQueryResponse:
+    """Evaluate `query_multi_dynamics` locally across scales, contexts, and epoch contrasts."""
+    req = (
+        MultiDynamicsQueryRequest()
+        if request is None
+        else (
+            request
+            if isinstance(request, MultiDynamicsQueryRequest)
+            else MultiDynamicsQueryRequest.model_validate(request)
+        )
+    )
+    views = synthetic_multi_dynamics_catalog() if catalog is None else catalog
+    if not views:
+        raise ValueError("Empty multi-dynamics catalog")
+
+    matches: list[MultiDynamicsView] = []
+    preview_blocked = False
+    for entry in views:
+        if req.view_id is not None and entry.view_id != req.view_id:
+            continue
+        if req.domain_pair is not None and entry.domain_pair != req.domain_pair:
+            continue
+        if req.dynamics_type is not None and entry.dynamics_type != req.dynamics_type:
+            continue
+        if req.scales is not None and entry.scale not in req.scales:
+            continue
+        if req.context_regime is not None and entry.context_regime != req.context_regime:
+            continue
+        if req.epoch_id is not None and entry.epoch_id != req.epoch_id:
+            continue
+        if entry.release_stage == "preview" and not allow_preview:
+            preview_blocked = True
+            if req.view_id is not None:
+                raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+            continue
+        matches.append(entry)
+
+    if not matches:
+        if preview_blocked:
+            raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+        raise ValueError("No multi-dynamics view matches requested filters")
+
+    out_views: list[MultiDynamicsView] = []
+    for item in matches[: req.max_views]:
+        sliced = _slice_multi_dynamics(
+            item,
+            horizons=req.horizons,
+            target_factors=req.target_factors,
+            driver_factors=req.driver_factors,
+        )
+        contrast: EpochContrastView | None = None
+        if req.compare_epoch_id is not None:
+            candidates = [
+                v for v in views
+                if v.epoch_id == req.compare_epoch_id
+                and v.domain_pair == sliced.domain_pair
+                and v.dynamics_type == sliced.dynamics_type
+                and v.scale == sliced.scale
+                and v.context_regime == sliced.context_regime
+            ]
+            if not candidates:
+                raise ValueError("No compatible baseline view found for compare_epoch_id")
+            base_src = candidates[0]
+            if base_src.release_stage == "preview" and not allow_preview:
+                raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+            base_sliced = _slice_multi_dynamics(
+                base_src,
+                horizons=sliced.horizons,
+                target_factors=sliced.target_factors,
+                driver_factors=sliced.driver_factors,
+            )
+            deltas = []
+            max_abs = 0.0
+            for c_mat, b_mat in zip(sliced.values, base_sliced.values, strict=True):
+                d_mat = []
+                for c_row, b_row in zip(c_mat, b_mat, strict=True):
+                    d_row = []
+                    for cv, bv in zip(c_row, b_row, strict=True):
+                        df = _quantize4(float(cv) - float(bv))
+                        if abs(df) > max_abs:
+                            max_abs = abs(df)
+                        d_row.append(df)
+                    d_mat.append(d_row)
+                deltas.append(d_mat)
+            contrast = EpochContrastView(
+                baseline_view_id=base_sliced.view_id,
+                baseline_epoch_id=base_sliced.epoch_id,
+                baseline_as_of_ms=base_sliced.as_of_ms,
+                baseline_values=base_sliced.values,
+                delta_values=deltas,
+                max_abs_delta=_quantize4(max_abs),
+            )
+        out_views.append(sliced.model_copy(update={"epoch_contrast": contrast}))
+
+    idx_items = [
+        MultiDynamicsIndexItem(
+            view_id=e.view_id,
+            release_stage=e.release_stage,
+            domain_pair=e.domain_pair,
+            dynamics_type=e.dynamics_type,
+            scale=e.scale,
+            context_regime=e.context_regime,
+            epoch_id=e.epoch_id,
+            as_of_ms=e.as_of_ms,
+            accessible=(e.release_stage == "ga" or allow_preview),
+        )
+        for e in views
+    ]
+    return MultiDynamicsQueryResponse(
+        matched_views=out_views,
+        catalog_index=idx_items,
+        disclaimer=DynamicsDisclaimer(**MANDATORY_AI_DISCLAIMER),
+    )
+
+
 def query_fundamental_matrix_local(
     request: FundamentalMatrixQueryRequest | dict[str, Any] | None = None,
     *,
     catalog: list[FundamentalMatrixView] | None = None,
     allow_preview: bool = True,
 ) -> FundamentalMatrixQueryResponse:
-    """Evaluate `query_fundamental_matrix` locally over synthetic preview fixtures."""
     req = (
         FundamentalMatrixQueryRequest()
         if request is None
@@ -266,7 +517,7 @@ def query_fundamental_matrix_local(
         "col_received_ms": [target.col_received_ms[i] for i in c_indices],
         "sample_counts": [[target.sample_counts[hi][ri] for ri in r_indices] for hi in h_indices],
         "values": [
-            [[target.values[hi][ri][ci] for ci in c_indices] for ri in r_indices]
+            [[_quantize4(target.values[hi][ri][ci]) for ci in c_indices] for ri in r_indices]
             for hi in h_indices
         ],
     })
@@ -351,7 +602,7 @@ def synthetic_vintage_asof_cases() -> dict[str, VintageAsOfAuditRequest]:
     rec_090002 = 1_706_864_402_000
     s1_rows = [
         {
-            "series_key": "PAYEMS",
+            "series_key": "MACRO_SERIES_A",
             "observed_ms": obs_ms,
             "vintage_seq": 0,
             "published_ms": pub_090000,
@@ -380,7 +631,7 @@ def synthetic_vintage_asof_cases() -> dict[str, VintageAsOfAuditRequest]:
             as_of_ms=dec_090001 + 60_000,
             rows=[
                 {
-                    "series_key": "PAYEMS",
+                    "series_key": "MACRO_SERIES_A",
                     "observed_ms": obs_ms,
                     "vintage_seq": 0,
                     "published_ms": pub_090000,
@@ -389,7 +640,7 @@ def synthetic_vintage_asof_cases() -> dict[str, VintageAsOfAuditRequest]:
                     "selected": False,
                 },
                 {
-                    "series_key": "PAYEMS",
+                    "series_key": "MACRO_SERIES_A",
                     "observed_ms": obs_ms,
                     "vintage_seq": 1,
                     "published_ms": pub_090000 + 30 * DAY_MS,

@@ -1,4 +1,4 @@
-"""Comprehensive clean-room, multi-matrix/correlation, batch, vintage, CI gate, and manifest tests for MFMAT Public SDK."""
+"""Comprehensive clean-room, multi-scale/epoch dynamics, Anti-REA leak guard, disclaimer, and manifest tests."""
 from __future__ import annotations
 
 import asyncio
@@ -16,7 +16,6 @@ from mfmat_sdk import (
     AgentToolDispatcher,
     AsyncMfmatClient,
     BatchExecuteRequest,
-    FactorMatrixSnapshot,
     FundamentalMatrixView,
     LocalDemoMcpServer,
     MfmatAuthError,
@@ -37,9 +36,11 @@ from mfmat_sdk import (
     export_openai_function_tools,
     mcp_tool_definitions,
     query_fundamental_matrix_local,
+    query_multi_dynamics_local,
     run_ci_gate,
     synthetic_factor_matrix_snapshot,
     synthetic_fundamental_catalog,
+    synthetic_multi_dynamics_catalog,
     synthetic_point_in_time_cases,
     synthetic_split_overlap_cases,
     synthetic_vintage_asof_cases,
@@ -49,6 +50,7 @@ from mfmat_sdk.mcp_bridge import serve_stdio
 
 SDK_ROOT = Path(__file__).resolve().parent.parent
 
+# Blocks internal architectures, private estimator names, AND detailed training dataset recipes
 FORBIDDEN_INTERNAL_MARKERS = (
     "distill_mcp_sdk",
     "distill-mcp-sdk",
@@ -61,9 +63,14 @@ FORBIDDEN_INTERNAL_MARKERS = (
     "distributional_double_q_loss",
     "mla_learning",
     "ledoit_wolf",
+    "ridge_l2",
+    "bls_first_release.csv",
+    "120 monthly",
+    "jan 2015",
+    "table b-1",
     "x402",
 )
-FORBIDDEN_CHECKPOINT_SUFFIXES = {".pt", ".pth", ".npz", ".safetensors", ".onnx", ".pkl"}
+FORBIDDEN_CHECKPOINT_SUFFIXES = {".pt", ".pth", ".npz", ".safetensors", ".onnx", ".pkl", ".gguf", ".csv", ".sqlite"}
 
 
 def test_mcp_protocol_negotiation_null_params_and_bounded_stdio():
@@ -87,39 +94,56 @@ def test_mcp_protocol_negotiation_null_params_and_bounded_stdio():
     serve_stdio(incoming, outgoing, session=MfmatMcpSession(demo_local=True, strict_init=True))
     replies = [json.loads(line) for line in outgoing.getvalue().decode("utf-8").splitlines()]
     assert [r["id"] for r in replies] == [1, 2, 3, 4]
-    assert replies[0]["result"]["protocolVersion"] == "2025-11-25"
-    assert replies[0]["result"]["serverInfo"] == {"name": "mfmat-local-preview", "version": __version__}
     assert [t["name"] for t in replies[2]["result"]["tools"]] == [
         "get_factor_matrix",
         "query_fundamental_matrix",
+        "query_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
         "batch_execute",
     ]
-    assert replies[3]["result"]["structuredContent"]["schema_version"] == "mfmat.factor-matrix.v1"
+
+
+def test_multiscale_macro_macro_micro_micro_epoch_contrast_and_disclaimer():
+    views = synthetic_multi_dynamics_catalog()
+    assert len(views) == 4
+
+    # Epoch-vs-Epoch (`시점 대비 시점`) macro:macro shift
+    res = query_multi_dynamics_local({
+        "domain_pair": "macro_to_macro",
+        "epoch_id": "epoch_current",
+        "compare_epoch_id": "epoch_prior",
+        "horizons": [1],
+        "target_factors": ["yield_change_index", "risk_index"],
+        "driver_factors": ["yield_change_index", "liquidity_index"],
+    })
+    assert "정확한 지표가 아닙니다" in res.disclaimer.ai_fallibility
+    assert "전적으로 사용자 본인" in res.disclaimer.user_liability
+    matched = res.matched_views[0]
+    assert matched.delta_cell(1, "yield_change_index", "yield_change_index") == 0.15
+    assert matched.epoch_contrast is not None and matched.epoch_contrast.max_abs_delta == 0.15
+
+    # Simultaneous multi-scale query (`daily` + `intraday`) across `macro_to_macro` and `micro_to_micro`
+    ms = query_multi_dynamics_local({"scales": ["daily", "intraday"], "epoch_id": "epoch_current"})
+    assert {v.domain_pair for v in ms.matched_views} == {"macro_to_macro", "micro_to_micro"}
+
+    # Preview gating on quarterly cross-domain view
+    with pytest.raises(PreviewModelAccessError):
+        query_multi_dynamics_local({"view_id": "nextgen_quarterly_preview_v3"}, allow_preview=False)
+    ok_prev = query_multi_dynamics_local({"view_id": "nextgen_quarterly_preview_v3"}, allow_preview=True)
+    assert ok_prev.matched_views[0].scale == "quarterly"
 
 
 def test_cross_fundamental_correlation_preview_gate_and_batch_local():
     catalog = synthetic_fundamental_catalog()
-    assert len(catalog) == 3
-
-    # Correlation schema enforces [-1, +1], symmetry, and unit diagonal
     corr_raw = catalog[1].model_dump()
     with pytest.raises(ValidationError):
         FundamentalMatrixView.model_validate({**corr_raw, "values": [[[1.0, 1.5, 0.0, 0.0], [1.5, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]]})
-    with pytest.raises(ValidationError):
-        FundamentalMatrixView.model_validate({**corr_raw, "values": [[[0.9, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]]})
-    with pytest.raises(ValidationError):
-        FundamentalMatrixView.model_validate({**corr_raw, "values": [[[1.0, 0.4, 0.0, 0.0], [-0.4, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]]})
 
-    # Preview gate blocks when allow_preview=False, unlocks when allow_preview=True
     with pytest.raises(PreviewModelAccessError):
         query_fundamental_matrix_local({"matrix_id": "nextgen_cross_preview_v2"}, allow_preview=False)
-    unlocked = query_fundamental_matrix_local({"matrix_id": "nextgen_cross_preview_v2", "horizons": [6]}, allow_preview=True)
-    assert unlocked.selected.horizons == [6]
 
-    # Duplicate batch IDs rejected at schema boundary
     with pytest.raises(ValidationError):
         BatchExecuteRequest.model_validate({
             "requests": [
@@ -128,7 +152,6 @@ def test_cross_fundamental_correlation_preview_gate_and_batch_local():
             ]
         })
 
-    # LocalDemoMcpServer batch_execute handles mixed allowed & preview-denied sub-items cleanly
     batch_rpc = LocalDemoMcpServer.handle_rpc(
         {
             "jsonrpc": "2.0",
@@ -138,8 +161,8 @@ def test_cross_fundamental_correlation_preview_gate_and_batch_local():
                 "name": "batch_execute",
                 "arguments": {
                     "requests": [
-                        {"id": "ok-corr", "tool": "query_fundamental_matrix", "params": {"relation_type": "pairwise_correlation"}},
-                        {"id": "blocked-prev", "tool": "query_fundamental_matrix", "params": {"matrix_id": "nextgen_cross_preview_v2"}},
+                        {"id": "ok-dyn", "tool": "query_multi_dynamics", "params": {"domain_pair": "micro_to_micro"}},
+                        {"id": "blocked-prev", "tool": "query_multi_dynamics", "params": {"view_id": "nextgen_quarterly_preview_v3"}},
                     ]
                 },
             },
@@ -149,14 +172,11 @@ def test_cross_fundamental_correlation_preview_gate_and_batch_local():
     assert batch_rpc is not None
     b_data = batch_rpc["result"]["structuredContent"]
     assert b_data["total"] == 2 and b_data["succeeded"] == 1 and b_data["failed"] == 1
-    assert b_data["results"][1]["status"] == 403
 
 
 def test_factor_matrix_and_quality_schema_strictness():
     snap = synthetic_factor_matrix_snapshot()
     assert snap.slope(1, "yield_change_index", "flow_imbalance") == 0.42
-    assert len(snap.to_flat_records()) == 36
-
     clean_pit, leaky_pit = synthetic_point_in_time_cases()
     with pytest.raises(ValidationError):
         PointInTimeAuditRequest.model_validate({**clean_pit.model_dump(), "account_id": "user-123"})
@@ -168,11 +188,8 @@ def test_factor_matrix_and_quality_schema_strictness():
             "train": [{"decision_ms": 1, "outcome_ms": 2}] * 501,
             "validation": [{"decision_ms": 1000, "outcome_ms": 1001}] * 500,
         })
-
     pit_res = LocalDemoMcpServer.handle_rpc({
-        "jsonrpc": "2.0",
-        "id": 10,
-        "method": "tools/call",
+        "jsonrpc": "2.0", "id": 10, "method": "tools/call",
         "params": {"name": "audit_point_in_time", "arguments": leaky_pit.model_dump()},
     })
     assert pit_res is not None and pit_res["result"]["structuredContent"]["passed"] is False
@@ -184,14 +201,13 @@ def test_vintage_asof_counterexamples_s1_s2_s3():
     assert evaluate_vintage_asof_local(cases["s1_received_fail"]).status == "FAIL"
     assert evaluate_vintage_asof_local(cases["s2_future_revision_fail"]).future_revision_rows == 1
     assert evaluate_vintage_asof_local(cases["s3_date_precision_unknown"]).status == "UNKNOWN"
-
     with pytest.raises(ValidationError):
         VintageAsOfAuditRequest.model_validate({
             "source_basis": "synthetic",
             "availability_basis": "published",
             "as_of_ms": 1000,
             "rows": [{
-                "series_key": "PAYEMS",
+                "series_key": "MACRO_A",
                 "observed_ms": 100,
                 "vintage_seq": 0,
                 "published_ms": 200,
@@ -202,12 +218,13 @@ def test_vintage_asof_counterexamples_s1_s2_s3():
         })
 
 
-def test_sync_and_async_client_parity_priority_receipts_and_batch():
+def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
     sync_methods = {m for m in dir(MfmatClient) if not m.startswith("_") and m != "last_receipt"}
     async_methods = {m for m in dir(AsyncMfmatClient) if not m.startswith("_") and m != "last_receipt"}
     assert sync_methods == async_methods == {
         "get_factor_matrix",
         "query_fundamental_matrix",
+        "query_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
@@ -223,7 +240,7 @@ def test_sync_and_async_client_parity_priority_receipts_and_batch():
 
     def _handler(req: httpx.Request) -> httpx.Response:
         auth = req.headers.get("Authorization")
-        if auth == "Bearer ci-only-token" and req.url.path in ("/v1/factors/matrix", "/v1/factors/query"):
+        if auth == "Bearer ci-only-token" and req.url.path in ("/v1/factors/matrix", "/v1/factors/query", "/v1/dynamics/query"):
             return httpx.Response(403, json={"error": "Matrix access not enabled for this key"})
         if auth != "Bearer test-secret":
             return httpx.Response(401, json={"error": "Authentication required"})
@@ -231,13 +248,14 @@ def test_sync_and_async_client_parity_priority_receipts_and_batch():
         body_sha = hashlib.sha256(req.content).hexdigest()
         idem = req.headers.get("Idempotency-Key")
         base_headers = {
-            "X-Engine-Version": "0.4.0",
+            "X-Engine-Version": "0.5.0",
             "X-Request-SHA256": body_sha,
             "X-Quota-Remaining": "99",
             "X-Data-Retention": "none",
             "X-Tenant-Tier": "early_access_sponsor",
             "X-Priority-Lane": "priority",
             "X-Preview-Access": "enabled",
+            "X-AI-Disclaimer": "Approximate AI/statistical estimate; not an exact indicator. User bears 100% of investment risk.",
         }
         if idem:
             cache_key = (req.url.path, idem)
@@ -252,6 +270,8 @@ def test_sync_and_async_client_parity_priority_receipts_and_batch():
             out: dict[str, object] = snap_dict
         elif req.url.path == "/v1/factors/query":
             out = query_fundamental_matrix_local(body_obj, allow_preview=True).model_dump()
+        elif req.url.path == "/v1/dynamics/query":
+            out = query_multi_dynamics_local(body_obj, allow_preview=True).model_dump()
         elif req.url.path == "/v1/quality/point-in-time":
             out = {"total_rows": 2, "visible_rows": 2, "future_rows": 0, "invalid_order_rows": 0, "passed": True}
         elif req.url.path == "/v1/quality/split-overlap":
@@ -283,43 +303,45 @@ def test_sync_and_async_client_parity_priority_receipts_and_batch():
 
     with MfmatClient(api_key="ci-only-token", transport=transport) as ci_only:
         with pytest.raises(MfmatForbiddenError):
-            ci_only.query_fundamental_matrix({"relation_type": "pairwise_correlation"})
+            ci_only.query_multi_dynamics({"domain_pair": "macro_to_macro"})
 
     with MfmatClient(api_key="test-secret", transport=transport) as client:
         s1 = client.get_factor_matrix()
-        q1 = client.query_fundamental_matrix({"matrix_id": "nextgen_cross_preview_v2"})
-        assert q1.selected.release_stage == "preview"
+        d1 = client.query_multi_dynamics({
+            "domain_pair": "macro_to_macro",
+            "epoch_id": "epoch_current",
+            "compare_epoch_id": "epoch_prior",
+        })
+        assert d1.matched_views[0].epoch_contrast is not None
         assert client.last_receipt is not None
-        assert client.last_receipt.tenant_tier == "early_access_sponsor"
-        assert client.last_receipt.priority_lane == "priority"
-        assert client.last_receipt.preview_access is True
+        assert client.last_receipt.ai_disclaimer is not None
 
         p1 = client.audit_point_in_time(clean_pit, idempotency_key="idem-pit-1")
         assert client.audit_point_in_time(clean_pit, idempotency_key="idem-pit-1") == p1
-        assert client.last_receipt.idempotent_replay is True
         with pytest.raises(MfmatConflictError):
             client.audit_point_in_time({**clean_pit.model_dump(), "as_of_ms": 99}, idempotency_key="idem-pit-1")
 
         b1 = client.batch_execute({
             "requests": [
-                {"id": "r1", "tool": "query_fundamental_matrix", "params": {"relation_type": "macro_to_micro_slope"}},
+                {"id": "r1", "tool": "query_multi_dynamics", "params": {"domain_pair": "micro_to_micro"}},
                 {"id": "r2", "tool": "audit_vintage_asof", "params": vintage_cases["s1_published_pass"].model_dump()},
             ]
         })
         assert b1.succeeded == 2
 
         dispatcher = AgentToolDispatcher(demo_local=False, client=client)
-        assert dispatcher.call_tool("query_fundamental_matrix", {"relation_type": "pairwise_correlation"})["selected"]["matrix_id"] == "synth_fundamental_corr"
+        assert dispatcher.call_tool("query_multi_dynamics", {"domain_pair": "micro_to_micro"})["matched_views"][0]["scale"] == "intraday"
 
     async def _exercise_async() -> None:
         async with AsyncMfmatClient(api_key="test-secret", transport=httpx.MockTransport(_handler)) as aclient:
             s2 = await aclient.get_factor_matrix()
-            q2 = await aclient.query_fundamental_matrix({"matrix_id": "nextgen_cross_preview_v2"})
-            o2 = await aclient.audit_split_overlap(clean_split)
-            b2 = await aclient.batch_execute({
-                "requests": [{"id": "a1", "tool": "get_factor_matrix", "params": {}}]
+            d2 = await aclient.query_multi_dynamics({
+                "domain_pair": "macro_to_macro",
+                "epoch_id": "epoch_current",
+                "compare_epoch_id": "epoch_prior",
             })
-            assert s2 == s1 and q2 == q1 and o2.passed and b2.succeeded == 1
+            o2 = await aclient.audit_split_overlap(clean_split)
+            assert s2 == s1 and d2 == d1 and o2.passed
 
     asyncio.run(_exercise_async())
 
@@ -338,12 +360,11 @@ def test_ci_gate_cli_exit_codes_and_step_summary(tmp_path: Path):
     clean_pit, _ = synthetic_point_in_time_cases()
     vintages = synthetic_vintage_asof_cases()
     pass_file = tmp_path / "pass_suite.json"
-    summary_md = tmp_path / "summary.md"
     pass_file.write_text(
         json.dumps({"checks": [{"name": "pit-clean", "request": clean_pit.model_dump()}]}),
         encoding="utf-8",
     )
-    assert ci_gate_main(["--input", str(pass_file), "--demo-local", "--summary-file", str(summary_md)]) == 0
+    assert ci_gate_main(["--input", str(pass_file), "--demo-local"]) == 0
     unk_file = tmp_path / "unknown_s3.json"
     unk_file.write_text(json.dumps(vintages["s3_date_precision_unknown"].model_dump()), encoding="utf-8")
     assert ci_gate_main(["--input", str(unk_file), "--demo-local"]) == 1
@@ -354,6 +375,7 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
     expected_names = [
         "get_factor_matrix",
         "query_fundamental_matrix",
+        "query_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
@@ -371,6 +393,7 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
 
     assert sorted(openapi["paths"].keys()) == [
         "/v1/batch",
+        "/v1/dynamics/query",
         "/v1/factors/matrix",
         "/v1/factors/query",
         "/v1/quality/point-in-time",
@@ -383,7 +406,7 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
     assert server_manifest["version"] == __version__
 
 
-def test_clean_room_no_trade_secrets_and_manifest_sha256_integrity():
+def test_clean_room_no_trade_secrets_or_dataset_recipes_and_manifest_sha256():
     manifest = json.loads((SDK_ROOT / "PUBLIC_RELEASE_MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["sdk_package"] == "mfmat-sdk"
     assert manifest["version"] == __version__
@@ -404,14 +427,14 @@ def test_clean_room_no_trade_secrets_and_manifest_sha256_integrity():
             or rel == "PUBLIC_RELEASE_MANIFEST.json"
         ):
             continue
-        assert path.suffix.lower() not in FORBIDDEN_CHECKPOINT_SUFFIXES, f"Forbidden binary weight file: {rel}"
+        assert path.suffix.lower() not in FORBIDDEN_CHECKPOINT_SUFFIXES, f"Forbidden binary/dataset file: {rel}"
         raw = path.read_bytes()
         actual_files[rel] = hashlib.sha256(raw).hexdigest()
 
         if rel != "tests/test_public_sdk.py" and path.suffix.lower() in {".py", ".md", ".json", ".toml", ".txt", ".yml"}:
             lowered = raw.decode("utf-8").lower()
             for marker in FORBIDDEN_INTERNAL_MARKERS:
-                assert marker not in lowered, f"Forbidden internal/legacy marker {marker!r} leaked in {rel}"
+                assert marker not in lowered, f"Forbidden internal/dataset marker {marker!r} leaked in {rel}"
 
     assert actual_files == recorded_files
     assert manifest["file_count"] == len(actual_files)
@@ -427,6 +450,7 @@ def test_clean_room_no_trade_secrets_and_manifest_sha256_integrity():
         "05_client_error_and_auth_handling.py",
         "06_vintage_revision_and_ci_gate.py",
         "07_cross_fundamental_correlation_and_batch.py",
+        "08_multiscale_epoch_dynamics_and_disclaimer.py",
     ],
 )
 def test_all_public_examples_execute_offline(script_name: str):

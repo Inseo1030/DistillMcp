@@ -16,6 +16,8 @@ from .schemas import (
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
+    MultiDynamicsQueryRequest,
+    MultiDynamicsQueryResponse,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -32,6 +34,7 @@ _IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
 ROUTES = {
     "get_factor_matrix": "/v1/factors/matrix",
     "query_fundamental_matrix": "/v1/factors/query",
+    "query_multi_dynamics": "/v1/dynamics/query",
     "audit_point_in_time": "/v1/quality/point-in-time",
     "audit_split_overlap": "/v1/quality/split-overlap",
     "audit_vintage_asof": "/v1/quality/vintage-asof",
@@ -123,6 +126,7 @@ def _extract_receipt(resp: httpx.Response) -> CallReceipt:
         tenant_tier=resp.headers.get("X-Tenant-Tier"),
         priority_lane=lane,
         preview_access=(resp.headers.get("X-Preview-Access", "").lower() == "enabled"),
+        ai_disclaimer=resp.headers.get("X-AI-Disclaimer"),
     )
 
 
@@ -156,7 +160,7 @@ def _parse_response(resp: httpx.Response) -> tuple[dict[str, Any], CallReceipt]:
 
 
 class MfmatClient:
-    """Synchronous MFMAT HTTP client supporting multi-matrix queries, batch calls, and priority receipts."""
+    """Synchronous MFMAT HTTP client supporting multi-scale dynamics, matrices, batch calls, and receipts."""
 
     def __init__(
         self,
@@ -224,6 +228,28 @@ class MfmatClient:
                 req.model_dump(exclude_none=True),
                 idempotency_key=idempotency_key,
             )
+        )
+
+    def query_multi_dynamics(
+        self,
+        request: MultiDynamicsQueryRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> MultiDynamicsQueryResponse:
+        req = (
+            MultiDynamicsQueryRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, MultiDynamicsQueryRequest)
+                else MultiDynamicsQueryRequest.model_validate(request)
+            )
+        )
+        payload = req.model_dump(exclude_none=True)
+        if "max_views" in payload and (request is None or (isinstance(request, dict) and "max_views" not in request)):
+            payload.pop("max_views", None)
+        return MultiDynamicsQueryResponse.model_validate(
+            self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
         )
 
     def audit_point_in_time(
@@ -348,6 +374,28 @@ class AsyncMfmatClient:
                 req.model_dump(exclude_none=True),
                 idempotency_key=idempotency_key,
             )
+        )
+
+    async def query_multi_dynamics(
+        self,
+        request: MultiDynamicsQueryRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> MultiDynamicsQueryResponse:
+        req = (
+            MultiDynamicsQueryRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, MultiDynamicsQueryRequest)
+                else MultiDynamicsQueryRequest.model_validate(request)
+            )
+        )
+        payload = req.model_dump(exclude_none=True)
+        if "max_views" in payload and (request is None or (isinstance(request, dict) and "max_views" not in request)):
+            payload.pop("max_views", None)
+        return MultiDynamicsQueryResponse.model_validate(
+            await self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
         )
 
     async def audit_point_in_time(

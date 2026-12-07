@@ -11,6 +11,8 @@ MAX_MS = 253_402_300_799_999  # Last millisecond in UTC year 9999.
 MAX_HORIZONS = 32
 MAX_FACTORS = 32
 MAX_MATRICES = 32
+MAX_DYNAMICS_VIEWS = 64
+MAX_RETURNED_VIEWS = 8
 MAX_BATCH_ITEMS = 16
 MAX_COUNT = 2**53 - 1
 MAX_VINTAGE = 2**31 - 1
@@ -20,11 +22,32 @@ MATRIX_ID_PATTERN = r"^[a-z0-9][a-z0-9_.-]{1,63}$"
 FACTOR_MATRIX_SCHEMA_VERSION = "mfmat.factor-matrix.v1"
 FUNDAMENTAL_MATRIX_SCHEMA_VERSION = "mfmat.fundamental-matrix.v1"
 MATRIX_CATALOG_SCHEMA_VERSION = "mfmat.matrix-catalog.v1"
+MULTI_DYNAMICS_SCHEMA_VERSION = "mfmat.multi-dynamics.v1"
+DYNAMICS_CATALOG_SCHEMA_VERSION = "mfmat.dynamics-catalog.v1"
+
+MANDATORY_AI_DISCLAIMER: dict[str, str] = {
+    "ai_fallibility": (
+        "AI 및 통계 모델 산출물은 근사 추정치로서 부정확하거나 오류·실수·지연을 포함할 수 있으며 정확한 지표가 아닙니다. "
+        "(AI and statistical model outputs are approximate estimates, can make mistakes or contain errors, and are not exact indicators.)"
+    ),
+    "non_advisory": (
+        "본 산출물은 투자자문·유사투자자문·종목추천·매매신호가 아닙니다. "
+        "(This output does not constitute investment advice, asset recommendations, or trading signals.)"
+    ),
+    "user_liability": (
+        "본 결과를 참조하여 행하는 모든 투자 및 의사결정의 손익과 법적·경제적 책임은 전적으로 사용자 본인에게 있습니다. "
+        "(All financial outcomes, risks, and legal liabilities from any investment or decision referencing this output rest 100% with the user.)"
+    ),
+    "data_policy": (
+        "세부 학습데이터 구성 및 전처리는 비공개 영업비밀이며, 일부 검증 시 공개 공공 통계를 일정 수준 참고하였습니다. "
+        "(Specific training datasets and preprocessing remain confidential; public-domain statistics were referenced only at a high level during validation.)"
+    ),
+}
 
 INDEX_MACROS: tuple[str, ...] = ("yield_change_index", "liquidity_index", "risk_index")
 INDEX_MICROS: tuple[str, ...] = ("flow_imbalance", "spread_bps", "realized_vol", "funding_rate")
-BLS_MACROS: tuple[str, ...] = ("total_nonfarm", "unemployment_rate")
-BLS_MICROS: tuple[str, ...] = (
+PUBLIC_REF_MACROS: tuple[str, ...] = ("total_nonfarm", "unemployment_rate")
+PUBLIC_REF_MICROS: tuple[str, ...] = (
     "construction_change",
     "manufacturing_change",
     "retail_trade_change",
@@ -34,7 +57,7 @@ BLS_MICROS: tuple[str, ...] = (
 SOURCE_SPECIFICATIONS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "synthetic": ("simulated_clock", INDEX_MACROS, INDEX_MICROS),
     "operator_panel": ("recorded_receipt", INDEX_MACROS, INDEX_MICROS),
-    "bls_first_release": ("archived_publication_time", BLS_MACROS, BLS_MICROS),
+    "bls_first_release": ("archived_publication_time", PUBLIC_REF_MACROS, PUBLIC_REF_MICROS),
 }
 
 BoundedMs = Annotated[StrictInt, Field(ge=0, le=MAX_MS)]
@@ -59,11 +82,27 @@ RelationType = Literal[
     "cross_fundamental_slope",
     "pairwise_correlation",
 ]
+DomainPair = Literal[
+    "macro_to_macro",
+    "micro_to_micro",
+    "macro_to_micro",
+    "micro_to_macro",
+    "cross_domain",
+]
+DynamicsType = Literal[
+    "directional_slope",
+    "pairwise_correlation",
+    "lead_lag_elasticity",
+    "dispersion_coupling",
+]
+DynamicsScale = Literal["intraday", "daily", "weekly", "monthly", "quarterly", "release_steps"]
+ContextRegime = Literal["baseline", "expansion", "tightening", "stress_volatility", "custom_regime"]
 ReleaseStage = Literal["ga", "preview"]
 PriorityLane = Literal["standard", "priority"]
 SingleToolName = Literal[
     "get_factor_matrix",
     "query_fundamental_matrix",
+    "query_multi_dynamics",
     "audit_point_in_time",
     "audit_split_overlap",
     "audit_vintage_asof",
@@ -77,7 +116,7 @@ class StrictModel(BaseModel):
 
 
 class CallReceipt(StrictModel):
-    """Audit and priority-lane receipt headers returned by an MFMAT server on 2xx completions."""
+    """Audit, priority-lane, and AI-disclaimer receipt headers returned by MFMAT servers."""
 
     request_sha256: Sha256Hex | None = None
     engine_version: str | None = None
@@ -87,6 +126,16 @@ class CallReceipt(StrictModel):
     tenant_tier: str | None = None
     priority_lane: PriorityLane | None = None
     preview_access: StrictBool = False
+    ai_disclaimer: str | None = None
+
+
+class DynamicsDisclaimer(StrictModel):
+    """Mandatory AI fallibility, non-exact-indicator, and 100% user-liability notice."""
+
+    ai_fallibility: str
+    non_advisory: str
+    user_liability: str
+    data_policy: str
 
 
 class FactorMatrixRequest(StrictModel):
@@ -274,7 +323,6 @@ class FundamentalMatrixView(StrictModel):
         return self
 
     def cell(self, horizon: int, row_factor: str, col_factor: str) -> float:
-        """Return signed entry `values[h][row_factor][col_factor]`."""
         try:
             h_idx = self.horizons.index(horizon)
             r_idx = self.row_factors.index(row_factor)
@@ -284,7 +332,6 @@ class FundamentalMatrixView(StrictModel):
         return float(self.values[h_idx][r_idx][c_idx])
 
     def horizon_table(self, horizon: int) -> dict[str, dict[str, str]]:
-        """Return `{row_factor: {col_factor: '+0.4200'}}` with explicit `+`/`-` sign formatting."""
         try:
             h_idx = self.horizons.index(horizon)
         except ValueError as exc:
@@ -299,8 +346,6 @@ class FundamentalMatrixView(StrictModel):
 
 
 class FundamentalMatrixSummary(StrictModel):
-    """Catalog metadata entry describing an available GA or upcoming preview matrix."""
-
     matrix_id: MatrixId
     release_stage: ReleaseStage
     relation_type: RelationType
@@ -313,8 +358,6 @@ class FundamentalMatrixSummary(StrictModel):
 
 
 class FundamentalMatrixQueryRequest(StrictModel):
-    """Input contract for `query_fundamental_matrix` / `POST /v1/factors/query`."""
-
     matrix_id: MatrixId | None = None
     relation_type: RelationType | None = None
     horizons: list[PositiveCount] | None = Field(default=None, min_length=1, max_length=MAX_HORIZONS)
@@ -323,10 +366,121 @@ class FundamentalMatrixQueryRequest(StrictModel):
 
 
 class FundamentalMatrixQueryResponse(StrictModel):
-    """Selected (optionally sliced) fundamental matrix view plus catalog availability summary."""
-
     selected: FundamentalMatrixView
     available_matrices: list[FundamentalMatrixSummary] = Field(..., min_length=1, max_length=MAX_MATRICES)
+
+
+class EpochContrastView(StrictModel):
+    """Epoch-vs-epoch (`시점 대비 시점`) shift `delta_values = current - baseline`."""
+
+    baseline_view_id: MatrixId
+    baseline_epoch_id: MatrixId
+    baseline_as_of_ms: BoundedMs
+    baseline_values: list[list[list[StrictFloat | StrictInt]]] = Field(..., min_length=1, max_length=MAX_HORIZONS)
+    delta_values: list[list[list[StrictFloat | StrictInt]]] = Field(..., min_length=1, max_length=MAX_HORIZONS)
+    max_abs_delta: Annotated[StrictFloat | StrictInt, Field(ge=0)]
+
+
+class MultiDynamicsView(StrictModel):
+    """Quantized multi-scale, multi-context, domain-agnostic dynamics cube (`mfmat.multi-dynamics.v1`)."""
+
+    schema_version: Literal["mfmat.multi-dynamics.v1"] = MULTI_DYNAMICS_SCHEMA_VERSION
+    view_id: MatrixId
+    release_stage: ReleaseStage
+    domain_pair: DomainPair
+    dynamics_type: DynamicsType
+    scale: DynamicsScale
+    context_regime: ContextRegime
+    epoch_id: MatrixId
+    as_of_ms: BoundedMs
+    quantization_decimals: Literal[4] = 4
+    data_disclosure: str = Field(..., min_length=1, max_length=128)
+    attestation_id: Sha256Hex
+    horizons: list[PositiveCount] = Field(..., min_length=1, max_length=MAX_HORIZONS)
+    target_factors: list[SeriesKey] = Field(..., min_length=1, max_length=MAX_FACTORS)
+    driver_factors: list[SeriesKey] = Field(..., min_length=1, max_length=MAX_FACTORS)
+    driver_status: list[MicroStatus] = Field(..., min_length=1, max_length=MAX_FACTORS)
+    values: list[list[list[StrictFloat | StrictInt]]] = Field(..., min_length=1, max_length=MAX_HORIZONS)
+    epoch_contrast: EpochContrastView | None = None
+
+    @model_validator(mode="after")
+    def _validate_dynamics_contract(self) -> MultiDynamicsView:
+        if self.horizons != sorted(set(self.horizons)):
+            raise ValueError("horizons must be strictly increasing positive integers")
+        if len(set(self.target_factors)) != len(self.target_factors) or len(set(self.driver_factors)) != len(self.driver_factors):
+            raise ValueError("target_factors and driver_factors must not contain duplicates")
+        if len(self.driver_status) != len(self.driver_factors):
+            raise ValueError("driver_status length must match driver_factors")
+
+        n_h = len(self.horizons)
+        n_t = len(self.target_factors)
+        n_d = len(self.driver_factors)
+        if len(self.values) != n_h:
+            raise ValueError("values outer dimension must match horizons")
+        for mat in self.values:
+            if len(mat) != n_t or any(len(row) != n_d for row in mat):
+                raise ValueError("values matrix shape must match target_factors x driver_factors")
+            for row in mat:
+                for val in row:
+                    num = float(val)
+                    if not math.isfinite(num):
+                        raise ValueError("non-finite value prohibited")
+                    if self.dynamics_type == "pairwise_correlation" and not (-1.0 - 1e-9 <= num <= 1.0 + 1e-9):
+                        raise ValueError("pairwise_correlation entries must lie in [-1, +1]")
+        if self.epoch_contrast is not None:
+            if len(self.epoch_contrast.delta_values) != n_h or len(self.epoch_contrast.baseline_values) != n_h:
+                raise ValueError("epoch_contrast shape mismatch")
+        return self
+
+    def cell(self, horizon: int, target_factor: str, driver_factor: str) -> float:
+        h_idx = self.horizons.index(horizon)
+        t_idx = self.target_factors.index(target_factor)
+        d_idx = self.driver_factors.index(driver_factor)
+        return float(self.values[h_idx][t_idx][d_idx])
+
+    def delta_cell(self, horizon: int, target_factor: str, driver_factor: str) -> float:
+        if self.epoch_contrast is None:
+            raise ValueError("No epoch_contrast present; pass compare_epoch_id in query")
+        h_idx = self.horizons.index(horizon)
+        t_idx = self.target_factors.index(target_factor)
+        d_idx = self.driver_factors.index(driver_factor)
+        return float(self.epoch_contrast.delta_values[h_idx][t_idx][d_idx])
+
+
+class MultiDynamicsIndexItem(StrictModel):
+    view_id: MatrixId
+    release_stage: ReleaseStage
+    domain_pair: DomainPair
+    dynamics_type: DynamicsType
+    scale: DynamicsScale
+    context_regime: ContextRegime
+    epoch_id: MatrixId
+    as_of_ms: BoundedMs
+    accessible: StrictBool
+
+
+class MultiDynamicsQueryRequest(StrictModel):
+    """Universal query contract for `query_multi_dynamics` / `POST /v1/dynamics/query`."""
+
+    view_id: MatrixId | None = None
+    domain_pair: DomainPair | None = None
+    dynamics_type: DynamicsType | None = None
+    scales: list[DynamicsScale] | None = Field(default=None, min_length=1, max_length=6)
+    context_regime: ContextRegime | None = None
+    epoch_id: MatrixId | None = None
+    compare_epoch_id: MatrixId | None = None
+    horizons: list[PositiveCount] | None = Field(default=None, min_length=1, max_length=MAX_HORIZONS)
+    target_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+    driver_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+    max_views: Annotated[StrictInt, Field(ge=1, le=MAX_RETURNED_VIEWS)] = 4
+
+
+class MultiDynamicsQueryResponse(StrictModel):
+    """Multi-scale / epoch-contrast response paired with mandatory AI fallibility & user-liability disclaimer."""
+
+    matched_views: list[MultiDynamicsView] = Field(..., min_length=1, max_length=MAX_RETURNED_VIEWS)
+    catalog_index: list[MultiDynamicsIndexItem] = Field(..., min_length=1, max_length=MAX_DYNAMICS_VIEWS)
+    disclaimer: DynamicsDisclaimer
 
 
 class PointInTimeRow(StrictModel):
@@ -411,16 +565,12 @@ class VintageAsOfAuditReport(StrictModel):
 
 
 class BatchItemRequest(StrictModel):
-    """One sub-request inside `batch_execute` / `POST /v1/batch`."""
-
     id: SeriesKey
     tool: SingleToolName
     params: dict[str, Any] = Field(default_factory=dict)
 
 
 class BatchExecuteRequest(StrictModel):
-    """Multi-request batch payload (`1..16` items) for `batch_execute` / `POST /v1/batch`."""
-
     requests: list[BatchItemRequest] = Field(..., min_length=1, max_length=MAX_BATCH_ITEMS)
 
     @model_validator(mode="after")
@@ -432,8 +582,6 @@ class BatchExecuteRequest(StrictModel):
 
 
 class BatchItemResult(StrictModel):
-    """Per-item outcome returned by `batch_execute`."""
-
     id: SeriesKey
     tool: SingleToolName
     ok: StrictBool
@@ -443,8 +591,6 @@ class BatchItemResult(StrictModel):
 
 
 class BatchExecuteResponse(StrictModel):
-    """Aggregated response for `batch_execute` / `POST /v1/batch`."""
-
     total: PositiveCount
     succeeded: BoundedCount
     failed: BoundedCount

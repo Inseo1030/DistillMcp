@@ -1,19 +1,24 @@
 # MFMAT (Multi-Fundamental Matrix)
 
-> Apache-2.0 Python SDK, CI/CD leakage gate, schemas, and MCP stdio bridge (`mfmat-sdk` v0.4.0) for querying micro<->macro, cross-fundamental slope, and pairwise correlation matrices (`[-1, +1]`), executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
+> Apache-2.0 Python SDK, CI/CD leakage gate, schemas, and MCP stdio bridge (`mfmat-sdk` v0.5.0) for querying multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`compare_epoch_id`) fundamental dynamics, executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
 
-## Key Capabilities & Boundaries
-- `get_factor_matrix` (`POST /v1/factors/matrix`): Returns `mfmat.factor-matrix.v1` `micro -> macro` standardized slopes.
-- `query_fundamental_matrix` (`POST /v1/factors/query`): Queries `mfmat.fundamental-matrix.v1` across `micro_to_macro_slope`, `macro_to_micro_slope`, `cross_fundamental_slope`, and `pairwise_correlation` (`[-1, +1]`) with row/column/horizon slicing and `release_stage="preview"` early-access gating.
-- `audit_point_in_time`, `audit_split_overlap`, `audit_vintage_asof`: Deterministic non-personal UTC millisecond timestamp & vintage revision hygiene checks.
-- `batch_execute` (`POST /v1/batch`): Executes 1 to 16 matrix queries or audits in a single call with per-item isolation and multi-token priority lane headers (`X-Priority-Lane`, `X-Tenant-Tier`, `X-Preview-Access`).
-- Non-advisory statistical & data-hygiene utility: zero investment advice, zero portfolio weights, zero order routing, zero third-party data resale, and zero caller row retention.
+## Mandatory AI Fallibility & User Liability Notice
+- AI and statistical outputs are approximate reference estimates that **can make mistakes, may contain errors, and are NOT exact economic or financial indicators**.
+- Not investment advice or trading signals: **100% of all investment, trading, and decision-making risks and liabilities rest solely with the user.**
+- Internal training dataset compositions and model architectures are confidential trade secrets (public-domain macroeconomic statistics were referenced only at a high level during offline validation; all public fixtures are 100% synthetic).
+
+## 7 Canonical Tools
+- `query_multi_dynamics` (`POST /v1/dynamics/query`): Multi-scale, multi-context, domain-agnostic (`macro_to_macro`, `micro_to_micro`, etc.) & epoch-vs-epoch (`delta_values`) dynamics + mandatory `disclaimer`.
+- `query_fundamental_matrix` (`POST /v1/factors/query`): Cross-fundamental slopes & `[-1, +1]` correlations with axis slicing.
+- `get_factor_matrix` (`POST /v1/factors/matrix`): Baseline `mfmat.factor-matrix.v1` snapshot.
+- `audit_point_in_time`, `audit_split_overlap`, `audit_vintage_asof`: Non-personal UTC millisecond timestamp & vintage hygiene audits.
+- `batch_execute` (`POST /v1/batch`): 1 to 16 queries/audits in one call.
 
 ## Entrypoints & Machine-Readable Schemas
 - [Repository Overview (README.md)](README.md)
 - [R&D Sponsorship & Early-Access Priority Program (SPONSORSHIP.md)](SPONSORSHIP.md)
 - [Commercial & Staged Rollout Overview (COMMERCIAL_OVERVIEW.md)](COMMERCIAL_OVERVIEW.md)
-- [Legal & Regulatory Compliance Charter (COMPLIANCE.md)](COMPLIANCE.md)
+- [Legal, AI-Fallibility & Data-Confidentiality Charter (COMPLIANCE.md)](COMPLIANCE.md)
 - [Commercial & OSS Terms Summary (TERMS_SUMMARY.md)](TERMS_SUMMARY.md)
 - [Brand & Accessibility Guidelines (assets/brand/BRAND_GUIDELINES.md)](assets/brand/BRAND_GUIDELINES.md)
 - [GitHub Composite Action (action.yml)](action.yml)

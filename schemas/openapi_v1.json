@@ -3,7 +3,6 @@
     "schemas": {
       "BatchExecuteRequest": {
         "additionalProperties": false,
-        "description": "Multi-request batch payload (`1..16` items) for `batch_execute` / `POST /v1/batch`.",
         "properties": {
           "requests": {
             "items": {
@@ -23,7 +22,6 @@
       },
       "BatchExecuteResponse": {
         "additionalProperties": false,
-        "description": "Aggregated response for `batch_execute` / `POST /v1/batch`.",
         "properties": {
           "failed": {
             "maximum": 9007199254740991,
@@ -64,7 +62,6 @@
       },
       "BatchItemRequest": {
         "additionalProperties": false,
-        "description": "One sub-request inside `batch_execute` / `POST /v1/batch`.",
         "properties": {
           "id": {
             "maxLength": 64,
@@ -82,6 +79,7 @@
             "enum": [
               "get_factor_matrix",
               "query_fundamental_matrix",
+              "query_multi_dynamics",
               "audit_point_in_time",
               "audit_split_overlap",
               "audit_vintage_asof"
@@ -99,7 +97,6 @@
       },
       "BatchItemResult": {
         "additionalProperties": false,
-        "description": "Per-item outcome returned by `batch_execute`.",
         "properties": {
           "error": {
             "anyOf": [
@@ -145,6 +142,7 @@
             "enum": [
               "get_factor_matrix",
               "query_fundamental_matrix",
+              "query_multi_dynamics",
               "audit_point_in_time",
               "audit_split_overlap",
               "audit_vintage_asof"
@@ -160,6 +158,128 @@
           "status"
         ],
         "title": "BatchItemResult",
+        "type": "object"
+      },
+      "DynamicsDisclaimer": {
+        "additionalProperties": false,
+        "description": "Mandatory AI fallibility, non-exact-indicator, and 100% user-liability notice.",
+        "properties": {
+          "ai_fallibility": {
+            "title": "Ai Fallibility",
+            "type": "string"
+          },
+          "data_policy": {
+            "title": "Data Policy",
+            "type": "string"
+          },
+          "non_advisory": {
+            "title": "Non Advisory",
+            "type": "string"
+          },
+          "user_liability": {
+            "title": "User Liability",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ai_fallibility",
+          "non_advisory",
+          "user_liability",
+          "data_policy"
+        ],
+        "title": "DynamicsDisclaimer",
+        "type": "object"
+      },
+      "EpochContrastView": {
+        "additionalProperties": false,
+        "description": "Epoch-vs-epoch (`\uc2dc\uc810 \ub300\ube44 \uc2dc\uc810`) shift `delta_values = current - baseline`.",
+        "properties": {
+          "baseline_as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Baseline As Of Ms",
+            "type": "integer"
+          },
+          "baseline_epoch_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Baseline Epoch Id",
+            "type": "string"
+          },
+          "baseline_values": {
+            "items": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Baseline Values",
+            "type": "array"
+          },
+          "baseline_view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Baseline View Id",
+            "type": "string"
+          },
+          "delta_values": {
+            "items": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Delta Values",
+            "type": "array"
+          },
+          "max_abs_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "ge": 0,
+            "title": "Max Abs Delta"
+          }
+        },
+        "required": [
+          "baseline_view_id",
+          "baseline_epoch_id",
+          "baseline_as_of_ms",
+          "baseline_values",
+          "delta_values",
+          "max_abs_delta"
+        ],
+        "title": "EpochContrastView",
         "type": "object"
       },
       "ErrorResponse": {
@@ -380,7 +500,6 @@
       },
       "FundamentalMatrixQueryRequest": {
         "additionalProperties": false,
-        "description": "Input contract for `query_fundamental_matrix` / `POST /v1/factors/query`.",
         "properties": {
           "col_factors": {
             "anyOf": [
@@ -480,7 +599,6 @@
       },
       "FundamentalMatrixQueryResponse": {
         "additionalProperties": false,
-        "description": "Selected (optionally sliced) fundamental matrix view plus catalog availability summary.",
         "properties": {
           "available_matrices": {
             "items": {
@@ -504,7 +622,6 @@
       },
       "FundamentalMatrixSummary": {
         "additionalProperties": false,
-        "description": "Catalog metadata entry describing an available GA or upcoming preview matrix.",
         "properties": {
           "accessible": {
             "title": "Accessible",
@@ -805,6 +922,536 @@
           "values"
         ],
         "title": "FundamentalMatrixView",
+        "type": "object"
+      },
+      "MultiDynamicsIndexItem": {
+        "additionalProperties": false,
+        "properties": {
+          "accessible": {
+            "title": "Accessible",
+            "type": "boolean"
+          },
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "context_regime": {
+            "enum": [
+              "baseline",
+              "expansion",
+              "tightening",
+              "stress_volatility",
+              "custom_regime"
+            ],
+            "title": "Context Regime",
+            "type": "string"
+          },
+          "domain_pair": {
+            "enum": [
+              "macro_to_macro",
+              "micro_to_micro",
+              "macro_to_micro",
+              "micro_to_macro",
+              "cross_domain"
+            ],
+            "title": "Domain Pair",
+            "type": "string"
+          },
+          "dynamics_type": {
+            "enum": [
+              "directional_slope",
+              "pairwise_correlation",
+              "lead_lag_elasticity",
+              "dispersion_coupling"
+            ],
+            "title": "Dynamics Type",
+            "type": "string"
+          },
+          "epoch_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Epoch Id",
+            "type": "string"
+          },
+          "release_stage": {
+            "enum": [
+              "ga",
+              "preview"
+            ],
+            "title": "Release Stage",
+            "type": "string"
+          },
+          "scale": {
+            "enum": [
+              "intraday",
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "release_steps"
+            ],
+            "title": "Scale",
+            "type": "string"
+          },
+          "view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view_id",
+          "release_stage",
+          "domain_pair",
+          "dynamics_type",
+          "scale",
+          "context_regime",
+          "epoch_id",
+          "as_of_ms",
+          "accessible"
+        ],
+        "title": "MultiDynamicsIndexItem",
+        "type": "object"
+      },
+      "MultiDynamicsQueryRequest": {
+        "additionalProperties": false,
+        "description": "Universal query contract for `query_multi_dynamics` / `POST /v1/dynamics/query`.",
+        "properties": {
+          "compare_epoch_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Compare Epoch Id"
+          },
+          "context_regime": {
+            "anyOf": [
+              {
+                "enum": [
+                  "baseline",
+                  "expansion",
+                  "tightening",
+                  "stress_volatility",
+                  "custom_regime"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Regime"
+          },
+          "domain_pair": {
+            "anyOf": [
+              {
+                "enum": [
+                  "macro_to_macro",
+                  "micro_to_micro",
+                  "macro_to_micro",
+                  "micro_to_macro",
+                  "cross_domain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Domain Pair"
+          },
+          "driver_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Driver Factors"
+          },
+          "dynamics_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "directional_slope",
+                  "pairwise_correlation",
+                  "lead_lag_elasticity",
+                  "dispersion_coupling"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dynamics Type"
+          },
+          "epoch_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Epoch Id"
+          },
+          "horizons": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Horizons"
+          },
+          "max_views": {
+            "default": 4,
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Max Views",
+            "type": "integer"
+          },
+          "scales": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "intraday",
+                    "daily",
+                    "weekly",
+                    "monthly",
+                    "quarterly",
+                    "release_steps"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scales"
+          },
+          "target_factors": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Factors"
+          },
+          "view_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "View Id"
+          }
+        },
+        "title": "MultiDynamicsQueryRequest",
+        "type": "object"
+      },
+      "MultiDynamicsQueryResponse": {
+        "additionalProperties": false,
+        "description": "Multi-scale / epoch-contrast response paired with mandatory AI fallibility & user-liability disclaimer.",
+        "properties": {
+          "catalog_index": {
+            "items": {
+              "$ref": "#/components/schemas/MultiDynamicsIndexItem"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Catalog Index",
+            "type": "array"
+          },
+          "disclaimer": {
+            "$ref": "#/components/schemas/DynamicsDisclaimer"
+          },
+          "matched_views": {
+            "items": {
+              "$ref": "#/components/schemas/MultiDynamicsView"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Matched Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matched_views",
+          "catalog_index",
+          "disclaimer"
+        ],
+        "title": "MultiDynamicsQueryResponse",
+        "type": "object"
+      },
+      "MultiDynamicsView": {
+        "additionalProperties": false,
+        "description": "Quantized multi-scale, multi-context, domain-agnostic dynamics cube (`mfmat.multi-dynamics.v1`).",
+        "properties": {
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "attestation_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Attestation Id",
+            "type": "string"
+          },
+          "context_regime": {
+            "enum": [
+              "baseline",
+              "expansion",
+              "tightening",
+              "stress_volatility",
+              "custom_regime"
+            ],
+            "title": "Context Regime",
+            "type": "string"
+          },
+          "data_disclosure": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Data Disclosure",
+            "type": "string"
+          },
+          "domain_pair": {
+            "enum": [
+              "macro_to_macro",
+              "micro_to_micro",
+              "macro_to_micro",
+              "micro_to_macro",
+              "cross_domain"
+            ],
+            "title": "Domain Pair",
+            "type": "string"
+          },
+          "driver_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Driver Factors",
+            "type": "array"
+          },
+          "driver_status": {
+            "items": {
+              "enum": [
+                "observed",
+                "stale",
+                "missing"
+              ],
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Driver Status",
+            "type": "array"
+          },
+          "dynamics_type": {
+            "enum": [
+              "directional_slope",
+              "pairwise_correlation",
+              "lead_lag_elasticity",
+              "dispersion_coupling"
+            ],
+            "title": "Dynamics Type",
+            "type": "string"
+          },
+          "epoch_contrast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochContrastView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "epoch_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Epoch Id",
+            "type": "string"
+          },
+          "horizons": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Horizons",
+            "type": "array"
+          },
+          "quantization_decimals": {
+            "const": 4,
+            "default": 4,
+            "title": "Quantization Decimals",
+            "type": "integer"
+          },
+          "release_stage": {
+            "enum": [
+              "ga",
+              "preview"
+            ],
+            "title": "Release Stage",
+            "type": "string"
+          },
+          "scale": {
+            "enum": [
+              "intraday",
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "release_steps"
+            ],
+            "title": "Scale",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "mfmat.multi-dynamics.v1",
+            "default": "mfmat.multi-dynamics.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "target_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Target Factors",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          },
+          "view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view_id",
+          "release_stage",
+          "domain_pair",
+          "dynamics_type",
+          "scale",
+          "context_regime",
+          "epoch_id",
+          "as_of_ms",
+          "data_disclosure",
+          "attestation_id",
+          "horizons",
+          "target_factors",
+          "driver_factors",
+          "driver_status",
+          "values"
+        ],
+        "title": "MultiDynamicsView",
         "type": "object"
       },
       "PointInTimeAuditReport": {
@@ -1251,13 +1898,13 @@
     }
   },
   "info": {
-    "description": "Non-advisory multi-fundamental slope & correlation snapshots, multi-request batching, and deterministic point-in-time / vintage timing audits.",
+    "description": "Approximate non-advisory multi-scale, multi-context & epoch-contrast fundamental dynamics, correlation matrices, multi-request batching, and point-in-time / vintage timing audits. AI/statistical outputs may contain errors and are not exact indicators; all investment risks rest 100% with the user.",
     "license": {
       "name": "Apache-2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0"
     },
     "title": "MFMAT (Multi-Fundamental Matrix) REST API",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1266,7 +1913,7 @@
         "operationId": "batch_execute",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -1297,6 +1944,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"
@@ -1408,7 +2060,162 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Execute 1..16 matrix queries or audits in one batched request"
+        "summary": "Execute 1..16 dynamics/matrix queries or audits in one batched request"
+      }
+    },
+    "/v1/dynamics/query": {
+      "post": {
+        "operationId": "query_multi_dynamics",
+        "parameters": [
+          {
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultiDynamicsQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiDynamicsQueryResponse"
+                }
+              }
+            },
+            "description": "Deterministic response",
+            "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Engine-Version": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Idempotent-Replay": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Quota-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan capability or preview model access not enabled"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Idempotency-Key reused with mismatched payload"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Out-of-contract payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate, priority queue, or quota limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service or snapshot unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Query multi-scale, multi-context, domain-agnostic & epoch-contrast dynamics"
       }
     },
     "/v1/factors/matrix": {
@@ -1416,7 +2223,7 @@
         "operationId": "get_factor_matrix",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -1447,6 +2254,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"
@@ -1558,7 +2370,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Read default micro->macro slope snapshot"
+        "summary": "Read baseline factor slope snapshot"
       }
     },
     "/v1/factors/query": {
@@ -1566,7 +2378,7 @@
         "operationId": "query_fundamental_matrix",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -1597,6 +2409,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"
@@ -1716,7 +2533,7 @@
         "operationId": "audit_point_in_time",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -1747,6 +2564,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"
@@ -1866,7 +2688,7 @@
         "operationId": "audit_split_overlap",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -1897,6 +2719,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"
@@ -2016,7 +2843,7 @@
         "operationId": "audit_vintage_asof",
         "parameters": [
           {
-            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`). Same key + same body replays cached result at zero quota cost; mismatched body returns HTTP 409.",
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -2047,6 +2874,11 @@
             },
             "description": "Deterministic response",
             "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "X-Engine-Version": {
                 "schema": {
                   "type": "string"

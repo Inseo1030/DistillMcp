@@ -11,8 +11,8 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Non-advisory Multi-Fundamental Matrix slope & correlation snapshots, multi-request batching, and deterministic point-in-time, vintage-revision, and chronological split hygiene audits.",
-  "legalClassification": "non-advisory-statistical-and-timing-utility",
+  "description": "Non-advisory Multi-Fundamental Matrix multi-scale & epoch-contrast dynamics, correlation snapshots, multi-request batching, and deterministic point-in-time / vintage timing audits. Approximate AI/statistical estimates only \u2014 not exact indicators or investment advice.",
+  "legalClassification": "non-advisory-approximate-statistical-and-timing-utility",
   "name": "MFMAT",
   "provider": {
     "organization": "Inseo1030",
@@ -21,14 +21,19 @@
   "schemaVersion": "a2a-agent-card/v1",
   "skills": [
     {
-      "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). weights[h][m][f] gives the signed slope for standardized micro input f in the standardized forward change of macro series m after h release steps. Statistical model output only; never interpret as causal effect or portfolio weight.",
+      "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). Approximate AI/statistical model output only \u2014 can contain errors, is not an exact indicator, and is never investment advice; all investment risks rest with the user.",
       "id": "get_factor_matrix",
       "name": "MFMAT Multi-Fundamental Weight Matrix"
     },
     {
-      "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro slopes, macro->micro slopes, cross-fundamental slopes, and pairwise correlation matrices [-1, +1] with optional row/column/horizon slicing. Preview-stage models require early-access sponsor or design-partner access.",
+      "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro, macro->micro, cross-fundamental slopes, and pairwise correlations [-1, +1]. Approximate AI/statistical estimate; can make mistakes and is not investment advice.",
       "id": "query_fundamental_matrix",
       "name": "Multi-Fundamental Slope & Correlation Query"
+    },
+    {
+      "description": "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only \u2014 may contain errors, not an exact indicator; all investment responsibility rests with the user.",
+      "id": "query_multi_dynamics",
+      "name": "Multi-Scale & Epoch-Contrast Fundamental Dynamics"
     },
     {
       "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
@@ -46,10 +51,10 @@
       "name": "Vintage & Revision As-Of Audit"
     },
     {
-      "description": "Execute 1 to 16 MFMAT matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
+      "description": "Execute 1 to 16 MFMAT dynamics/matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
       "id": "batch_execute",
       "name": "MFMAT Multi-Request Batch Execution"
     }
   ],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

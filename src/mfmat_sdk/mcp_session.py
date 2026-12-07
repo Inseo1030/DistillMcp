@@ -28,6 +28,8 @@ from .schemas import (
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
+    MultiDynamicsQueryRequest,
+    MultiDynamicsQueryResponse,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
     SplitOverlapAuditReport,
@@ -42,6 +44,7 @@ from .synthetic import (
     evaluate_split_overlap_local,
     evaluate_vintage_asof_local,
     query_fundamental_matrix_local,
+    query_multi_dynamics_local,
     synthetic_factor_matrix_snapshot,
 )
 
@@ -60,15 +63,14 @@ def _read_only_annotations(title: str) -> dict[str, Any]:
 
 
 def mcp_tool_definitions() -> list[dict[str, Any]]:
-    """Return the 6 canonical MFMAT MCP tool descriptors with input/output schemas."""
+    """Return the 7 canonical MFMAT MCP tool descriptors with input/output schemas."""
     return [
         {
             "name": "get_factor_matrix",
             "description": (
                 "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). "
-                "weights[h][m][f] gives the signed slope for standardized micro input f in the "
-                "standardized forward change of macro series m after h release steps. "
-                "Statistical model output only; never interpret as causal effect or portfolio weight."
+                "Approximate AI/statistical model output only — can contain errors, is not an exact "
+                "indicator, and is never investment advice; all investment risks rest with the user."
             ),
             "annotations": _read_only_annotations("MFMAT Multi-Fundamental Weight Matrix"),
             "inputSchema": FactorMatrixRequest.model_json_schema(),
@@ -78,13 +80,25 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
             "name": "query_fundamental_matrix",
             "description": (
                 "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across "
-                "micro->macro slopes, macro->micro slopes, cross-fundamental slopes, and pairwise "
-                "correlation matrices [-1, +1] with optional row/column/horizon slicing. "
-                "Preview-stage models require early-access sponsor or design-partner access."
+                "micro->macro, macro->micro, cross-fundamental slopes, and pairwise correlations [-1, +1]. "
+                "Approximate AI/statistical estimate; can make mistakes and is not investment advice."
             ),
             "annotations": _read_only_annotations("Multi-Fundamental Slope & Correlation Query"),
             "inputSchema": FundamentalMatrixQueryRequest.model_json_schema(),
             "outputSchema": FundamentalMatrixQueryResponse.model_json_schema(),
+        },
+        {
+            "name": "query_multi_dynamics",
+            "description": (
+                "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, "
+                "`expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, "
+                "`micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and "
+                "epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only — "
+                "may contain errors, not an exact indicator; all investment responsibility rests with the user."
+            ),
+            "annotations": _read_only_annotations("Multi-Scale & Epoch-Contrast Fundamental Dynamics"),
+            "inputSchema": MultiDynamicsQueryRequest.model_json_schema(),
+            "outputSchema": MultiDynamicsQueryResponse.model_json_schema(),
         },
         {
             "name": "audit_point_in_time",
@@ -121,8 +135,8 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
         {
             "name": "batch_execute",
             "description": (
-                "Execute 1 to 16 MFMAT matrix queries or temporal quality audits in a single batched call "
-                "with isolated per-item status and results."
+                "Execute 1 to 16 MFMAT dynamics/matrix queries or temporal quality audits in a single "
+                "batched call with isolated per-item status and results."
             ),
             "annotations": _read_only_annotations("MFMAT Multi-Request Batch Execution"),
             "inputSchema": BatchExecuteRequest.model_json_schema(),
@@ -135,8 +149,6 @@ TOOL_NAMES = frozenset(t["name"] for t in mcp_tool_definitions())
 
 
 class _RollingCallLimit:
-    """Bounded 120 calls per rolling 60-second window per stdio session."""
-
     def __init__(self, max_calls: int = 120, window_s: float = 60.0) -> None:
         self._max_calls = max_calls
         self._window_s = window_s
@@ -321,6 +333,8 @@ class MfmatMcpSession:
             return self.snapshot.model_dump()
         if name == "query_fundamental_matrix":
             return query_fundamental_matrix_local(args, allow_preview=self.allow_preview).model_dump()
+        if name == "query_multi_dynamics":
+            return query_multi_dynamics_local(args, allow_preview=self.allow_preview).model_dump()
         if name == "audit_point_in_time":
             return evaluate_point_in_time_local(args).model_dump()
         if name == "audit_split_overlap":
@@ -360,6 +374,8 @@ class MfmatMcpSession:
             return self.client.get_factor_matrix(args).model_dump()
         if name == "query_fundamental_matrix":
             return self.client.query_fundamental_matrix(args).model_dump()
+        if name == "query_multi_dynamics":
+            return self.client.query_multi_dynamics(args).model_dump()
         if name == "audit_point_in_time":
             return self.client.audit_point_in_time(args).model_dump()
         if name == "audit_split_overlap":
@@ -372,8 +388,6 @@ class MfmatMcpSession:
 
 
 class LocalDemoMcpServer:
-    """Stateless convenience facade for single-call local MCP tests and previews."""
-
     @staticmethod
     def handle_rpc(
         rpc: dict[str, Any],
@@ -396,7 +410,6 @@ def serve_stdio(
     *,
     session: MfmatMcpSession,
 ) -> None:
-    """Serve newline-delimited JSON-RPC 2.0 frames with strict 128 KiB line bounds."""
     while True:
         line = incoming.readline(MAX_STDIO_BYTES + 2)
         if not line:
