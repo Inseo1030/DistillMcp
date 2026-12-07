@@ -36,6 +36,11 @@
       "name": "Multi-Scale & Epoch-Contrast Fundamental Dynamics"
     },
     {
+      "description": "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics or correlation views with attestation evidence IDs, stale/missing exclusions, optional earlier-view contrast, and mandatory non-advisory disclaimers.",
+      "id": "explain_multi_dynamics",
+      "name": "Grounded Multi-Scale Dynamics Explanation"
+    },
+    {
       "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
       "id": "audit_point_in_time",
       "name": "Point-in-Time Visibility Audit"
@@ -56,5 +61,5 @@
       "name": "MFMAT Multi-Request Batch Execution"
     }
   ],
-  "version": "0.5.0"
+  "version": "0.6.0"
 }

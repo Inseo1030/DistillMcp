@@ -1,18 +1,20 @@
 # MFMAT (Multi-Fundamental Matrix)
 
-> Apache-2.0 Python SDK, CI/CD leakage gate, schemas, and MCP stdio bridge (`mfmat-sdk` v0.5.0) for querying multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`compare_epoch_id`) fundamental dynamics, executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
+> Apache-2.0 Python SDK, CI/CD leakage gate, non-advisory agent harness (`mfmat-harness`), schemas, and MCP stdio bridge (`mfmat-sdk` v0.6.0) for querying multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`compare_epoch_id`) fundamental dynamics, generating grounded attestation-linked explanations, executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
 
 ## Mandatory AI Fallibility & User Liability Notice
 - AI and statistical outputs are approximate reference estimates that **can make mistakes, may contain errors, and are NOT exact economic or financial indicators**.
 - Not investment advice or trading signals: **100% of all investment, trading, and decision-making risks and liabilities rest solely with the user.**
 - Internal training dataset compositions and model architectures are confidential trade secrets (public-domain macroeconomic statistics were referenced only at a high level during offline validation; all public fixtures are 100% synthetic).
 
-## 7 Canonical Tools
+## 8 Canonical Tools & Operational Endpoints
 - `query_multi_dynamics` (`POST /v1/dynamics/query`): Multi-scale, multi-context, domain-agnostic (`macro_to_macro`, `micro_to_micro`, etc.) & epoch-vs-epoch (`delta_values`) dynamics + mandatory `disclaimer`.
+- `explain_multi_dynamics` (`POST /v1/dynamics/explain`): Grounded attestation-linked bilingual explanation with stale/missing driver exclusions, epoch shifts, and mandatory `disclaimer`.
 - `query_fundamental_matrix` (`POST /v1/factors/query`): Cross-fundamental slopes & `[-1, +1]` correlations with axis slicing.
 - `get_factor_matrix` (`POST /v1/factors/matrix`): Baseline `mfmat.factor-matrix.v1` snapshot.
 - `audit_point_in_time`, `audit_split_overlap`, `audit_vintage_asof`: Non-personal UTC millisecond timestamp & vintage hygiene audits.
-- `batch_execute` (`POST /v1/batch`): 1 to 16 queries/audits in one call.
+- `batch_execute` (`POST /v1/batch`): 1 to 16 queries/explainers/audits in one call.
+- `GET /healthz`, `GET /readyz`, `GET /v1/tenant/usage`: Liveness/readiness probes and tenant quota/reload telemetry (`X-Catalog-Generation`).
 
 ## Entrypoints & Machine-Readable Schemas
 - [Repository Overview (README.md)](README.md)

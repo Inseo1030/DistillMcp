@@ -3,7 +3,7 @@
   "name": "io.github.Inseo1030/mfmat",
   "title": "MFMAT: Multi-Scale Fundamental Dynamics & Point-in-Time Audits",
   "description": "Non-advisory Apache-2.0 MCP bridge, CI gate, and Python SDK for multi-scale, multi-context, epoch-contrast fundamental dynamics and dataset timing audits. Approximate AI/statistical estimates only; not exact indicators or investment advice.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "repository": {
     "url": "https://github.com/Inseo1030/MFMAT",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "mfmat-sdk",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "transport": {
         "type": "stdio"
       },

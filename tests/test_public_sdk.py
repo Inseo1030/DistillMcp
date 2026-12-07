@@ -13,6 +13,7 @@ import pytest
 from pydantic import ValidationError
 
 from mfmat_sdk import (
+    MANDATORY_FOOTER_KO,
     AgentToolDispatcher,
     AsyncMfmatClient,
     BatchExecuteRequest,
@@ -31,13 +32,18 @@ from mfmat_sdk import (
     SplitOverlapAuditRequest,
     VintageAsOfAuditRequest,
     __version__,
+    enforce_non_advisory_compliance,
     evaluate_vintage_asof_local,
+    explain_multi_dynamics_local,
     export_anthropic_tools,
     export_openai_function_tools,
     mcp_tool_definitions,
+    plan_dynamics_batch,
     query_fundamental_matrix_local,
     query_multi_dynamics_local,
+    resolve_theme_factors,
     run_ci_gate,
+    summarize_dynamics_view,
     synthetic_factor_matrix_snapshot,
     synthetic_fundamental_catalog,
     synthetic_multi_dynamics_catalog,
@@ -46,6 +52,7 @@ from mfmat_sdk import (
     synthetic_vintage_asof_cases,
 )
 from mfmat_sdk.ci_gate import main as ci_gate_main
+from mfmat_sdk.harness import main as harness_main
 from mfmat_sdk.mcp_bridge import serve_stdio
 
 SDK_ROOT = Path(__file__).resolve().parent.parent
@@ -98,6 +105,7 @@ def test_mcp_protocol_negotiation_null_params_and_bounded_stdio():
         "get_factor_matrix",
         "query_fundamental_matrix",
         "query_multi_dynamics",
+        "explain_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
@@ -225,10 +233,14 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
         "get_factor_matrix",
         "query_fundamental_matrix",
         "query_multi_dynamics",
+        "explain_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
         "batch_execute",
+        "get_tenant_usage",
+        "healthz",
+        "readyz",
         "close",
     }
 
@@ -239,24 +251,81 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
     seen_idem: dict[tuple[str, str], tuple[str, dict[str, object]]] = {}
 
     def _handler(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET" and req.url.path == "/healthz":
+            return httpx.Response(
+                200,
+                headers={"X-Catalog-Generation": "3"},
+                json={"status": "ok", "version": __version__, "catalog_generation": 3},
+            )
+        if req.method == "GET" and req.url.path == "/readyz":
+            return httpx.Response(
+                200,
+                headers={"X-Catalog-Generation": "3"},
+                json={
+                    "status": "ready",
+                    "version": __version__,
+                    "auth_configured": True,
+                    "snapshot_loaded": True,
+                    "catalog_matrices": 4,
+                    "dynamics_views": 4,
+                    "catalog_generation": 3,
+                },
+            )
+
         auth = req.headers.get("Authorization")
-        if auth == "Bearer ci-only-token" and req.url.path in ("/v1/factors/matrix", "/v1/factors/query", "/v1/dynamics/query"):
+        if auth == "Bearer ci-only-token" and req.url.path in (
+            "/v1/factors/matrix",
+            "/v1/factors/query",
+            "/v1/dynamics/query",
+            "/v1/dynamics/explain",
+        ):
             return httpx.Response(403, json={"error": "Matrix access not enabled for this key"})
         if auth != "Bearer test-secret":
             return httpx.Response(401, json={"error": "Authentication required"})
 
         body_sha = hashlib.sha256(req.content).hexdigest()
-        idem = req.headers.get("Idempotency-Key")
         base_headers = {
-            "X-Engine-Version": "0.5.0",
+            "X-Engine-Version": __version__,
             "X-Request-SHA256": body_sha,
             "X-Quota-Remaining": "99",
+            "X-Catalog-Generation": "3",
             "X-Data-Retention": "none",
             "X-Tenant-Tier": "early_access_sponsor",
             "X-Priority-Lane": "priority",
             "X-Preview-Access": "enabled",
             "X-AI-Disclaimer": "Approximate AI/statistical estimate; not an exact indicator. User bears 100% of investment risk.",
         }
+
+        if req.method == "GET" and req.url.path == "/v1/tenant/usage":
+            return httpx.Response(
+                200,
+                headers=base_headers,
+                json={
+                    "schema_version": "mfmat.tenant-usage.v1",
+                    "tenant_id": "sponsor_alpha",
+                    "token_id": "tok_primary",
+                    "tier": "early_access_sponsor",
+                    "priority_lane": "priority",
+                    "rpm_limit": 60,
+                    "rpm_used": 4,
+                    "period_quota": 1000,
+                    "quota_used": 1,
+                    "quota_remaining": 999,
+                    "total_requests_succeeded": 1,
+                    "total_units_billed": 1,
+                    "idempotent_replays": 0,
+                    "quota_denied_count": 0,
+                    "idempotency_cache_entries": 1,
+                    "allow_matrix": True,
+                    "allow_preview_models": True,
+                    "allow_batch": True,
+                    "catalog_generation": 3,
+                    "active_dynamics_views": 4,
+                    "reload_failures": 0,
+                },
+            )
+
+        idem = req.headers.get("Idempotency-Key")
         if idem:
             cache_key = (req.url.path, idem)
             if cache_key in seen_idem:
@@ -272,6 +341,8 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
             out = query_fundamental_matrix_local(body_obj, allow_preview=True).model_dump()
         elif req.url.path == "/v1/dynamics/query":
             out = query_multi_dynamics_local(body_obj, allow_preview=True).model_dump()
+        elif req.url.path == "/v1/dynamics/explain":
+            out = explain_multi_dynamics_local(body_obj, allow_preview=True).model_dump()
         elif req.url.path == "/v1/quality/point-in-time":
             out = {"total_rows": 2, "visible_rows": 2, "future_rows": 0, "invalid_order_rows": 0, "passed": True}
         elif req.url.path == "/v1/quality/split-overlap":
@@ -304,16 +375,31 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
     with MfmatClient(api_key="ci-only-token", transport=transport) as ci_only:
         with pytest.raises(MfmatForbiddenError):
             ci_only.query_multi_dynamics({"domain_pair": "macro_to_macro"})
+        with pytest.raises(MfmatForbiddenError):
+            ci_only.explain_multi_dynamics({"domain_pair": "macro_to_macro"})
 
     with MfmatClient(api_key="test-secret", transport=transport) as client:
+        h1 = client.healthz()
+        r1 = client.readyz()
+        u1 = client.get_tenant_usage()
+        assert h1.catalog_generation == 3 and r1.status == "ready" and u1.tenant_id == "sponsor_alpha"
+
         s1 = client.get_factor_matrix()
         d1 = client.query_multi_dynamics({
             "domain_pair": "macro_to_macro",
             "epoch_id": "epoch_current",
             "compare_epoch_id": "epoch_prior",
         })
+        e1 = client.explain_multi_dynamics({
+            "domain_pair": "macro_to_macro",
+            "epoch_id": "epoch_current",
+            "compare_epoch_id": "epoch_prior",
+            "horizon": 1,
+        })
         assert d1.matched_views[0].epoch_contrast is not None
+        assert e1.schema_version == "mfmat.dynamics-explanation.v1" and len(e1.top_epoch_shifts) > 0
         assert client.last_receipt is not None
+        assert client.last_receipt.catalog_generation == 3
         assert client.last_receipt.ai_disclaimer is not None
 
         p1 = client.audit_point_in_time(clean_pit, idempotency_key="idem-pit-1")
@@ -324,30 +410,47 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
         b1 = client.batch_execute({
             "requests": [
                 {"id": "r1", "tool": "query_multi_dynamics", "params": {"domain_pair": "micro_to_micro"}},
-                {"id": "r2", "tool": "audit_vintage_asof", "params": vintage_cases["s1_published_pass"].model_dump()},
+                {"id": "r2", "tool": "explain_multi_dynamics", "params": {"domain_pair": "macro_to_macro", "epoch_id": "epoch_current"}},
+                {"id": "r3", "tool": "audit_vintage_asof", "params": vintage_cases["s1_published_pass"].model_dump()},
             ]
         })
-        assert b1.succeeded == 2
+        assert b1.succeeded == 3
 
         dispatcher = AgentToolDispatcher(demo_local=False, client=client)
         assert dispatcher.call_tool("query_multi_dynamics", {"domain_pair": "micro_to_micro"})["matched_views"][0]["scale"] == "intraday"
+        assert dispatcher.call_tool("explain_multi_dynamics", {"domain_pair": "macro_to_macro", "epoch_id": "epoch_current"})["schema_version"] == "mfmat.dynamics-explanation.v1"
 
     async def _exercise_async() -> None:
         async with AsyncMfmatClient(api_key="test-secret", transport=httpx.MockTransport(_handler)) as aclient:
+            ah = await aclient.healthz()
+            ar = await aclient.readyz()
+            au = await aclient.get_tenant_usage()
             s2 = await aclient.get_factor_matrix()
             d2 = await aclient.query_multi_dynamics({
                 "domain_pair": "macro_to_macro",
                 "epoch_id": "epoch_current",
                 "compare_epoch_id": "epoch_prior",
             })
+            e2 = await aclient.explain_multi_dynamics({
+                "domain_pair": "macro_to_macro",
+                "epoch_id": "epoch_current",
+                "compare_epoch_id": "epoch_prior",
+                "horizon": 1,
+            })
             o2 = await aclient.audit_split_overlap(clean_split)
-            assert s2 == s1 and d2 == d1 and o2.passed
+            assert ah == h1 and ar == r1 and au == u1 and s2 == s1 and d2 == d1 and e2 == e1 and o2.passed
 
     asyncio.run(_exercise_async())
 
     with MfmatClient(api_key="k", transport=httpx.MockTransport(lambda _: httpx.Response(503, json={"error": "Unavailable"}))) as c503:
         with pytest.raises(MfmatUnavailableError):
             c503.get_factor_matrix()
+    with MfmatClient(
+        api_key="k",
+        transport=httpx.MockTransport(lambda _: httpx.Response(503, json={"status": "not_ready", "error": "Matrix snapshot unavailable."})),
+    ) as c_not_ready:
+        nr = c_not_ready.readyz()
+        assert nr.status == "not_ready" and nr.error == "Matrix snapshot unavailable."
     with MfmatClient(api_key="k", transport=httpx.MockTransport(lambda _: httpx.Response(429, headers={"Retry-After": "60"}, json={"error": "Busy"}))) as c429:
         with pytest.raises(MfmatRateLimitError):
             c429.get_factor_matrix()
@@ -376,6 +479,7 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
         "get_factor_matrix",
         "query_fundamental_matrix",
         "query_multi_dynamics",
+        "explain_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
@@ -391,19 +495,107 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
     mcp_manifest = json.loads((SDK_ROOT / "mcp.json").read_text(encoding="utf-8"))
     server_manifest = json.loads((SDK_ROOT / "server.json").read_text(encoding="utf-8"))
 
+    assert openapi["info"]["version"] == __version__
     assert sorted(openapi["paths"].keys()) == [
+        "/healthz",
+        "/readyz",
         "/v1/batch",
+        "/v1/dynamics/explain",
         "/v1/dynamics/query",
         "/v1/factors/matrix",
         "/v1/factors/query",
         "/v1/quality/point-in-time",
         "/v1/quality/split-overlap",
         "/v1/quality/vintage-asof",
+        "/v1/tenant/usage",
     ]
     assert [t["name"] for t in mcp_tools] == expected_names
     assert [s["id"] for s in agent_card["skills"]] == expected_names
+    assert agent_card["version"] == __version__
     assert mcp_manifest["tools"] == expected_names
+    assert mcp_manifest["version"] == __version__
     assert server_manifest["version"] == __version__
+
+
+def test_explain_multi_dynamics_local_and_stale_exclusion():
+    exp = explain_multi_dynamics_local({
+        "domain_pair": "macro_to_macro",
+        "epoch_id": "epoch_current",
+        "compare_epoch_id": "epoch_prior",
+        "horizon": 1,
+        "top_k": 4,
+    })
+    assert exp.ranking_source == "deterministic_fallback"
+    assert exp.observed_pair_count == 6
+    assert len(exp.top_epoch_shifts) == 4
+    assert all(len(item.evidence_id) == 16 for item in exp.selected_highlights)
+    assert "정확한 지표가 아닙니다" in exp.disclaimer.ai_fallibility
+
+    base_views = synthetic_multi_dynamics_catalog()
+    stale_view = base_views[1].model_copy(
+        update={
+            "view_id": "synth_with_stale_driver",
+            "driver_status": ["observed", "stale", "missing"],
+        }
+    )
+    stale_exp = explain_multi_dynamics_local(
+        {"view_id": "synth_with_stale_driver", "horizon": 1},
+        catalog=[stale_view],
+    )
+    assert [(e.driver_factor, e.status) for e in stale_exp.excluded_drivers] == [
+        ("liquidity_index", "stale"),
+        ("risk_index", "missing"),
+    ]
+    assert stale_exp.observed_pair_count == 2
+
+    with pytest.raises(PreviewModelAccessError):
+        explain_multi_dynamics_local({"view_id": "nextgen_quarterly_preview_v3"}, allow_preview=False)
+
+
+def test_harness_planning_summarization_compliance_and_cli(tmp_path: Path):
+    factors = resolve_theme_factors(["rates_duration", "credit_funding", "options_vol_skew"])
+    assert len(factors) == 12 and len(set(factors)) == 12
+    assert len(resolve_theme_factors()) == 28
+    with pytest.raises(ValueError):
+        resolve_theme_factors(["nonexistent_theme"])
+
+    batch_req = plan_dynamics_batch(include_explain=True, top_k=3)
+    assert [r.tool for r in batch_req.requests] == [
+        "query_multi_dynamics",
+        "query_multi_dynamics",
+        "explain_multi_dynamics",
+    ]
+    batch_rpc = LocalDemoMcpServer.handle_rpc({
+        "jsonrpc": "2.0",
+        "id": 91,
+        "method": "tools/call",
+        "params": {"name": "batch_execute", "arguments": batch_req.model_dump()},
+    })
+    assert batch_rpc is not None
+    assert batch_rpc["result"]["structuredContent"]["succeeded"] == 3
+
+    dyn_res = query_multi_dynamics_local({
+        "domain_pair": "macro_to_macro",
+        "epoch_id": "epoch_current",
+        "compare_epoch_id": "epoch_prior",
+        "horizons": [1],
+    })
+    summary = summarize_dynamics_view(dyn_res.matched_views[0], horizon=1, top_k=3)
+    assert summary.observed_pair_count == 6 and len(summary.top_epoch_shifts) == 3
+
+    ok_note = f"Quantized dynamics note without recommendations.\n{MANDATORY_FOOTER_KO}"
+    assert enforce_non_advisory_compliance(ok_note).passed is True
+    assert enforce_non_advisory_compliance("Neutral stats only", require_footer=True).passed is False
+    bad_note = f"Strong buy signal! 목표가 상향. {MANDATORY_FOOTER_KO}"
+    bad_rep = enforce_non_advisory_compliance(bad_note)
+    assert bad_rep.passed is False and len(bad_rep.violations) >= 2
+
+    view_file = tmp_path / "dyn_view.json"
+    view_file.write_text(json.dumps(dyn_res.model_dump()), encoding="utf-8")
+    assert harness_main(["plan-batch", "--include-explain"]) == 0
+    assert harness_main(["summarize", "--input", str(view_file), "--horizon", "1"]) == 0
+    assert harness_main(["check-compliance", "--text", ok_note]) == 0
+    assert harness_main(["check-compliance", "--text", bad_note]) == 2
 
 
 def test_clean_room_no_trade_secrets_or_dataset_recipes_and_manifest_sha256():
@@ -451,6 +643,7 @@ def test_clean_room_no_trade_secrets_or_dataset_recipes_and_manifest_sha256():
         "06_vintage_revision_and_ci_gate.py",
         "07_cross_fundamental_correlation_and_batch.py",
         "08_multiscale_epoch_dynamics_and_disclaimer.py",
+        "09_grounded_explainer_and_compliance_harness.py",
     ],
 )
 def test_all_public_examples_execute_offline(script_name: str):

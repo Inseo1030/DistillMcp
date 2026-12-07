@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mfmat-sdk"
-version = "0.5.0"
-description = "Apache-2.0 Python SDK, CI/CD gate, schemas, and MCP bridge for MFMAT (Multi-Fundamental Matrix): multi-scale, multi-context & epoch-contrast fundamental dynamics, correlation matrices, and point-in-time / vintage audits."
+version = "0.6.0"
+description = "Apache-2.0 Python SDK, CI/CD gate, schemas, compliance harness, and MCP bridge for MFMAT (Multi-Fundamental Matrix): multi-scale, multi-context & epoch-contrast fundamental dynamics, grounded explainers, correlation matrices, and point-in-time / vintage audits."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -46,6 +46,7 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 mfmat-bridge = "mfmat_sdk.mcp_bridge:main"
 mfmat-ci-gate = "mfmat_sdk.ci_gate:main"
+mfmat-harness = "mfmat_sdk.harness:main"
 
 [project.urls]
 Homepage = "https://github.com/Inseo1030/MFMAT"

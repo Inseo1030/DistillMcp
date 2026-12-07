@@ -12,16 +12,21 @@ from .schemas import (
     BatchExecuteRequest,
     BatchExecuteResponse,
     CallReceipt,
+    DynamicsExplanationRequest,
+    DynamicsExplanationResponse,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
+    HealthStatusResponse,
     MultiDynamicsQueryRequest,
     MultiDynamicsQueryResponse,
     PointInTimeAuditReport,
     PointInTimeAuditRequest,
+    ReadyStatusResponse,
     SplitOverlapAuditReport,
     SplitOverlapAuditRequest,
+    TenantUsageSnapshot,
     VintageAsOfAuditReport,
     VintageAsOfAuditRequest,
 )
@@ -35,10 +40,14 @@ ROUTES = {
     "get_factor_matrix": "/v1/factors/matrix",
     "query_fundamental_matrix": "/v1/factors/query",
     "query_multi_dynamics": "/v1/dynamics/query",
+    "explain_multi_dynamics": "/v1/dynamics/explain",
     "audit_point_in_time": "/v1/quality/point-in-time",
     "audit_split_overlap": "/v1/quality/split-overlap",
     "audit_vintage_asof": "/v1/quality/vintage-asof",
     "batch_execute": "/v1/batch",
+    "get_tenant_usage": "/v1/tenant/usage",
+    "healthz": "/healthz",
+    "readyz": "/readyz",
 }
 
 
@@ -114,6 +123,8 @@ def _build_headers(token: str, idempotency_key: str | None = None) -> dict[str, 
 def _extract_receipt(resp: httpx.Response) -> CallReceipt:
     quota_raw = resp.headers.get("X-Quota-Remaining")
     quota_val = int(quota_raw) if (quota_raw and quota_raw.isdigit()) else None
+    gen_raw = resp.headers.get("X-Catalog-Generation")
+    gen_val = int(gen_raw) if (gen_raw and gen_raw.isdigit() and int(gen_raw) >= 1) else None
     req_sha = resp.headers.get("X-Request-SHA256")
     lane_raw = resp.headers.get("X-Priority-Lane")
     lane = lane_raw if lane_raw in ("standard", "priority") else None
@@ -122,6 +133,7 @@ def _extract_receipt(resp: httpx.Response) -> CallReceipt:
         engine_version=resp.headers.get("X-Engine-Version"),
         idempotent_replay=(resp.headers.get("X-Idempotent-Replay", "").lower() == "true"),
         quota_remaining=quota_val,
+        catalog_generation=gen_val,
         data_retention=resp.headers.get("X-Data-Retention"),
         tenant_tier=resp.headers.get("X-Tenant-Tier"),
         priority_lane=lane,
@@ -192,6 +204,15 @@ class MfmatClient:
         self.last_receipt = receipt
         return parsed
 
+    def _get(self, path: str, *, require_auth: bool = False) -> dict[str, Any]:
+        headers = {"Accept": "application/json"}
+        if require_auth and self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        resp = self._client.get(path, headers=headers)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return parsed
+
     def get_factor_matrix(
         self,
         request: FactorMatrixRequest | dict[str, Any] | None = None,
@@ -252,6 +273,29 @@ class MfmatClient:
             self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
         )
 
+    def explain_multi_dynamics(
+        self,
+        request: DynamicsExplanationRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> DynamicsExplanationResponse:
+        req = (
+            DynamicsExplanationRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, DynamicsExplanationRequest)
+                else DynamicsExplanationRequest.model_validate(request)
+            )
+        )
+        return DynamicsExplanationResponse.model_validate(
+            self._post(
+                ROUTES["explain_multi_dynamics"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
@@ -304,6 +348,27 @@ class MfmatClient:
             self._post(ROUTES["batch_execute"], req.model_dump(), idempotency_key=idempotency_key)
         )
 
+    def get_tenant_usage(self) -> TenantUsageSnapshot:
+        return TenantUsageSnapshot.model_validate(self._get(ROUTES["get_tenant_usage"], require_auth=True))
+
+    def healthz(self) -> HealthStatusResponse:
+        return HealthStatusResponse.model_validate(self._get(ROUTES["healthz"], require_auth=False))
+
+    def readyz(self) -> ReadyStatusResponse:
+        headers = {"Accept": "application/json"}
+        resp = self._client.get(ROUTES["readyz"], headers=headers)
+        if resp.status_code == 503 and resp.content:
+            try:
+                raw = decode_strict_json(resp.content)
+            except Exception:
+                raw = None
+            if isinstance(raw, dict) and raw.get("status") == "not_ready":
+                self.last_receipt = _extract_receipt(resp)
+                return ReadyStatusResponse.model_validate(raw)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return ReadyStatusResponse.model_validate(parsed)
+
 
 class AsyncMfmatClient:
     """Asynchronous MFMAT HTTP client with 100% method parity to `MfmatClient`."""
@@ -334,6 +399,15 @@ class AsyncMfmatClient:
         body = _encode_body(payload)
         headers = _build_headers(self.api_key, idempotency_key=idempotency_key)
         resp = await self._client.post(path, content=body, headers=headers)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return parsed
+
+    async def _get(self, path: str, *, require_auth: bool = False) -> dict[str, Any]:
+        headers = {"Accept": "application/json"}
+        if require_auth and self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        resp = await self._client.get(path, headers=headers)
         parsed, receipt = _parse_response(resp)
         self.last_receipt = receipt
         return parsed
@@ -398,6 +472,29 @@ class AsyncMfmatClient:
             await self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
         )
 
+    async def explain_multi_dynamics(
+        self,
+        request: DynamicsExplanationRequest | dict[str, Any] | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> DynamicsExplanationResponse:
+        req = (
+            DynamicsExplanationRequest()
+            if request is None
+            else (
+                request
+                if isinstance(request, DynamicsExplanationRequest)
+                else DynamicsExplanationRequest.model_validate(request)
+            )
+        )
+        return DynamicsExplanationResponse.model_validate(
+            await self._post(
+                ROUTES["explain_multi_dynamics"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     async def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
@@ -449,3 +546,24 @@ class AsyncMfmatClient:
         return BatchExecuteResponse.model_validate(
             await self._post(ROUTES["batch_execute"], req.model_dump(), idempotency_key=idempotency_key)
         )
+
+    async def get_tenant_usage(self) -> TenantUsageSnapshot:
+        return TenantUsageSnapshot.model_validate(await self._get(ROUTES["get_tenant_usage"], require_auth=True))
+
+    async def healthz(self) -> HealthStatusResponse:
+        return HealthStatusResponse.model_validate(await self._get(ROUTES["healthz"], require_auth=False))
+
+    async def readyz(self) -> ReadyStatusResponse:
+        headers = {"Accept": "application/json"}
+        resp = await self._client.get(ROUTES["readyz"], headers=headers)
+        if resp.status_code == 503 and resp.content:
+            try:
+                raw = decode_strict_json(resp.content)
+            except Exception:
+                raw = None
+            if isinstance(raw, dict) and raw.get("status") == "not_ready":
+                self.last_receipt = _extract_receipt(resp)
+                return ReadyStatusResponse.model_validate(raw)
+        parsed, receipt = _parse_response(resp)
+        self.last_receipt = receipt
+        return ReadyStatusResponse.model_validate(parsed)
