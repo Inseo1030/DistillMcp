@@ -14,6 +14,7 @@ MAX_MATRICES = 32
 MAX_DYNAMICS_VIEWS = 64
 MAX_RETURNED_VIEWS = 8
 MAX_BATCH_ITEMS = 16
+MAX_TOP_K = 16
 MAX_COUNT = 2**53 - 1
 MAX_VINTAGE = 2**31 - 1
 
@@ -24,6 +25,8 @@ FUNDAMENTAL_MATRIX_SCHEMA_VERSION = "mfmat.fundamental-matrix.v1"
 MATRIX_CATALOG_SCHEMA_VERSION = "mfmat.matrix-catalog.v1"
 MULTI_DYNAMICS_SCHEMA_VERSION = "mfmat.multi-dynamics.v1"
 DYNAMICS_CATALOG_SCHEMA_VERSION = "mfmat.dynamics-catalog.v1"
+DYNAMICS_EXPLANATION_SCHEMA_VERSION = "mfmat.dynamics-explanation.v1"
+TENANT_USAGE_SCHEMA_VERSION = "mfmat.tenant-usage.v1"
 
 MANDATORY_AI_DISCLAIMER: dict[str, str] = {
     "ai_fallibility": (
@@ -67,6 +70,7 @@ BoundedVintage = Annotated[StrictInt, Field(ge=0, le=MAX_VINTAGE)]
 SeriesKey = Annotated[str, Field(min_length=1, max_length=64, pattern=SERIES_KEY_PATTERN)]
 MatrixId = Annotated[str, Field(min_length=2, max_length=64, pattern=MATRIX_ID_PATTERN)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+EvidenceIdHex = Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")]
 
 AuditSourceBasis = Literal["synthetic", "authorized"]
 AvailabilityBasis = Literal["published", "received"]
@@ -103,6 +107,7 @@ SingleToolName = Literal[
     "get_factor_matrix",
     "query_fundamental_matrix",
     "query_multi_dynamics",
+    "explain_multi_dynamics",
     "audit_point_in_time",
     "audit_split_overlap",
     "audit_vintage_asof",
@@ -122,6 +127,7 @@ class CallReceipt(StrictModel):
     engine_version: str | None = None
     idempotent_replay: StrictBool = False
     quota_remaining: BoundedCount | None = None
+    catalog_generation: PositiveCount | None = None
     data_retention: str | None = None
     tenant_tier: str | None = None
     priority_lane: PriorityLane | None = None
@@ -595,3 +601,164 @@ class BatchExecuteResponse(StrictModel):
     succeeded: BoundedCount
     failed: BoundedCount
     results: list[BatchItemResult] = Field(..., min_length=1, max_length=MAX_BATCH_ITEMS)
+
+
+class DynamicsHighlightItem(StrictModel):
+    """One grounded pair coefficient and reproducible evidence identifier."""
+
+    evidence_id: EvidenceIdHex
+    target_factor: SeriesKey
+    driver_factor: SeriesKey
+    direction: Literal["positive", "negative", "neutral"]
+    value: StrictFloat | StrictInt
+    prior_value: StrictFloat | StrictInt | None = None
+    delta_value: StrictFloat | StrictInt | None = None
+    sign_flipped: StrictBool
+    summary_ko: str
+    summary_en: str
+
+
+class ExcludedDriverItem(StrictModel):
+    driver_factor: SeriesKey
+    status: Literal["stale", "missing"]
+
+
+class DynamicsExplanationRequest(StrictModel):
+    """Request contract for `explain_multi_dynamics` / `POST /v1/dynamics/explain`."""
+
+    view_id: MatrixId | None = None
+    domain_pair: DomainPair | None = None
+    dynamics_type: DynamicsType | None = None
+    scale: DynamicsScale | None = None
+    context_regime: ContextRegime | None = None
+    epoch_id: MatrixId | None = None
+    compare_epoch_id: MatrixId | None = None
+    compare_view_id: MatrixId | None = None
+    as_of_ms: BoundedMs | None = None
+    horizon: PositiveCount | None = None
+    target_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+    driver_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+    top_k: Annotated[StrictInt, Field(ge=1, le=MAX_TOP_K)] = 5
+    use_local_llm: StrictBool = False
+
+
+class DynamicsExplanationResponse(StrictModel):
+    """Grounded bilingual explanation of a frozen multi-dynamics view (`mfmat.dynamics-explanation.v1`)."""
+
+    schema_version: Literal["mfmat.dynamics-explanation.v1"] = DYNAMICS_EXPLANATION_SCHEMA_VERSION
+    view_id: MatrixId
+    release_stage: ReleaseStage
+    domain_pair: DomainPair
+    dynamics_type: DynamicsType
+    scale: DynamicsScale
+    context_regime: ContextRegime
+    epoch_id: MatrixId
+    as_of_ms: BoundedMs
+    horizon: PositiveCount
+    quantization_decimals: Literal[4] = 4
+    attestation_id: Sha256Hex
+    compare_view_id: MatrixId | None = None
+    compare_epoch_id: MatrixId | None = None
+    compare_as_of_ms: BoundedMs | None = None
+    compare_attestation_id: Sha256Hex | None = None
+    ranking_source: Literal["deterministic_fallback", "local_model_verified"]
+    rms_off_diagonal_coupling: Annotated[StrictFloat | StrictInt, Field(ge=0)]
+    observed_pair_count: BoundedCount
+    excluded_drivers: list[ExcludedDriverItem]
+    selected_highlights: list[DynamicsHighlightItem]
+    top_positive_comovements: list[DynamicsHighlightItem]
+    top_negative_hedges: list[DynamicsHighlightItem]
+    top_epoch_shifts: list[DynamicsHighlightItem]
+    regime_sign_flips: list[DynamicsHighlightItem]
+    limitations: list[str] = Field(..., min_length=1)
+    disclaimer: DynamicsDisclaimer
+
+
+class HealthStatusResponse(StrictModel):
+    """Response for `GET /healthz`."""
+
+    status: Literal["ok"] = "ok"
+    version: str
+    catalog_generation: PositiveCount
+
+
+class ReadyStatusResponse(StrictModel):
+    """Response for `GET /readyz` (`200` when ready, `503` payload otherwise)."""
+
+    status: Literal["ready", "not_ready"]
+    version: str | None = None
+    auth_configured: StrictBool | None = None
+    snapshot_loaded: StrictBool | None = None
+    catalog_matrices: BoundedCount | None = None
+    dynamics_views: BoundedCount | None = None
+    catalog_generation: PositiveCount | None = None
+    error: str | None = None
+
+
+class TenantUsageSnapshot(StrictModel):
+    """Response for `GET /v1/tenant/usage` (`mfmat.tenant-usage.v1`)."""
+
+    schema_version: Literal["mfmat.tenant-usage.v1"] = TENANT_USAGE_SCHEMA_VERSION
+    tenant_id: str
+    token_id: str
+    tier: str
+    priority_lane: PriorityLane
+    rpm_limit: PositiveCount
+    rpm_used: BoundedCount
+    period_quota: PositiveCount | None = None
+    quota_used: BoundedCount
+    quota_remaining: BoundedCount | None = None
+    total_requests_succeeded: BoundedCount
+    total_units_billed: BoundedCount
+    idempotent_replays: BoundedCount
+    quota_denied_count: BoundedCount
+    idempotency_cache_entries: BoundedCount
+    allow_matrix: StrictBool
+    allow_preview_models: StrictBool
+    allow_batch: StrictBool
+    catalog_generation: PositiveCount
+    active_dynamics_views: BoundedCount
+    reload_failures: BoundedCount
+
+
+class DynamicsPairMetric(StrictModel):
+    target_factor: SeriesKey
+    driver_factor: SeriesKey
+    value: StrictFloat | StrictInt
+
+
+class EpochShiftMetric(StrictModel):
+    target_factor: SeriesKey
+    driver_factor: SeriesKey
+    current_value: StrictFloat | StrictInt
+    baseline_value: StrictFloat | StrictInt
+    delta_value: StrictFloat | StrictInt
+    sign_flipped: StrictBool
+
+
+class DynamicsViewSummary(StrictModel):
+    view_id: MatrixId
+    domain_pair: DomainPair
+    dynamics_type: DynamicsType
+    scale: DynamicsScale
+    context_regime: ContextRegime
+    epoch_id: MatrixId
+    horizon: PositiveCount
+    observed_pair_count: BoundedCount
+    excluded_drivers: list[ExcludedDriverItem]
+    top_positive_comovements: list[DynamicsPairMetric]
+    top_negative_hedges: list[DynamicsPairMetric]
+    top_epoch_shifts: list[EpochShiftMetric]
+    regime_sign_flips: list[EpochShiftMetric]
+
+
+class ComplianceViolation(StrictModel):
+    category: str
+    excerpt: str
+
+
+class NonAdvisoryComplianceReport(StrictModel):
+    passed: StrictBool
+    has_mandatory_footer: StrictBool
+    violations: list[ComplianceViolation]
+

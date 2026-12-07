@@ -129,7 +129,7 @@ def resolve_theme_factors(
     themes: Sequence[str] | None = None,
     extra_factors: Sequence[str] | None = None,
 ) -> list[str]:
-    """Resolve non-duplicate theme bundle factor IDs capped strictly at `MAX_FACTORS` (32)."""
+    """Resolve non-duplicate theme bundle factor IDs capped strictly at `MAX_FACTORS` (128)."""
     chosen_themes = _DEFAULT_INSTITUTIONAL_THEMES if themes is None else tuple(themes)
     resolved: list[str] = []
     seen: set[str] = set()
