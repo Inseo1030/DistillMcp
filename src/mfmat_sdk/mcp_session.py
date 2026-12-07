@@ -24,6 +24,8 @@ from .schemas import (
     BatchExecuteRequest,
     BatchExecuteResponse,
     BatchItemResult,
+    DynamicsExplanationRequest,
+    DynamicsExplanationResponse,
     FactorMatrixRequest,
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
@@ -43,6 +45,7 @@ from .synthetic import (
     evaluate_point_in_time_local,
     evaluate_split_overlap_local,
     evaluate_vintage_asof_local,
+    explain_multi_dynamics_local,
     query_fundamental_matrix_local,
     query_multi_dynamics_local,
     synthetic_factor_matrix_snapshot,
@@ -63,7 +66,7 @@ def _read_only_annotations(title: str) -> dict[str, Any]:
 
 
 def mcp_tool_definitions() -> list[dict[str, Any]]:
-    """Return the 7 canonical MFMAT MCP tool descriptors with input/output schemas."""
+    """Return the 8 canonical MFMAT MCP tool descriptors with input/output schemas."""
     return [
         {
             "name": "get_factor_matrix",
@@ -99,6 +102,17 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
             "annotations": _read_only_annotations("Multi-Scale & Epoch-Contrast Fundamental Dynamics"),
             "inputSchema": MultiDynamicsQueryRequest.model_json_schema(),
             "outputSchema": MultiDynamicsQueryResponse.model_json_schema(),
+        },
+        {
+            "name": "explain_multi_dynamics",
+            "description": (
+                "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics or "
+                "correlation views with attestation evidence IDs, stale/missing exclusions, optional earlier-view "
+                "contrast, and mandatory non-advisory disclaimers."
+            ),
+            "annotations": _read_only_annotations("Grounded Multi-Scale Dynamics Explanation"),
+            "inputSchema": DynamicsExplanationRequest.model_json_schema(),
+            "outputSchema": DynamicsExplanationResponse.model_json_schema(),
         },
         {
             "name": "audit_point_in_time",
@@ -335,6 +349,8 @@ class MfmatMcpSession:
             return query_fundamental_matrix_local(args, allow_preview=self.allow_preview).model_dump()
         if name == "query_multi_dynamics":
             return query_multi_dynamics_local(args, allow_preview=self.allow_preview).model_dump()
+        if name == "explain_multi_dynamics":
+            return explain_multi_dynamics_local(args, allow_preview=self.allow_preview).model_dump()
         if name == "audit_point_in_time":
             return evaluate_point_in_time_local(args).model_dump()
         if name == "audit_split_overlap":
@@ -376,6 +392,8 @@ class MfmatMcpSession:
             return self.client.query_fundamental_matrix(args).model_dump()
         if name == "query_multi_dynamics":
             return self.client.query_multi_dynamics(args).model_dump()
+        if name == "explain_multi_dynamics":
+            return self.client.explain_multi_dynamics(args).model_dump()
         if name == "audit_point_in_time":
             return self.client.audit_point_in_time(args).model_dump()
         if name == "audit_split_overlap":

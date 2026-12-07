@@ -1,4 +1,4 @@
-"""Example 04: Export MFMAT's 7 non-advisory tools for OpenAI and Anthropic agent loops."""
+"""Example 04: Export MFMAT's 8 non-advisory tools for OpenAI and Anthropic agent loops."""
 from __future__ import annotations
 
 import json
@@ -14,9 +14,9 @@ from mfmat_sdk import (
 
 def main() -> None:
     openai_tools = export_openai_function_tools()
-    anthropic_tools = export_anthropic_tools(["query_multi_dynamics", "audit_vintage_asof"])
-    assert len(openai_tools) == 7
-    assert len(anthropic_tools) == 2
+    anthropic_tools = export_anthropic_tools(["query_multi_dynamics", "explain_multi_dynamics", "audit_vintage_asof"])
+    assert len(openai_tools) == 8
+    assert len(anthropic_tools) == 3
 
     dispatcher = AgentToolDispatcher(demo_local=True)
     dyn = dispatcher.call_tool(

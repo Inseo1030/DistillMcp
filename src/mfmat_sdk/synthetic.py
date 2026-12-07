@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
+import hashlib
 import json
+import math
 from typing import Any
 
 from .schemas import (
+    DYNAMICS_EXPLANATION_SCHEMA_VERSION,
     FACTOR_MATRIX_SCHEMA_VERSION,
     FUNDAMENTAL_MATRIX_SCHEMA_VERSION,
     INDEX_MACROS,
@@ -18,7 +21,11 @@ from .schemas import (
     MANDATORY_AI_DISCLAIMER,
     MULTI_DYNAMICS_SCHEMA_VERSION,
     DynamicsDisclaimer,
+    DynamicsExplanationRequest,
+    DynamicsExplanationResponse,
+    DynamicsHighlightItem,
     EpochContrastView,
+    ExcludedDriverItem,
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
@@ -447,6 +454,270 @@ def query_multi_dynamics_local(
     return MultiDynamicsQueryResponse(
         matched_views=out_views,
         catalog_index=idx_items,
+        disclaimer=DynamicsDisclaimer(**MANDATORY_AI_DISCLAIMER),
+    )
+
+
+def _evidence_id(view_id: str, attestation_id: str, horizon: int, target: str, driver: str) -> str:
+    raw = f"{view_id}:{attestation_id}:{horizon}:{target}:{driver}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def explain_multi_dynamics_local(
+    request: DynamicsExplanationRequest | dict[str, Any] | None = None,
+    *,
+    catalog: list[MultiDynamicsView] | None = None,
+    allow_preview: bool = True,
+) -> DynamicsExplanationResponse:
+    """Deterministic grounded explanation for a frozen multi-dynamics view matching REST behavior."""
+    req = (
+        DynamicsExplanationRequest()
+        if request is None
+        else (
+            request
+            if isinstance(request, DynamicsExplanationRequest)
+            else DynamicsExplanationRequest.model_validate(request)
+        )
+    )
+    views = synthetic_multi_dynamics_catalog() if catalog is None else catalog
+    if not views:
+        raise ValueError("Empty multi-dynamics catalog")
+
+    matches: list[MultiDynamicsView] = []
+    preview_blocked = False
+    cutoff_blocked = False
+    for entry in views:
+        if req.view_id is not None and entry.view_id != req.view_id:
+            continue
+        if req.domain_pair is not None and entry.domain_pair != req.domain_pair:
+            continue
+        if req.dynamics_type is not None and entry.dynamics_type != req.dynamics_type:
+            continue
+        if req.scale is not None and entry.scale != req.scale:
+            continue
+        if req.context_regime is not None and entry.context_regime != req.context_regime:
+            continue
+        if req.epoch_id is not None and entry.epoch_id != req.epoch_id:
+            continue
+        if entry.release_stage == "preview" and not allow_preview:
+            preview_blocked = True
+            if req.view_id is not None:
+                raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+            continue
+        if req.as_of_ms is not None and entry.as_of_ms > req.as_of_ms:
+            cutoff_blocked = True
+            if req.view_id is not None:
+                raise ValueError("Requested view exceeds as_of_ms cutoff")
+            continue
+        matches.append(entry)
+
+    if not matches:
+        if preview_blocked and not cutoff_blocked:
+            raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+        raise ValueError("No multi-dynamics view matches the requested filters")
+
+    primary = matches[0]
+    chosen_horizon = primary.horizons[0] if req.horizon is None else req.horizon
+    if chosen_horizon not in primary.horizons:
+        raise ValueError("Requested horizon not in view")
+
+    sliced_cur = _slice_multi_dynamics(
+        primary,
+        horizons=[chosen_horizon],
+        target_factors=req.target_factors,
+        driver_factors=req.driver_factors,
+    )
+
+    baseline_sliced: MultiDynamicsView | None = None
+    if req.compare_view_id is not None or req.compare_epoch_id is not None:
+        if req.compare_view_id is not None:
+            comp_candidates = [v for v in views if v.view_id == req.compare_view_id]
+            if not comp_candidates:
+                raise ValueError("Unknown compare_view_id")
+            comp_src = comp_candidates[0]
+            if req.compare_epoch_id is not None and comp_src.epoch_id != req.compare_epoch_id:
+                raise ValueError("compare_view_id does not match compare_epoch_id")
+        else:
+            comp_candidates = [
+                v
+                for v in views
+                if v.epoch_id == req.compare_epoch_id
+                and v.domain_pair == sliced_cur.domain_pair
+                and v.dynamics_type == sliced_cur.dynamics_type
+                and v.scale == sliced_cur.scale
+                and v.context_regime == sliced_cur.context_regime
+            ]
+            if not comp_candidates:
+                raise ValueError("No compatible baseline view found for compare_epoch_id")
+            comp_src = comp_candidates[0]
+
+        if comp_src.release_stage == "preview" and not allow_preview:
+            raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
+        if comp_src.as_of_ms >= sliced_cur.as_of_ms:
+            raise ValueError("Comparison view must have an earlier as_of_ms than the primary view")
+        if req.as_of_ms is not None and comp_src.as_of_ms > req.as_of_ms:
+            raise ValueError("Comparison view exceeds as_of_ms cutoff")
+
+        baseline_sliced = _slice_multi_dynamics(
+            comp_src,
+            horizons=[chosen_horizon],
+            target_factors=sliced_cur.target_factors,
+            driver_factors=sliced_cur.driver_factors,
+        )
+
+    targets = sliced_cur.target_factors
+    drivers = sliced_cur.driver_factors
+    cur_status = sliced_cur.driver_status
+    base_status = baseline_sliced.driver_status if baseline_sliced is not None else cur_status
+
+    excluded_drivers: list[ExcludedDriverItem] = []
+    excluded_set: set[str] = set()
+    for d_name, st_cur, st_base in zip(drivers, cur_status, base_status, strict=True):
+        bad_st = st_cur if st_cur != "observed" else (st_base if st_base != "observed" else None)
+        if bad_st is not None:
+            excluded_set.add(d_name)
+            excluded_drivers.append(ExcludedDriverItem(driver_factor=d_name, status=bad_st))
+
+    cur_mat = sliced_cur.values[0]
+    base_mat = baseline_sliced.values[0] if baseline_sliced is not None else None
+    is_corr = sliced_cur.dynamics_type == "pairwise_correlation"
+    seen_undirected: set[tuple[str, str]] = set()
+
+    items: list[DynamicsHighlightItem] = []
+    sq_energy = 0.0
+    dtype_label = sliced_cur.dynamics_type
+    for r_i, t_name in enumerate(targets):
+        for c_i, d_name in enumerate(drivers):
+            if d_name in excluded_set or t_name == d_name:
+                continue
+            if is_corr:
+                pair_key = (t_name, d_name) if t_name < d_name else (d_name, t_name)
+                if pair_key in seen_undirected:
+                    continue
+                seen_undirected.add(pair_key)
+
+            val = _quantize4(cur_mat[r_i][c_i])
+            prior_val = _quantize4(base_mat[r_i][c_i]) if base_mat is not None else None
+            delta_val = _quantize4(val - prior_val) if prior_val is not None else None
+            flipped = bool(
+                prior_val is not None
+                and abs(prior_val) >= 0.05
+                and abs(val) >= 0.05
+                and (prior_val * val) < 0.0
+            )
+            sq_energy += val * val
+            direction = "positive" if val > 0.0 else ("negative" if val < 0.0 else "neutral")
+            if prior_val is not None and delta_val is not None:
+                flip_ko = " (부호 반전 관측)" if flipped else ""
+                flip_en = " (sign flip observed)" if flipped else ""
+                summary_ko = (
+                    f"'{d_name}' 대비 '{t_name}'의 {dtype_label} 추정 계수는 이전 {prior_val:+.4f}에서 "
+                    f"{val:+.4f}로 변화했습니다 (delta={delta_val:+.4f}, horizon={chosen_horizon}){flip_ko}."
+                )
+                summary_en = (
+                    f"Estimated {dtype_label} for '{t_name}' vs '{d_name}' moved from {prior_val:+.4f} to "
+                    f"{val:+.4f} (delta={delta_val:+.4f}, horizon={chosen_horizon}){flip_en}."
+                )
+            else:
+                summary_ko = (
+                    f"'{d_name}' 대비 '{t_name}'의 {dtype_label} 추정 계수는 {val:+.4f}로 관측되었습니다 "
+                    f"(horizon={chosen_horizon})."
+                )
+                summary_en = (
+                    f"Observed estimated {dtype_label} of {val:+.4f} for '{t_name}' relative to driver "
+                    f"'{d_name}' (horizon={chosen_horizon})."
+                )
+            items.append(
+                DynamicsHighlightItem(
+                    evidence_id=_evidence_id(
+                        sliced_cur.view_id,
+                        sliced_cur.attestation_id,
+                        chosen_horizon,
+                        t_name,
+                        d_name,
+                    ),
+                    target_factor=t_name,
+                    driver_factor=d_name,
+                    direction=direction,
+                    value=val,
+                    prior_value=prior_val,
+                    delta_value=delta_val,
+                    sign_flipped=flipped,
+                    summary_ko=summary_ko,
+                    summary_en=summary_en,
+                )
+            )
+
+    observed_count = len(items)
+    rms_coupling = _quantize4(math.sqrt(sq_energy / max(1, observed_count)))
+    positives = sorted(
+        (x for x in items if x.value > 0.0),
+        key=lambda x: (-x.value, x.target_factor, x.driver_factor),
+    )[: req.top_k]
+    negatives = sorted(
+        (x for x in items if x.value < 0.0),
+        key=lambda x: (x.value, x.target_factor, x.driver_factor),
+    )[: req.top_k]
+
+    if baseline_sliced is not None:
+        epoch_shifts = sorted(
+            items,
+            key=lambda x: (-abs(x.delta_value or 0.0), -abs(x.value), x.target_factor, x.driver_factor),
+        )[: req.top_k]
+        sign_flips = sorted(
+            (x for x in items if x.sign_flipped),
+            key=lambda x: (-abs(x.delta_value or 0.0), x.target_factor, x.driver_factor),
+        )[: req.top_k]
+        selected_highlights = sorted(
+            items,
+            key=lambda x: (-(abs(x.delta_value or 0.0) + abs(x.value)), x.target_factor, x.driver_factor),
+        )[: req.top_k]
+    else:
+        epoch_shifts = []
+        sign_flips = []
+        selected_highlights = sorted(
+            items,
+            key=lambda x: (-abs(x.value), x.target_factor, x.driver_factor),
+        )[: req.top_k]
+
+    limitations = [
+        "All matrix coefficients are approximate statistical estimates quantized to 4 decimals with a 1e-4 deadband; correlation does not establish causal allocation.",
+        "Self-pairs and reciprocal correlation duplicates are omitted from pairwise rankings.",
+    ]
+    if excluded_drivers:
+        excluded_names = ", ".join(item.driver_factor for item in excluded_drivers[:8])
+        more = "" if len(excluded_drivers) <= 8 else f" (+{len(excluded_drivers) - 8} more)"
+        limitations.append(f"Excluded non-observed drivers (stale/missing): {excluded_names}{more}.")
+    if observed_count == 0:
+        limitations.append("No observed off-diagonal factor pairs remained after stale/missing and self-pair exclusions.")
+
+    return DynamicsExplanationResponse(
+        schema_version=DYNAMICS_EXPLANATION_SCHEMA_VERSION,
+        view_id=sliced_cur.view_id,
+        release_stage=sliced_cur.release_stage,
+        domain_pair=sliced_cur.domain_pair,
+        dynamics_type=sliced_cur.dynamics_type,
+        scale=sliced_cur.scale,
+        context_regime=sliced_cur.context_regime,
+        epoch_id=sliced_cur.epoch_id,
+        as_of_ms=sliced_cur.as_of_ms,
+        horizon=chosen_horizon,
+        quantization_decimals=4,
+        attestation_id=sliced_cur.attestation_id,
+        compare_view_id=baseline_sliced.view_id if baseline_sliced is not None else None,
+        compare_epoch_id=baseline_sliced.epoch_id if baseline_sliced is not None else None,
+        compare_as_of_ms=baseline_sliced.as_of_ms if baseline_sliced is not None else None,
+        compare_attestation_id=baseline_sliced.attestation_id if baseline_sliced is not None else None,
+        ranking_source="deterministic_fallback",
+        rms_off_diagonal_coupling=rms_coupling,
+        observed_pair_count=observed_count,
+        excluded_drivers=excluded_drivers,
+        selected_highlights=selected_highlights,
+        top_positive_comovements=positives,
+        top_negative_hedges=negatives,
+        top_epoch_shifts=epoch_shifts,
+        regime_sign_flips=sign_flips,
+        limitations=limitations,
         disclaimer=DynamicsDisclaimer(**MANDATORY_AI_DISCLAIMER),
     )
 
