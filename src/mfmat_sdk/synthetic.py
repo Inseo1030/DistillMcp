@@ -20,6 +20,7 @@ from .schemas import (
     INDEX_MICROS,
     MANDATORY_AI_DISCLAIMER,
     MULTI_DYNAMICS_SCHEMA_VERSION,
+    CustomerPanelInput,
     DynamicsDisclaimer,
     DynamicsExplanationRequest,
     DynamicsExplanationResponse,
@@ -463,13 +464,211 @@ def _evidence_id(view_id: str, attestation_id: str, horizon: int, target: str, d
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
+_SCALE_DEFAULT_MAX_AGE_MS: dict[str, int] = {
+    "intraday": 2 * DAY_MS,
+    "daily": 7 * DAY_MS,
+    "weekly": 21 * DAY_MS,
+    "monthly": 62 * DAY_MS,
+    "quarterly": 140 * DAY_MS,
+    "release_steps": 62 * DAY_MS,
+}
+
+
+def _byod_pair_stat(
+    xs: list[float | None],
+    ys: list[float | None],
+    *,
+    dynamics_type: str,
+    lag: int,
+) -> tuple[float, int]:
+    n_total = len(xs)
+    pairs: list[tuple[float, float]] = []
+    if dynamics_type == "pairwise_correlation":
+        step = max(1, lag)
+        for idx in range(step - 1, n_total):
+            if step == 1:
+                xv, yv = xs[idx], ys[idx]
+            else:
+                win_x = xs[idx - step + 1 : idx + 1]
+                win_y = ys[idx - step + 1 : idx + 1]
+                if any(v is None for v in win_x) or any(v is None for v in win_y):
+                    continue
+                xv = sum(float(v) for v in win_x if v is not None) / math.sqrt(float(step))
+                yv = sum(float(v) for v in win_y if v is not None) / math.sqrt(float(step))
+            if xv is not None and yv is not None:
+                pairs.append((float(xv), float(yv)))
+    else:
+        if lag >= n_total:
+            return 0.0, 0
+        for idx in range(lag, n_total):
+            xv = xs[idx - lag]
+            yv = ys[idx]
+            if xv is not None and yv is not None:
+                pairs.append((float(xv), float(yv)))
+    m = len(pairs)
+    if m < 3:
+        return 0.0, m
+    mx = sum(p[0] for p in pairs) / float(m)
+    my = sum(p[1] for p in pairs) / float(m)
+    vx = sum((p[0] - mx) ** 2 for p in pairs)
+    vy = sum((p[1] - my) ** 2 for p in pairs)
+    if vx <= 1e-18 or vy <= 1e-18:
+        return 0.0, m
+    cov = sum((p[0] - mx) * (p[1] - my) for p in pairs)
+    corr = max(-1.0, min(1.0, cov / math.sqrt(vx * vy)))
+    if dynamics_type == "pairwise_correlation":
+        return corr, m
+    return corr / 1.05, m
+
+
+def _build_byod_ephemeral_views(
+    panel: CustomerPanelInput,
+    *,
+    as_of_ms: int | None,
+    compare_as_of_ms: int | None,
+    domain_pair: str,
+    dynamics_type: str,
+    context_regime: str,
+    horizon: int,
+) -> tuple[list[MultiDynamicsView], int]:
+    default_max_age = _SCALE_DEFAULT_MAX_AGE_MS[panel.scale]
+    factors = [spec.factor for spec in panel.series]
+    units_by_factor = {spec.factor: spec.unit.strip() for spec in panel.series}
+    max_age_by_factor = {
+        spec.factor: (default_max_age if spec.max_age_ms is None else spec.max_age_ms)
+        for spec in panel.series
+    }
+    by_factor: dict[str, list[tuple[int, int, int, int, float | None]]] = {f: [] for f in factors}
+    for obs in panel.observations:
+        by_factor[obs.factor].append(
+            (
+                obs.observed_ms,
+                obs.published_ms,
+                obs.received_ms,
+                obs.revision,
+                None if obs.value is None else float(obs.value),
+            )
+        )
+    effective_as_of = panel.decisions_ms[-1] if as_of_ms is None else as_of_ms
+
+    def _one_cutoff(cutoff: int, view_id: str, epoch_id: str) -> tuple[MultiDynamicsView, int]:
+        active_decisions = [d for d in panel.decisions_ms if d <= cutoff]
+        if len(active_decisions) < 4:
+            raise ValueError("At least 4 customer_panel decision points required at or before cutoff")
+        aligned: dict[str, list[float | None]] = {}
+        statuses: list[str] = []
+        digest = hashlib.sha256()
+        digest.update(
+            json.dumps(
+                {
+                    "rights_basis": panel.rights_basis,
+                    "scale": panel.scale,
+                    "cutoff": cutoff,
+                    "horizon": horizon,
+                    "units": units_by_factor,
+                    "decisions": active_decisions,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        )
+        for f_name in factors:
+            all_rows = by_factor[f_name]
+            series_grid: list[float | None] = []
+            latest_rec: int | None = None
+            latest_val: float | None = None
+            for d_clock in active_decisions:
+                by_obs: dict[int, tuple[int, int, float | None]] = {}
+                for o_ms, _p_ms, r_ms, rev, v_num in all_rows:
+                    if r_ms <= d_clock and o_ms <= d_clock:
+                        prev_entry = by_obs.get(o_ms)
+                        if prev_entry is None or (rev, r_ms) >= (prev_entry[0], prev_entry[1]):
+                            by_obs[o_ms] = (rev, r_ms, v_num)
+                if not by_obs:
+                    series_grid.append(None)
+                    continue
+                latest_obs_ms = max(by_obs)
+                best_rev, best_rec, best_val = by_obs[latest_obs_ms]
+                if d_clock == active_decisions[-1]:
+                    latest_rec = best_rec
+                    latest_val = best_val
+                    digest.update(f"{f_name}:{latest_obs_ms}:{best_rev}:{best_rec}:{best_val}\n".encode("utf-8"))
+                if best_val is None or (d_clock - best_rec) > max_age_by_factor[f_name]:
+                    series_grid.append(None)
+                else:
+                    series_grid.append(best_val)
+            aligned[f_name] = series_grid
+            if latest_rec is None or latest_val is None:
+                statuses.append("missing")
+            elif (cutoff - latest_rec) > max_age_by_factor[f_name]:
+                statuses.append("stale")
+            else:
+                statuses.append("observed")
+
+        mat: list[list[float]] = []
+        min_pair_samples = len(active_decisions)
+        for r_i, t_factor in enumerate(factors):
+            row_vals: list[float] = []
+            for c_i, d_factor in enumerate(factors):
+                if r_i == c_i and dynamics_type == "pairwise_correlation":
+                    row_vals.append(1.0)
+                    continue
+                coef, n_used = _byod_pair_stat(
+                    aligned[d_factor],
+                    aligned[t_factor],
+                    dynamics_type=dynamics_type,
+                    lag=horizon,
+                )
+                if r_i != c_i:
+                    min_pair_samples = min(min_pair_samples, n_used)
+                row_vals.append(_quantize4(coef))
+            mat.append(row_vals)
+        if dynamics_type == "pairwise_correlation":
+            for i in range(len(factors)):
+                for j in range(i + 1, len(factors)):
+                    sym = _quantize4(0.5 * (mat[i][j] + mat[j][i]))
+                    mat[i][j] = sym
+                    mat[j][i] = sym
+        return (
+            MultiDynamicsView.model_validate(
+                {
+                    "schema_version": MULTI_DYNAMICS_SCHEMA_VERSION,
+                    "view_id": view_id,
+                    "release_stage": "preview",
+                    "domain_pair": domain_pair,
+                    "dynamics_type": dynamics_type,
+                    "scale": panel.scale,
+                    "context_regime": context_regime,
+                    "epoch_id": epoch_id,
+                    "as_of_ms": cutoff,
+                    "quantization_decimals": 4,
+                    "data_disclosure": "public_stats_validation_only",
+                    "attestation_id": digest.hexdigest(),
+                    "horizons": [horizon],
+                    "target_factors": list(factors),
+                    "driver_factors": list(factors),
+                    "driver_status": statuses,
+                    "values": [mat],
+                }
+            ),
+            min_pair_samples,
+        )
+
+    cur_view, min_samples = _one_cutoff(effective_as_of, "byod_ephemeral_current", "epoch_current")
+    out = [cur_view]
+    if compare_as_of_ms is not None:
+        prior_view, _ = _one_cutoff(compare_as_of_ms, "byod_ephemeral_prior", "epoch_prior")
+        out.append(prior_view)
+    return out, min_samples
+
+
 def explain_multi_dynamics_local(
     request: DynamicsExplanationRequest | dict[str, Any] | None = None,
     *,
     catalog: list[MultiDynamicsView] | None = None,
     allow_preview: bool = True,
 ) -> DynamicsExplanationResponse:
-    """Deterministic grounded explanation for a frozen multi-dynamics view matching REST behavior."""
+    """Deterministic grounded explanation for frozen multi-dynamics views or ephemeral BYOD panels."""
     req = (
         DynamicsExplanationRequest()
         if request is None
@@ -479,9 +678,36 @@ def explain_multi_dynamics_local(
             else DynamicsExplanationRequest.model_validate(request)
         )
     )
-    views = synthetic_multi_dynamics_catalog() if catalog is None else catalog
-    if not views:
-        raise ValueError("Empty multi-dynamics catalog")
+    is_byod = req.customer_panel is not None
+    byod_min_samples = 0
+    eff_epoch_id = req.epoch_id
+    eff_compare_epoch_id = req.compare_epoch_id
+    if is_byod and req.customer_panel is not None:
+        if not allow_preview:
+            raise PreviewModelAccessError("BYOD customer panel analysis requires design-partner or preview-enabled tier.")
+        eff_domain = req.domain_pair if req.domain_pair is not None else "cross_domain"
+        eff_dtype = req.dynamics_type if req.dynamics_type is not None else "pairwise_correlation"
+        if eff_dtype not in ("pairwise_correlation", "lead_lag_elasticity", "directional_slope"):
+            raise ValueError("customer_panel supports pairwise_correlation, lead_lag_elasticity, or directional_slope")
+        eff_regime = req.context_regime if req.context_regime is not None else "baseline"
+        eff_horizon = 1 if req.horizon is None else req.horizon
+        views, byod_min_samples = _build_byod_ephemeral_views(
+            req.customer_panel,
+            as_of_ms=req.as_of_ms,
+            compare_as_of_ms=req.compare_as_of_ms,
+            domain_pair=eff_domain,
+            dynamics_type=eff_dtype,
+            context_regime=eff_regime,
+            horizon=eff_horizon,
+        )
+        if req.compare_as_of_ms is not None and eff_compare_epoch_id is None:
+            eff_compare_epoch_id = "epoch_prior"
+        if eff_epoch_id is None:
+            eff_epoch_id = "epoch_current"
+    else:
+        views = synthetic_multi_dynamics_catalog() if catalog is None else catalog
+        if not views:
+            raise ValueError("Empty multi-dynamics catalog")
 
     matches: list[MultiDynamicsView] = []
     preview_blocked = False
@@ -497,14 +723,14 @@ def explain_multi_dynamics_local(
             continue
         if req.context_regime is not None and entry.context_regime != req.context_regime:
             continue
-        if req.epoch_id is not None and entry.epoch_id != req.epoch_id:
+        if eff_epoch_id is not None and entry.epoch_id != eff_epoch_id:
             continue
         if entry.release_stage == "preview" and not allow_preview:
             preview_blocked = True
             if req.view_id is not None:
                 raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
             continue
-        if req.as_of_ms is not None and entry.as_of_ms > req.as_of_ms:
+        if not is_byod and req.as_of_ms is not None and entry.as_of_ms > req.as_of_ms:
             cutoff_blocked = True
             if req.view_id is not None:
                 raise ValueError("Requested view exceeds as_of_ms cutoff")
@@ -529,19 +755,19 @@ def explain_multi_dynamics_local(
     )
 
     baseline_sliced: MultiDynamicsView | None = None
-    if req.compare_view_id is not None or req.compare_epoch_id is not None:
+    if req.compare_view_id is not None or eff_compare_epoch_id is not None:
         if req.compare_view_id is not None:
             comp_candidates = [v for v in views if v.view_id == req.compare_view_id]
             if not comp_candidates:
                 raise ValueError("Unknown compare_view_id")
             comp_src = comp_candidates[0]
-            if req.compare_epoch_id is not None and comp_src.epoch_id != req.compare_epoch_id:
+            if eff_compare_epoch_id is not None and comp_src.epoch_id != eff_compare_epoch_id:
                 raise ValueError("compare_view_id does not match compare_epoch_id")
         else:
             comp_candidates = [
                 v
                 for v in views
-                if v.epoch_id == req.compare_epoch_id
+                if v.epoch_id == eff_compare_epoch_id
                 and v.domain_pair == sliced_cur.domain_pair
                 and v.dynamics_type == sliced_cur.dynamics_type
                 and v.scale == sliced_cur.scale
@@ -555,7 +781,7 @@ def explain_multi_dynamics_local(
             raise PreviewModelAccessError("Preview model requires early-access sponsor or design-partner tier.")
         if comp_src.as_of_ms >= sliced_cur.as_of_ms:
             raise ValueError("Comparison view must have an earlier as_of_ms than the primary view")
-        if req.as_of_ms is not None and comp_src.as_of_ms > req.as_of_ms:
+        if not is_byod and req.as_of_ms is not None and comp_src.as_of_ms > req.as_of_ms:
             raise ValueError("Comparison view exceeds as_of_ms cutoff")
 
         baseline_sliced = _slice_multi_dynamics(
@@ -684,6 +910,15 @@ def explain_multi_dynamics_local(
         "All matrix coefficients are approximate statistical estimates quantized to 4 decimals with a 1e-4 deadband; correlation does not establish causal allocation.",
         "Self-pairs and reciprocal correlation duplicates are omitted from pairwise rankings.",
     ]
+    if is_byod and req.customer_panel is not None:
+        limitations.append(
+            f"Zero-retention ephemeral BYOD panel ({req.customer_panel.rights_basis}, min_overlapping_samples={byod_min_samples}): "
+            "request series are evaluated strictly in RAM and never stored or used for training."
+        )
+        if req.use_local_llm:
+            limitations.append(
+                "Model-provider forwarding was skipped because this (tenant, rights_basis, provider) combination is not allowlisted."
+            )
     if excluded_drivers:
         excluded_names = ", ".join(item.driver_factor for item in excluded_drivers[:8])
         more = "" if len(excluded_drivers) <= 8 else f" (+{len(excluded_drivers) - 8} more)"

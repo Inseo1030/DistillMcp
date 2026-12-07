@@ -1,13 +1,14 @@
 [
   {
+    "name": "get_factor_matrix",
+    "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). Approximate AI/statistical model output only \u2014 can contain errors, is not an exact indicator, and is never investment advice; all investment risks rest with the user.",
     "annotations": {
+      "title": "MFMAT Multi-Fundamental Weight Matrix",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "MFMAT Multi-Fundamental Weight Matrix"
+      "openWorldHint": false
     },
-    "description": "Read the published MFMAT factor weight matrix snapshot (`mfmat.factor-matrix.v1`). Approximate AI/statistical model output only — can contain errors, is not an exact indicator, and is never investment advice; all investment risks rest with the user.",
     "inputSchema": {
       "additionalProperties": false,
       "description": "Empty JSON request object (`{}`) for `get_factor_matrix` / `POST /v1/factors/matrix`.",
@@ -15,22 +16,85 @@
       "title": "FactorMatrixRequest",
       "type": "object"
     },
-    "name": "get_factor_matrix",
     "outputSchema": {
       "additionalProperties": false,
       "description": "Published projection of one frozen micro-to-macro factor slope matrix (`mfmat.factor-matrix.v1`).",
       "properties": {
-        "as_of_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
+        "schema_version": {
+          "const": "mfmat.factor-matrix.v1",
+          "default": "mfmat.factor-matrix.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "operator_panel",
+            "bls_first_release"
+          ],
+          "title": "Source Basis",
+          "type": "string"
+        },
+        "receipt_basis": {
+          "enum": [
+            "simulated_clock",
+            "recorded_receipt",
+            "archived_publication_time"
+          ],
+          "title": "Receipt Basis",
+          "type": "string"
+        },
+        "method": {
+          "const": "routed_affine_slopes",
+          "default": "routed_affine_slopes",
+          "title": "Method",
+          "type": "string"
+        },
+        "normalization": {
+          "const": "training_zscore",
+          "default": "training_zscore",
+          "title": "Normalization",
+          "type": "string"
+        },
+        "target": {
+          "const": "standardized_forward_macro_change",
+          "default": "standardized_forward_macro_change",
+          "title": "Target",
+          "type": "string"
         },
         "horizon_unit": {
           "const": "release_steps",
           "default": "release_steps",
           "title": "Horizon Unit",
           "type": "string"
+        },
+        "model_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Model Sha256",
+          "type": "string"
+        },
+        "panel_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Panel Sha256",
+          "type": "string"
+        },
+        "as_of_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "As Of Ms",
+          "type": "integer"
+        },
+        "training_cutoff_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "Training Cutoff Ms",
+          "type": "integer"
+        },
+        "training_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Training Rows",
+          "type": "integer"
         },
         "horizons": {
           "items": {
@@ -52,12 +116,6 @@
           "title": "Macro Factors",
           "type": "array"
         },
-        "method": {
-          "const": "routed_affine_slopes",
-          "default": "routed_affine_slopes",
-          "title": "Method",
-          "type": "string"
-        },
         "micro_factors": {
           "items": {
             "type": "string"
@@ -65,6 +123,20 @@
           "maxItems": 4,
           "minItems": 4,
           "title": "Micro Factors",
+          "type": "array"
+        },
+        "micro_status": {
+          "items": {
+            "enum": [
+              "observed",
+              "stale",
+              "missing"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Micro Status",
           "type": "array"
         },
         "micro_received_ms": {
@@ -85,66 +157,6 @@
           "title": "Micro Received Ms",
           "type": "array"
         },
-        "micro_status": {
-          "items": {
-            "enum": [
-              "observed",
-              "stale",
-              "missing"
-            ],
-            "type": "string"
-          },
-          "maxItems": 4,
-          "minItems": 4,
-          "title": "Micro Status",
-          "type": "array"
-        },
-        "model_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Model Sha256",
-          "type": "string"
-        },
-        "normalization": {
-          "const": "training_zscore",
-          "default": "training_zscore",
-          "title": "Normalization",
-          "type": "string"
-        },
-        "panel_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Panel Sha256",
-          "type": "string"
-        },
-        "receipt_basis": {
-          "enum": [
-            "simulated_clock",
-            "recorded_receipt",
-            "archived_publication_time"
-          ],
-          "title": "Receipt Basis",
-          "type": "string"
-        },
-        "schema_version": {
-          "const": "mfmat.factor-matrix.v1",
-          "default": "mfmat.factor-matrix.v1",
-          "title": "Schema Version",
-          "type": "string"
-        },
-        "source_basis": {
-          "enum": [
-            "synthetic",
-            "operator_panel",
-            "bls_first_release"
-          ],
-          "title": "Source Basis",
-          "type": "string"
-        },
-        "target": {
-          "const": "standardized_forward_macro_change",
-          "default": "standardized_forward_macro_change",
-          "title": "Target",
-          "type": "string"
-        },
         "train_label_counts": {
           "items": {
             "items": {
@@ -158,18 +170,6 @@
           "minItems": 1,
           "title": "Train Label Counts",
           "type": "array"
-        },
-        "training_cutoff_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "Training Cutoff Ms",
-          "type": "integer"
-        },
-        "training_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "title": "Training Rows",
-          "type": "integer"
         },
         "weights": {
           "items": {
@@ -215,56 +215,18 @@
     }
   },
   {
+    "name": "query_fundamental_matrix",
+    "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro, macro->micro, cross-fundamental slopes, and pairwise correlations [-1, +1]. Approximate AI/statistical estimate; can make mistakes and is not investment advice.",
     "annotations": {
+      "title": "Multi-Fundamental Slope & Correlation Query",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Multi-Fundamental Slope & Correlation Query"
+      "openWorldHint": false
     },
-    "description": "Query generalized multi-fundamental matrices (`mfmat.fundamental-matrix.v1`) across micro->macro, macro->micro, cross-fundamental slopes, and pairwise correlations [-1, +1]. Approximate AI/statistical estimate; can make mistakes and is not investment advice.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
-        "col_factors": {
-          "anyOf": [
-            {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Col Factors"
-        },
-        "horizons": {
-          "anyOf": [
-            {
-              "items": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Horizons"
-        },
         "matrix_id": {
           "anyOf": [
             {
@@ -298,6 +260,25 @@
           "default": null,
           "title": "Relation Type"
         },
+        "horizons": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Horizons"
+        },
         "row_factors": {
           "anyOf": [
             {
@@ -317,47 +298,49 @@
           ],
           "default": null,
           "title": "Row Factors"
+        },
+        "col_factors": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Col Factors"
         }
       },
       "title": "FundamentalMatrixQueryRequest",
       "type": "object"
     },
-    "name": "query_fundamental_matrix",
     "outputSchema": {
       "$defs": {
         "FundamentalMatrixSummary": {
           "additionalProperties": false,
           "properties": {
-            "accessible": {
-              "title": "Accessible",
-              "type": "boolean"
-            },
-            "as_of_ms": {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "title": "As Of Ms",
-              "type": "integer"
-            },
-            "col_count": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "title": "Col Count",
-              "type": "integer"
-            },
-            "horizons": {
-              "items": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "title": "Horizons",
-              "type": "array"
-            },
             "matrix_id": {
               "maxLength": 64,
               "minLength": 2,
               "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
               "title": "Matrix Id",
+              "type": "string"
+            },
+            "release_stage": {
+              "enum": [
+                "ga",
+                "preview"
+              ],
+              "title": "Release Stage",
               "type": "string"
             },
             "relation_type": {
@@ -370,20 +353,6 @@
               "title": "Relation Type",
               "type": "string"
             },
-            "release_stage": {
-              "enum": [
-                "ga",
-                "preview"
-              ],
-              "title": "Release Stage",
-              "type": "string"
-            },
-            "row_count": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "title": "Row Count",
-              "type": "integer"
-            },
             "source_basis": {
               "enum": [
                 "synthetic",
@@ -393,6 +362,37 @@
               ],
               "title": "Source Basis",
               "type": "string"
+            },
+            "as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "As Of Ms",
+              "type": "integer"
+            },
+            "horizons": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "title": "Horizons",
+              "type": "array"
+            },
+            "row_count": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Row Count",
+              "type": "integer"
+            },
+            "col_count": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Col Count",
+              "type": "integer"
+            },
+            "accessible": {
+              "title": "Accessible",
+              "type": "boolean"
             }
           },
           "required": [
@@ -413,11 +413,118 @@
           "additionalProperties": false,
           "description": "Generalized multi-fundamental matrix (`micro->macro`, `macro->micro`, `cross_fundamental`, or `pairwise_correlation`).",
           "properties": {
+            "schema_version": {
+              "const": "mfmat.fundamental-matrix.v1",
+              "default": "mfmat.fundamental-matrix.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "matrix_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "Matrix Id",
+              "type": "string"
+            },
+            "release_stage": {
+              "enum": [
+                "ga",
+                "preview"
+              ],
+              "title": "Release Stage",
+              "type": "string"
+            },
+            "relation_type": {
+              "enum": [
+                "micro_to_macro_slope",
+                "macro_to_micro_slope",
+                "cross_fundamental_slope",
+                "pairwise_correlation"
+              ],
+              "title": "Relation Type",
+              "type": "string"
+            },
+            "source_basis": {
+              "enum": [
+                "synthetic",
+                "operator_panel",
+                "bls_first_release",
+                "authorized_panel"
+              ],
+              "title": "Source Basis",
+              "type": "string"
+            },
+            "receipt_basis": {
+              "enum": [
+                "simulated_clock",
+                "recorded_receipt",
+                "archived_publication_time"
+              ],
+              "title": "Receipt Basis",
+              "type": "string"
+            },
+            "normalization": {
+              "const": "training_zscore",
+              "default": "training_zscore",
+              "title": "Normalization",
+              "type": "string"
+            },
+            "horizon_unit": {
+              "const": "release_steps",
+              "default": "release_steps",
+              "title": "Horizon Unit",
+              "type": "string"
+            },
+            "model_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Model Sha256",
+              "type": "string"
+            },
+            "panel_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Panel Sha256",
+              "type": "string"
+            },
             "as_of_ms": {
               "maximum": 253402300799999,
               "minimum": 0,
               "title": "As Of Ms",
               "type": "integer"
+            },
+            "training_cutoff_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Training Cutoff Ms",
+              "type": "integer"
+            },
+            "training_rows": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Training Rows",
+              "type": "integer"
+            },
+            "horizons": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Horizons",
+              "type": "array"
+            },
+            "row_factors": {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "title": "Row Factors",
+              "type": "array"
             },
             "col_factors": {
               "items": {
@@ -429,6 +536,20 @@
               "maxItems": 128,
               "minItems": 1,
               "title": "Col Factors",
+              "type": "array"
+            },
+            "col_status": {
+              "items": {
+                "enum": [
+                  "observed",
+                  "stale",
+                  "missing"
+                ],
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "title": "Col Status",
               "type": "array"
             },
             "col_received_ms": {
@@ -449,99 +570,6 @@
               "title": "Col Received Ms",
               "type": "array"
             },
-            "col_status": {
-              "items": {
-                "enum": [
-                  "observed",
-                  "stale",
-                  "missing"
-                ],
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "title": "Col Status",
-              "type": "array"
-            },
-            "horizon_unit": {
-              "const": "release_steps",
-              "default": "release_steps",
-              "title": "Horizon Unit",
-              "type": "string"
-            },
-            "horizons": {
-              "items": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "title": "Horizons",
-              "type": "array"
-            },
-            "matrix_id": {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "Matrix Id",
-              "type": "string"
-            },
-            "model_sha256": {
-              "pattern": "^[0-9a-f]{64}$",
-              "title": "Model Sha256",
-              "type": "string"
-            },
-            "normalization": {
-              "const": "training_zscore",
-              "default": "training_zscore",
-              "title": "Normalization",
-              "type": "string"
-            },
-            "panel_sha256": {
-              "pattern": "^[0-9a-f]{64}$",
-              "title": "Panel Sha256",
-              "type": "string"
-            },
-            "receipt_basis": {
-              "enum": [
-                "simulated_clock",
-                "recorded_receipt",
-                "archived_publication_time"
-              ],
-              "title": "Receipt Basis",
-              "type": "string"
-            },
-            "relation_type": {
-              "enum": [
-                "micro_to_macro_slope",
-                "macro_to_micro_slope",
-                "cross_fundamental_slope",
-                "pairwise_correlation"
-              ],
-              "title": "Relation Type",
-              "type": "string"
-            },
-            "release_stage": {
-              "enum": [
-                "ga",
-                "preview"
-              ],
-              "title": "Release Stage",
-              "type": "string"
-            },
-            "row_factors": {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "title": "Row Factors",
-              "type": "array"
-            },
             "sample_counts": {
               "items": {
                 "items": {
@@ -555,34 +583,6 @@
               "minItems": 1,
               "title": "Sample Counts",
               "type": "array"
-            },
-            "schema_version": {
-              "const": "mfmat.fundamental-matrix.v1",
-              "default": "mfmat.fundamental-matrix.v1",
-              "title": "Schema Version",
-              "type": "string"
-            },
-            "source_basis": {
-              "enum": [
-                "synthetic",
-                "operator_panel",
-                "bls_first_release",
-                "authorized_panel"
-              ],
-              "title": "Source Basis",
-              "type": "string"
-            },
-            "training_cutoff_ms": {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "title": "Training Cutoff Ms",
-              "type": "integer"
-            },
-            "training_rows": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "title": "Training Rows",
-              "type": "integer"
             },
             "values": {
               "items": {
@@ -632,6 +632,9 @@
       },
       "additionalProperties": false,
       "properties": {
+        "selected": {
+          "$ref": "#/$defs/FundamentalMatrixView"
+        },
         "available_matrices": {
           "items": {
             "$ref": "#/$defs/FundamentalMatrixSummary"
@@ -640,9 +643,6 @@
           "minItems": 1,
           "title": "Available Matrices",
           "type": "array"
-        },
-        "selected": {
-          "$ref": "#/$defs/FundamentalMatrixView"
         }
       },
       "required": [
@@ -654,19 +654,20 @@
     }
   },
   {
+    "name": "query_multi_dynamics",
+    "description": "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only \u2014 may contain errors, not an exact indicator; all investment responsibility rests with the user.",
     "annotations": {
+      "title": "Multi-Scale & Epoch-Contrast Fundamental Dynamics",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Multi-Scale & Epoch-Contrast Fundamental Dynamics"
+      "openWorldHint": false
     },
-    "description": "Query quantized multi-scale (`intraday`..`quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`) dynamics and epoch-vs-epoch shifts (`compare_epoch_id`). Approximate AI/statistical estimate only — may contain errors, not an exact indicator; all investment responsibility rests with the user.",
     "inputSchema": {
       "additionalProperties": false,
       "description": "Universal query contract for `query_multi_dynamics` / `POST /v1/dynamics/query`.",
       "properties": {
-        "compare_epoch_id": {
+        "view_id": {
           "anyOf": [
             {
               "maxLength": 64,
@@ -679,26 +680,7 @@
             }
           ],
           "default": null,
-          "title": "Compare Epoch Id"
-        },
-        "context_regime": {
-          "anyOf": [
-            {
-              "enum": [
-                "baseline",
-                "expansion",
-                "tightening",
-                "stress_volatility",
-                "custom_regime"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Context Regime"
+          "title": "View Id"
         },
         "domain_pair": {
           "anyOf": [
@@ -719,26 +701,6 @@
           "default": null,
           "title": "Domain Pair"
         },
-        "driver_factors": {
-          "anyOf": [
-            {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Driver Factors"
-        },
         "dynamics_type": {
           "anyOf": [
             {
@@ -756,47 +718,6 @@
           ],
           "default": null,
           "title": "Dynamics Type"
-        },
-        "epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Epoch Id"
-        },
-        "horizons": {
-          "anyOf": [
-            {
-              "items": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Horizons"
-        },
-        "max_views": {
-          "default": 4,
-          "maximum": 8,
-          "minimum": 1,
-          "title": "Max Views",
-          "type": "integer"
         },
         "scales": {
           "anyOf": [
@@ -823,6 +744,74 @@
           "default": null,
           "title": "Scales"
         },
+        "context_regime": {
+          "anyOf": [
+            {
+              "enum": [
+                "baseline",
+                "expansion",
+                "tightening",
+                "stress_volatility",
+                "custom_regime"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Regime"
+        },
+        "epoch_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Epoch Id"
+        },
+        "compare_epoch_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compare Epoch Id"
+        },
+        "horizons": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Horizons"
+        },
         "target_factors": {
           "anyOf": [
             {
@@ -843,26 +832,37 @@
           "default": null,
           "title": "Target Factors"
         },
-        "view_id": {
+        "driver_factors": {
           "anyOf": [
             {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "type": "array"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "View Id"
+          "title": "Driver Factors"
+        },
+        "max_views": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Max Views",
+          "type": "integer"
         }
       },
       "title": "MultiDynamicsQueryRequest",
       "type": "object"
     },
-    "name": "query_multi_dynamics",
     "outputSchema": {
       "$defs": {
         "DynamicsDisclaimer": {
@@ -873,16 +873,16 @@
               "title": "Ai Fallibility",
               "type": "string"
             },
-            "data_policy": {
-              "title": "Data Policy",
-              "type": "string"
-            },
             "non_advisory": {
               "title": "Non Advisory",
               "type": "string"
             },
             "user_liability": {
               "title": "User Liability",
+              "type": "string"
+            },
+            "data_policy": {
+              "title": "Data Policy",
               "type": "string"
             }
           },
@@ -897,13 +897,14 @@
         },
         "EpochContrastView": {
           "additionalProperties": false,
-          "description": "Epoch-vs-epoch (`시점 대비 시점`) shift `delta_values = current - baseline`.",
+          "description": "Epoch-vs-epoch (`\uc2dc\uc810 \ub300\ube44 \uc2dc\uc810`) shift `delta_values = current - baseline`.",
           "properties": {
-            "baseline_as_of_ms": {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "title": "Baseline As Of Ms",
-              "type": "integer"
+            "baseline_view_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "Baseline View Id",
+              "type": "string"
             },
             "baseline_epoch_id": {
               "maxLength": 64,
@@ -911,6 +912,12 @@
               "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
               "title": "Baseline Epoch Id",
               "type": "string"
+            },
+            "baseline_as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Baseline As Of Ms",
+              "type": "integer"
             },
             "baseline_values": {
               "items": {
@@ -933,13 +940,6 @@
               "minItems": 1,
               "title": "Baseline Values",
               "type": "array"
-            },
-            "baseline_view_id": {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "Baseline View Id",
-              "type": "string"
             },
             "delta_values": {
               "items": {
@@ -990,25 +990,19 @@
         "MultiDynamicsIndexItem": {
           "additionalProperties": false,
           "properties": {
-            "accessible": {
-              "title": "Accessible",
-              "type": "boolean"
+            "view_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "View Id",
+              "type": "string"
             },
-            "as_of_ms": {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "title": "As Of Ms",
-              "type": "integer"
-            },
-            "context_regime": {
+            "release_stage": {
               "enum": [
-                "baseline",
-                "expansion",
-                "tightening",
-                "stress_volatility",
-                "custom_regime"
+                "ga",
+                "preview"
               ],
-              "title": "Context Regime",
+              "title": "Release Stage",
               "type": "string"
             },
             "domain_pair": {
@@ -1032,21 +1026,6 @@
               "title": "Dynamics Type",
               "type": "string"
             },
-            "epoch_id": {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "Epoch Id",
-              "type": "string"
-            },
-            "release_stage": {
-              "enum": [
-                "ga",
-                "preview"
-              ],
-              "title": "Release Stage",
-              "type": "string"
-            },
             "scale": {
               "enum": [
                 "intraday",
@@ -1059,12 +1038,33 @@
               "title": "Scale",
               "type": "string"
             },
-            "view_id": {
+            "context_regime": {
+              "enum": [
+                "baseline",
+                "expansion",
+                "tightening",
+                "stress_volatility",
+                "custom_regime"
+              ],
+              "title": "Context Regime",
+              "type": "string"
+            },
+            "epoch_id": {
               "maxLength": 64,
               "minLength": 2,
               "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "View Id",
+              "title": "Epoch Id",
               "type": "string"
+            },
+            "as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "As Of Ms",
+              "type": "integer"
+            },
+            "accessible": {
+              "title": "Accessible",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1085,15 +1085,58 @@
           "additionalProperties": false,
           "description": "Quantized multi-scale, multi-context, domain-agnostic dynamics cube (`mfmat.multi-dynamics.v1`).",
           "properties": {
-            "as_of_ms": {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "title": "As Of Ms",
-              "type": "integer"
+            "schema_version": {
+              "const": "mfmat.multi-dynamics.v1",
+              "default": "mfmat.multi-dynamics.v1",
+              "title": "Schema Version",
+              "type": "string"
             },
-            "attestation_id": {
-              "pattern": "^[0-9a-f]{64}$",
-              "title": "Attestation Id",
+            "view_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "View Id",
+              "type": "string"
+            },
+            "release_stage": {
+              "enum": [
+                "ga",
+                "preview"
+              ],
+              "title": "Release Stage",
+              "type": "string"
+            },
+            "domain_pair": {
+              "enum": [
+                "macro_to_macro",
+                "micro_to_micro",
+                "macro_to_micro",
+                "micro_to_macro",
+                "cross_domain"
+              ],
+              "title": "Domain Pair",
+              "type": "string"
+            },
+            "dynamics_type": {
+              "enum": [
+                "directional_slope",
+                "pairwise_correlation",
+                "lead_lag_elasticity",
+                "dispersion_coupling"
+              ],
+              "title": "Dynamics Type",
+              "type": "string"
+            },
+            "scale": {
+              "enum": [
+                "intraday",
+                "daily",
+                "weekly",
+                "monthly",
+                "quarterly",
+                "release_steps"
+              ],
+              "title": "Scale",
               "type": "string"
             },
             "context_regime": {
@@ -1107,22 +1150,58 @@
               "title": "Context Regime",
               "type": "string"
             },
+            "epoch_id": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "title": "Epoch Id",
+              "type": "string"
+            },
+            "as_of_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "As Of Ms",
+              "type": "integer"
+            },
+            "quantization_decimals": {
+              "const": 4,
+              "default": 4,
+              "title": "Quantization Decimals",
+              "type": "integer"
+            },
             "data_disclosure": {
               "maxLength": 128,
               "minLength": 1,
               "title": "Data Disclosure",
               "type": "string"
             },
-            "domain_pair": {
-              "enum": [
-                "macro_to_macro",
-                "micro_to_micro",
-                "macro_to_micro",
-                "micro_to_macro",
-                "cross_domain"
-              ],
-              "title": "Domain Pair",
+            "attestation_id": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Attestation Id",
               "type": "string"
+            },
+            "horizons": {
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Horizons",
+              "type": "array"
+            },
+            "target_factors": {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "title": "Target Factors",
+              "type": "array"
             },
             "driver_factors": {
               "items": {
@@ -1150,89 +1229,6 @@
               "title": "Driver Status",
               "type": "array"
             },
-            "dynamics_type": {
-              "enum": [
-                "directional_slope",
-                "pairwise_correlation",
-                "lead_lag_elasticity",
-                "dispersion_coupling"
-              ],
-              "title": "Dynamics Type",
-              "type": "string"
-            },
-            "epoch_contrast": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/EpochContrastView"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "epoch_id": {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "Epoch Id",
-              "type": "string"
-            },
-            "horizons": {
-              "items": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "maxItems": 32,
-              "minItems": 1,
-              "title": "Horizons",
-              "type": "array"
-            },
-            "quantization_decimals": {
-              "const": 4,
-              "default": 4,
-              "title": "Quantization Decimals",
-              "type": "integer"
-            },
-            "release_stage": {
-              "enum": [
-                "ga",
-                "preview"
-              ],
-              "title": "Release Stage",
-              "type": "string"
-            },
-            "scale": {
-              "enum": [
-                "intraday",
-                "daily",
-                "weekly",
-                "monthly",
-                "quarterly",
-                "release_steps"
-              ],
-              "title": "Scale",
-              "type": "string"
-            },
-            "schema_version": {
-              "const": "mfmat.multi-dynamics.v1",
-              "default": "mfmat.multi-dynamics.v1",
-              "title": "Schema Version",
-              "type": "string"
-            },
-            "target_factors": {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "title": "Target Factors",
-              "type": "array"
-            },
             "values": {
               "items": {
                 "items": {
@@ -1255,12 +1251,16 @@
               "title": "Values",
               "type": "array"
             },
-            "view_id": {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "title": "View Id",
-              "type": "string"
+            "epoch_contrast": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EpochContrastView"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             }
           },
           "required": [
@@ -1287,6 +1287,15 @@
       "additionalProperties": false,
       "description": "Multi-scale / epoch-contrast response paired with mandatory AI fallibility & user-liability disclaimer.",
       "properties": {
+        "matched_views": {
+          "items": {
+            "$ref": "#/$defs/MultiDynamicsView"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Matched Views",
+          "type": "array"
+        },
         "catalog_index": {
           "items": {
             "$ref": "#/$defs/MultiDynamicsIndexItem"
@@ -1298,15 +1307,6 @@
         },
         "disclaimer": {
           "$ref": "#/$defs/DynamicsDisclaimer"
-        },
-        "matched_views": {
-          "items": {
-            "$ref": "#/$defs/MultiDynamicsView"
-          },
-          "maxItems": 8,
-          "minItems": 1,
-          "title": "Matched Views",
-          "type": "array"
         }
       },
       "required": [
@@ -1319,31 +1319,292 @@
     }
   },
   {
+    "name": "explain_multi_dynamics",
+    "description": "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics, correlation views, or zero-retention BYOD partner time-series panels with point-in-time/revision verification, attestation evidence IDs, stale/missing exclusions, optional earlier-view contrast, and mandatory non-advisory disclaimers.",
     "annotations": {
+      "title": "Grounded Multi-Scale Dynamics Explanation",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Grounded Multi-Scale Dynamics Explanation"
+      "openWorldHint": false
     },
-    "description": "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics or correlation views with attestation evidence IDs, stale/missing exclusions, optional earlier-view contrast, and mandatory non-advisory disclaimers.",
     "inputSchema": {
+      "$defs": {
+        "CustomerPanelInput": {
+          "additionalProperties": false,
+          "description": "Zero-retention ephemeral BYOD customer panel input evaluated strictly in RAM.",
+          "properties": {
+            "rights_basis": {
+              "enum": [
+                "byod_authorized",
+                "public_stats",
+                "synthetic"
+              ],
+              "title": "Rights Basis",
+              "type": "string"
+            },
+            "scale": {
+              "enum": [
+                "intraday",
+                "daily",
+                "weekly",
+                "monthly",
+                "quarterly",
+                "release_steps"
+              ],
+              "title": "Scale",
+              "type": "string"
+            },
+            "series": {
+              "items": {
+                "$ref": "#/$defs/CustomerPanelSeriesSpec"
+              },
+              "maxItems": 32,
+              "minItems": 2,
+              "title": "Series",
+              "type": "array"
+            },
+            "decisions_ms": {
+              "items": {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 512,
+              "minItems": 4,
+              "title": "Decisions Ms",
+              "type": "array"
+            },
+            "observations": {
+              "items": {
+                "$ref": "#/$defs/CustomerPanelObservation"
+              },
+              "maxItems": 2048,
+              "minItems": 8,
+              "title": "Observations",
+              "type": "array"
+            }
+          },
+          "required": [
+            "rights_basis",
+            "scale",
+            "series",
+            "decisions_ms",
+            "observations"
+          ],
+          "title": "CustomerPanelInput",
+          "type": "object"
+        },
+        "CustomerPanelObservation": {
+          "additionalProperties": false,
+          "description": "One point-in-time vintage observation row for an ephemeral BYOD customer panel.",
+          "properties": {
+            "factor": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Factor",
+              "type": "string"
+            },
+            "observed_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Observed Ms",
+              "type": "integer"
+            },
+            "published_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Published Ms",
+              "type": "integer"
+            },
+            "received_ms": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "title": "Received Ms",
+              "type": "integer"
+            },
+            "revision": {
+              "maximum": 1000,
+              "minimum": 0,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Value"
+            }
+          },
+          "required": [
+            "factor",
+            "observed_ms",
+            "published_ms",
+            "received_ms",
+            "revision",
+            "value"
+          ],
+          "title": "CustomerPanelObservation",
+          "type": "object"
+        },
+        "CustomerPanelSeriesSpec": {
+          "additionalProperties": false,
+          "description": "Declared factor and native unit for an ephemeral BYOD customer panel.",
+          "properties": {
+            "factor": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Factor",
+              "type": "string"
+            },
+            "unit": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_./:%+ -]{1,64}$",
+              "title": "Unit",
+              "type": "string"
+            },
+            "max_age_ms": {
+              "anyOf": [
+                {
+                  "maximum": 253402300799999,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Age Ms"
+            }
+          },
+          "required": [
+            "factor",
+            "unit"
+          ],
+          "title": "CustomerPanelSeriesSpec",
+          "type": "object"
+        }
+      },
       "additionalProperties": false,
       "description": "Request contract for `explain_multi_dynamics` / `POST /v1/dynamics/explain`.",
       "properties": {
-        "as_of_ms": {
+        "view_id": {
           "anyOf": [
             {
-              "maximum": 253402300799999,
-              "minimum": 0,
-              "type": "integer"
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "As Of Ms"
+          "title": "View Id"
+        },
+        "domain_pair": {
+          "anyOf": [
+            {
+              "enum": [
+                "macro_to_macro",
+                "micro_to_micro",
+                "macro_to_micro",
+                "micro_to_macro",
+                "cross_domain"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain Pair"
+        },
+        "dynamics_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "directional_slope",
+                "pairwise_correlation",
+                "lead_lag_elasticity",
+                "dispersion_coupling"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dynamics Type"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "enum": [
+                "intraday",
+                "daily",
+                "weekly",
+                "monthly",
+                "quarterly",
+                "release_steps"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "context_regime": {
+          "anyOf": [
+            {
+              "enum": [
+                "baseline",
+                "expansion",
+                "tightening",
+                "stress_volatility",
+                "custom_regime"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Regime"
+        },
+        "epoch_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Epoch Id"
         },
         "compare_epoch_id": {
           "anyOf": [
@@ -1375,96 +1636,33 @@
           "default": null,
           "title": "Compare View Id"
         },
-        "context_regime": {
+        "as_of_ms": {
           "anyOf": [
             {
-              "enum": [
-                "baseline",
-                "expansion",
-                "tightening",
-                "stress_volatility",
-                "custom_regime"
-              ],
-              "type": "string"
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "type": "integer"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "Context Regime"
+          "title": "As Of Ms"
         },
-        "domain_pair": {
+        "compare_as_of_ms": {
           "anyOf": [
             {
-              "enum": [
-                "macro_to_macro",
-                "micro_to_micro",
-                "macro_to_micro",
-                "micro_to_macro",
-                "cross_domain"
-              ],
-              "type": "string"
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "type": "integer"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "Domain Pair"
-        },
-        "driver_factors": {
-          "anyOf": [
-            {
-              "items": {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              "maxItems": 128,
-              "minItems": 1,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Driver Factors"
-        },
-        "dynamics_type": {
-          "anyOf": [
-            {
-              "enum": [
-                "directional_slope",
-                "pairwise_correlation",
-                "lead_lag_elasticity",
-                "dispersion_coupling"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Dynamics Type"
-        },
-        "epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Epoch Id"
+          "title": "Compare As Of Ms"
         },
         "horizon": {
           "anyOf": [
@@ -1479,26 +1677,6 @@
           ],
           "default": null,
           "title": "Horizon"
-        },
-        "scale": {
-          "anyOf": [
-            {
-              "enum": [
-                "intraday",
-                "daily",
-                "weekly",
-                "monthly",
-                "quarterly",
-                "release_steps"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Scale"
         },
         "target_factors": {
           "anyOf": [
@@ -1520,6 +1698,26 @@
           "default": null,
           "title": "Target Factors"
         },
+        "driver_factors": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver Factors"
+        },
         "top_k": {
           "default": 5,
           "maximum": 16,
@@ -1532,26 +1730,21 @@
           "title": "Use Local Llm",
           "type": "boolean"
         },
-        "view_id": {
+        "customer_panel": {
           "anyOf": [
             {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
+              "$ref": "#/$defs/CustomerPanelInput"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "View Id"
+          "default": null
         }
       },
       "title": "DynamicsExplanationRequest",
       "type": "object"
     },
-    "name": "explain_multi_dynamics",
     "outputSchema": {
       "$defs": {
         "DynamicsDisclaimer": {
@@ -1562,16 +1755,16 @@
               "title": "Ai Fallibility",
               "type": "string"
             },
-            "data_policy": {
-              "title": "Data Policy",
-              "type": "string"
-            },
             "non_advisory": {
               "title": "Non Advisory",
               "type": "string"
             },
             "user_liability": {
               "title": "User Liability",
+              "type": "string"
+            },
+            "data_policy": {
+              "title": "Data Policy",
               "type": "string"
             }
           },
@@ -1588,20 +1781,24 @@
           "additionalProperties": false,
           "description": "One grounded pair coefficient and reproducible evidence identifier.",
           "properties": {
-            "delta_value": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Delta Value"
+            "evidence_id": {
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Evidence Id",
+              "type": "string"
+            },
+            "target_factor": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Target Factor",
+              "type": "string"
+            },
+            "driver_factor": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Driver Factor",
+              "type": "string"
             },
             "direction": {
               "enum": [
@@ -1612,17 +1809,16 @@
               "title": "Direction",
               "type": "string"
             },
-            "driver_factor": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Driver Factor",
-              "type": "string"
-            },
-            "evidence_id": {
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Evidence Id",
-              "type": "string"
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "title": "Value"
             },
             "prior_value": {
               "anyOf": [
@@ -1639,35 +1835,32 @@
               "default": null,
               "title": "Prior Value"
             },
-            "sign_flipped": {
-              "title": "Sign Flipped",
-              "type": "boolean"
-            },
-            "summary_en": {
-              "title": "Summary En",
-              "type": "string"
-            },
-            "summary_ko": {
-              "title": "Summary Ko",
-              "type": "string"
-            },
-            "target_factor": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Target Factor",
-              "type": "string"
-            },
-            "value": {
+            "delta_value": {
               "anyOf": [
                 {
                   "type": "number"
                 },
                 {
                   "type": "integer"
+                },
+                {
+                  "type": "null"
                 }
               ],
-              "title": "Value"
+              "default": null,
+              "title": "Delta Value"
+            },
+            "sign_flipped": {
+              "title": "Sign Flipped",
+              "type": "boolean"
+            },
+            "summary_ko": {
+              "title": "Summary Ko",
+              "type": "string"
+            },
+            "summary_en": {
+              "title": "Summary En",
+              "type": "string"
             }
           },
           "required": [
@@ -1713,16 +1906,130 @@
       "additionalProperties": false,
       "description": "Grounded bilingual explanation of a frozen multi-dynamics view (`mfmat.dynamics-explanation.v1`).",
       "properties": {
+        "schema_version": {
+          "const": "mfmat.dynamics-explanation.v1",
+          "default": "mfmat.dynamics-explanation.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "view_id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+          "title": "View Id",
+          "type": "string"
+        },
+        "release_stage": {
+          "enum": [
+            "ga",
+            "preview"
+          ],
+          "title": "Release Stage",
+          "type": "string"
+        },
+        "domain_pair": {
+          "enum": [
+            "macro_to_macro",
+            "micro_to_micro",
+            "macro_to_micro",
+            "micro_to_macro",
+            "cross_domain"
+          ],
+          "title": "Domain Pair",
+          "type": "string"
+        },
+        "dynamics_type": {
+          "enum": [
+            "directional_slope",
+            "pairwise_correlation",
+            "lead_lag_elasticity",
+            "dispersion_coupling"
+          ],
+          "title": "Dynamics Type",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "intraday",
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "release_steps"
+          ],
+          "title": "Scale",
+          "type": "string"
+        },
+        "context_regime": {
+          "enum": [
+            "baseline",
+            "expansion",
+            "tightening",
+            "stress_volatility",
+            "custom_regime"
+          ],
+          "title": "Context Regime",
+          "type": "string"
+        },
+        "epoch_id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+          "title": "Epoch Id",
+          "type": "string"
+        },
         "as_of_ms": {
           "maximum": 253402300799999,
           "minimum": 0,
           "title": "As Of Ms",
           "type": "integer"
         },
+        "horizon": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Horizon",
+          "type": "integer"
+        },
+        "quantization_decimals": {
+          "const": 4,
+          "default": 4,
+          "title": "Quantization Decimals",
+          "type": "integer"
+        },
         "attestation_id": {
           "pattern": "^[0-9a-f]{64}$",
           "title": "Attestation Id",
           "type": "string"
+        },
+        "compare_view_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compare View Id"
+        },
+        "compare_epoch_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compare Epoch Id"
         },
         "compare_as_of_ms": {
           "anyOf": [
@@ -1751,132 +2058,12 @@
           "default": null,
           "title": "Compare Attestation Id"
         },
-        "compare_epoch_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare Epoch Id"
-        },
-        "compare_view_id": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "minLength": 2,
-              "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Compare View Id"
-        },
-        "context_regime": {
-          "enum": [
-            "baseline",
-            "expansion",
-            "tightening",
-            "stress_volatility",
-            "custom_regime"
-          ],
-          "title": "Context Regime",
-          "type": "string"
-        },
-        "disclaimer": {
-          "$ref": "#/$defs/DynamicsDisclaimer"
-        },
-        "domain_pair": {
-          "enum": [
-            "macro_to_macro",
-            "micro_to_micro",
-            "macro_to_micro",
-            "micro_to_macro",
-            "cross_domain"
-          ],
-          "title": "Domain Pair",
-          "type": "string"
-        },
-        "dynamics_type": {
-          "enum": [
-            "directional_slope",
-            "pairwise_correlation",
-            "lead_lag_elasticity",
-            "dispersion_coupling"
-          ],
-          "title": "Dynamics Type",
-          "type": "string"
-        },
-        "epoch_id": {
-          "maxLength": 64,
-          "minLength": 2,
-          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-          "title": "Epoch Id",
-          "type": "string"
-        },
-        "excluded_drivers": {
-          "items": {
-            "$ref": "#/$defs/ExcludedDriverItem"
-          },
-          "title": "Excluded Drivers",
-          "type": "array"
-        },
-        "horizon": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "title": "Horizon",
-          "type": "integer"
-        },
-        "limitations": {
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Limitations",
-          "type": "array"
-        },
-        "observed_pair_count": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Observed Pair Count",
-          "type": "integer"
-        },
-        "quantization_decimals": {
-          "const": 4,
-          "default": 4,
-          "title": "Quantization Decimals",
-          "type": "integer"
-        },
         "ranking_source": {
           "enum": [
             "deterministic_fallback",
             "local_model_verified"
           ],
           "title": "Ranking Source",
-          "type": "string"
-        },
-        "regime_sign_flips": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Regime Sign Flips",
-          "type": "array"
-        },
-        "release_stage": {
-          "enum": [
-            "ga",
-            "preview"
-          ],
-          "title": "Release Stage",
           "type": "string"
         },
         "rms_off_diagonal_coupling": {
@@ -1891,43 +2078,24 @@
           "ge": 0,
           "title": "Rms Off Diagonal Coupling"
         },
-        "scale": {
-          "enum": [
-            "intraday",
-            "daily",
-            "weekly",
-            "monthly",
-            "quarterly",
-            "release_steps"
-          ],
-          "title": "Scale",
-          "type": "string"
+        "observed_pair_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed Pair Count",
+          "type": "integer"
         },
-        "schema_version": {
-          "const": "mfmat.dynamics-explanation.v1",
-          "default": "mfmat.dynamics-explanation.v1",
-          "title": "Schema Version",
-          "type": "string"
+        "excluded_drivers": {
+          "items": {
+            "$ref": "#/$defs/ExcludedDriverItem"
+          },
+          "title": "Excluded Drivers",
+          "type": "array"
         },
         "selected_highlights": {
           "items": {
             "$ref": "#/$defs/DynamicsHighlightItem"
           },
           "title": "Selected Highlights",
-          "type": "array"
-        },
-        "top_epoch_shifts": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Top Epoch Shifts",
-          "type": "array"
-        },
-        "top_negative_hedges": {
-          "items": {
-            "$ref": "#/$defs/DynamicsHighlightItem"
-          },
-          "title": "Top Negative Hedges",
           "type": "array"
         },
         "top_positive_comovements": {
@@ -1937,12 +2105,37 @@
           "title": "Top Positive Comovements",
           "type": "array"
         },
-        "view_id": {
-          "maxLength": 64,
-          "minLength": 2,
-          "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
-          "title": "View Id",
-          "type": "string"
+        "top_negative_hedges": {
+          "items": {
+            "$ref": "#/$defs/DynamicsHighlightItem"
+          },
+          "title": "Top Negative Hedges",
+          "type": "array"
+        },
+        "top_epoch_shifts": {
+          "items": {
+            "$ref": "#/$defs/DynamicsHighlightItem"
+          },
+          "title": "Top Epoch Shifts",
+          "type": "array"
+        },
+        "regime_sign_flips": {
+          "items": {
+            "$ref": "#/$defs/DynamicsHighlightItem"
+          },
+          "title": "Regime Sign Flips",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Limitations",
+          "type": "array"
+        },
+        "disclaimer": {
+          "$ref": "#/$defs/DynamicsDisclaimer"
         }
       },
       "required": [
@@ -1973,14 +2166,15 @@
     }
   },
   {
+    "name": "audit_point_in_time",
+    "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
     "annotations": {
+      "title": "Point-in-Time Visibility Audit",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Point-in-Time Visibility Audit"
+      "openWorldHint": false
     },
-    "description": "Audit non-personal UTC millisecond timestamp order (`observed_ms <= published_ms <= received_ms`) and cutoff visibility (`received_ms <= as_of_ms`). Returns aggregate counts only.",
     "inputSchema": {
       "$defs": {
         "PointInTimeRow": {
@@ -2016,6 +2210,14 @@
       },
       "additionalProperties": false,
       "properties": {
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "authorized"
+          ],
+          "title": "Source Basis",
+          "type": "string"
+        },
         "as_of_ms": {
           "maximum": 253402300799999,
           "minimum": 0,
@@ -2030,14 +2232,6 @@
           "minItems": 1,
           "title": "Rows",
           "type": "array"
-        },
-        "source_basis": {
-          "enum": [
-            "synthetic",
-            "authorized"
-          ],
-          "title": "Source Basis",
-          "type": "string"
         }
       },
       "required": [
@@ -2048,10 +2242,21 @@
       "title": "PointInTimeAuditRequest",
       "type": "object"
     },
-    "name": "audit_point_in_time",
     "outputSchema": {
       "additionalProperties": false,
       "properties": {
+        "total_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Total Rows",
+          "type": "integer"
+        },
+        "visible_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Visible Rows",
+          "type": "integer"
+        },
         "future_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
@@ -2067,18 +2272,6 @@
         "passed": {
           "title": "Passed",
           "type": "boolean"
-        },
-        "total_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Total Rows",
-          "type": "integer"
-        },
-        "visible_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Visible Rows",
-          "type": "integer"
         }
       },
       "required": [
@@ -2093,14 +2286,15 @@
     }
   },
   {
+    "name": "audit_split_overlap",
+    "description": "Audit closed `[decision_ms, outcome_ms]` intervals across train and validation splits for boundary breaches, embargo `[validation_start_ms - embargo_ms, validation_start_ms)` violations, and cross-split pair overlaps. Returns aggregate counts only.",
     "annotations": {
+      "title": "Chronological Split & Embargo Audit",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Chronological Split & Embargo Audit"
+      "openWorldHint": false
     },
-    "description": "Audit closed `[decision_ms, outcome_ms]` intervals across train and validation splits for boundary breaches, embargo `[validation_start_ms - embargo_ms, validation_start_ms)` violations, and cross-split pair overlaps. Returns aggregate counts only.",
     "inputSchema": {
       "$defs": {
         "SplitSpanRow": {
@@ -2129,12 +2323,6 @@
       },
       "additionalProperties": false,
       "properties": {
-        "embargo_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "Embargo Ms",
-          "type": "integer"
-        },
         "source_basis": {
           "enum": [
             "synthetic",
@@ -2142,6 +2330,18 @@
           ],
           "title": "Source Basis",
           "type": "string"
+        },
+        "validation_start_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "Validation Start Ms",
+          "type": "integer"
+        },
+        "embargo_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "Embargo Ms",
+          "type": "integer"
         },
         "train": {
           "items": {
@@ -2160,12 +2360,6 @@
           "minItems": 1,
           "title": "Validation",
           "type": "array"
-        },
-        "validation_start_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "Validation Start Ms",
-          "type": "integer"
         }
       },
       "required": [
@@ -2178,10 +2372,21 @@
       "title": "SplitOverlapAuditRequest",
       "type": "object"
     },
-    "name": "audit_split_overlap",
     "outputSchema": {
       "additionalProperties": false,
       "properties": {
+        "train_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Train Rows",
+          "type": "integer"
+        },
+        "validation_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Validation Rows",
+          "type": "integer"
+        },
         "invalid_train_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
@@ -2193,16 +2398,6 @@
           "minimum": 0,
           "title": "Invalid Validation Rows",
           "type": "integer"
-        },
-        "overlap_pairs": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Overlap Pairs",
-          "type": "integer"
-        },
-        "passed": {
-          "title": "Passed",
-          "type": "boolean"
         },
         "train_boundary_rows": {
           "maximum": 9007199254740991,
@@ -2216,23 +2411,21 @@
           "title": "Train Embargo Rows",
           "type": "integer"
         },
-        "train_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Train Rows",
-          "type": "integer"
-        },
         "validation_boundary_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
           "title": "Validation Boundary Rows",
           "type": "integer"
         },
-        "validation_rows": {
+        "overlap_pairs": {
           "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "Validation Rows",
+          "title": "Overlap Pairs",
           "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2251,32 +2444,38 @@
     }
   },
   {
+    "name": "audit_vintage_asof",
+    "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`).",
     "annotations": {
+      "title": "Vintage & Revision As-Of Audit",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "Vintage & Revision As-Of Audit"
+      "openWorldHint": false
     },
-    "description": "Audit point-in-time vintage selection across official publication (`published`) vs collector receipt (`received`) clocks, future revision backfills (`future_revision_rows`), superseded vintages, and date-only intraday precision ambiguity (`status='UNKNOWN'`).",
     "inputSchema": {
       "$defs": {
         "VintageAsOfRow": {
           "additionalProperties": false,
           "properties": {
+            "series_key": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "title": "Series Key",
+              "type": "string"
+            },
             "observed_ms": {
               "maximum": 253402300799999,
               "minimum": 0,
               "title": "Observed Ms",
               "type": "integer"
             },
-            "precision": {
-              "enum": [
-                "ms",
-                "date"
-              ],
-              "title": "Precision",
-              "type": "string"
+            "vintage_seq": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Vintage Seq",
+              "type": "integer"
             },
             "published_ms": {
               "maximum": 253402300799999,
@@ -2290,22 +2489,17 @@
               "title": "Received Ms",
               "type": "integer"
             },
+            "precision": {
+              "enum": [
+                "ms",
+                "date"
+              ],
+              "title": "Precision",
+              "type": "string"
+            },
             "selected": {
               "title": "Selected",
               "type": "boolean"
-            },
-            "series_key": {
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "title": "Series Key",
-              "type": "string"
-            },
-            "vintage_seq": {
-              "maximum": 2147483647,
-              "minimum": 0,
-              "title": "Vintage Seq",
-              "type": "integer"
             }
           },
           "required": [
@@ -2323,11 +2517,13 @@
       },
       "additionalProperties": false,
       "properties": {
-        "as_of_ms": {
-          "maximum": 253402300799999,
-          "minimum": 0,
-          "title": "As Of Ms",
-          "type": "integer"
+        "source_basis": {
+          "enum": [
+            "synthetic",
+            "authorized"
+          ],
+          "title": "Source Basis",
+          "type": "string"
         },
         "availability_basis": {
           "enum": [
@@ -2337,6 +2533,12 @@
           "title": "Availability Basis",
           "type": "string"
         },
+        "as_of_ms": {
+          "maximum": 253402300799999,
+          "minimum": 0,
+          "title": "As Of Ms",
+          "type": "integer"
+        },
         "rows": {
           "items": {
             "$ref": "#/$defs/VintageAsOfRow"
@@ -2345,14 +2547,6 @@
           "minItems": 1,
           "title": "Rows",
           "type": "array"
-        },
-        "source_basis": {
-          "enum": [
-            "synthetic",
-            "authorized"
-          ],
-          "title": "Source Basis",
-          "type": "string"
         }
       },
       "required": [
@@ -2364,26 +2558,25 @@
       "title": "VintageAsOfAuditRequest",
       "type": "object"
     },
-    "name": "audit_vintage_asof",
     "outputSchema": {
       "additionalProperties": false,
       "properties": {
-        "ambiguous_precision_rows": {
+        "total_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "Ambiguous Precision Rows",
+          "title": "Total Rows",
           "type": "integer"
         },
-        "future_revision_rows": {
+        "selected_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "Future Revision Rows",
+          "title": "Selected Rows",
           "type": "integer"
         },
-        "future_rows": {
+        "visible_selected_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "Future Rows",
+          "title": "Visible Selected Rows",
           "type": "integer"
         },
         "invalid_rows": {
@@ -2392,14 +2585,28 @@
           "title": "Invalid Rows",
           "type": "integer"
         },
-        "passed": {
-          "title": "Passed",
-          "type": "boolean"
-        },
-        "selected_rows": {
+        "future_rows": {
           "maximum": 9007199254740991,
           "minimum": 0,
-          "title": "Selected Rows",
+          "title": "Future Rows",
+          "type": "integer"
+        },
+        "future_revision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Future Revision Rows",
+          "type": "integer"
+        },
+        "superseded_revision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Superseded Revision Rows",
+          "type": "integer"
+        },
+        "ambiguous_precision_rows": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Ambiguous Precision Rows",
           "type": "integer"
         },
         "status": {
@@ -2411,23 +2618,9 @@
           "title": "Status",
           "type": "string"
         },
-        "superseded_revision_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Superseded Revision Rows",
-          "type": "integer"
-        },
-        "total_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Total Rows",
-          "type": "integer"
-        },
-        "visible_selected_rows": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Visible Selected Rows",
-          "type": "integer"
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2447,14 +2640,15 @@
     }
   },
   {
+    "name": "batch_execute",
+    "description": "Execute 1 to 16 MFMAT dynamics/matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
     "annotations": {
+      "title": "MFMAT Multi-Request Batch Execution",
+      "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true,
-      "title": "MFMAT Multi-Request Batch Execution"
+      "openWorldHint": false
     },
-    "description": "Execute 1 to 16 MFMAT dynamics/matrix queries or temporal quality audits in a single batched call with isolated per-item status and results.",
     "inputSchema": {
       "$defs": {
         "BatchItemRequest": {
@@ -2466,11 +2660,6 @@
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
               "title": "Id",
               "type": "string"
-            },
-            "params": {
-              "additionalProperties": true,
-              "title": "Params",
-              "type": "object"
             },
             "tool": {
               "enum": [
@@ -2484,6 +2673,11 @@
               ],
               "title": "Tool",
               "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "title": "Params",
+              "type": "object"
             }
           },
           "required": [
@@ -2512,24 +2706,11 @@
       "title": "BatchExecuteRequest",
       "type": "object"
     },
-    "name": "batch_execute",
     "outputSchema": {
       "$defs": {
         "BatchItemResult": {
           "additionalProperties": false,
           "properties": {
-            "error": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Error"
-            },
             "id": {
               "maxLength": 64,
               "minLength": 1,
@@ -2537,9 +2718,26 @@
               "title": "Id",
               "type": "string"
             },
+            "tool": {
+              "enum": [
+                "get_factor_matrix",
+                "query_fundamental_matrix",
+                "query_multi_dynamics",
+                "explain_multi_dynamics",
+                "audit_point_in_time",
+                "audit_split_overlap",
+                "audit_vintage_asof"
+              ],
+              "title": "Tool",
+              "type": "string"
+            },
             "ok": {
               "title": "Ok",
               "type": "boolean"
+            },
+            "status": {
+              "title": "Status",
+              "type": "integer"
             },
             "result": {
               "anyOf": [
@@ -2554,22 +2752,17 @@
               "default": null,
               "title": "Result"
             },
-            "status": {
-              "title": "Status",
-              "type": "integer"
-            },
-            "tool": {
-              "enum": [
-                "get_factor_matrix",
-                "query_fundamental_matrix",
-                "query_multi_dynamics",
-                "explain_multi_dynamics",
-                "audit_point_in_time",
-                "audit_split_overlap",
-                "audit_vintage_asof"
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
               ],
-              "title": "Tool",
-              "type": "string"
+              "default": null,
+              "title": "Error"
             }
           },
           "required": [
@@ -2584,6 +2777,18 @@
       },
       "additionalProperties": false,
       "properties": {
+        "total": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Total",
+          "type": "integer"
+        },
+        "succeeded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Succeeded",
+          "type": "integer"
+        },
         "failed": {
           "maximum": 9007199254740991,
           "minimum": 0,
@@ -2598,18 +2803,6 @@
           "minItems": 1,
           "title": "Results",
           "type": "array"
-        },
-        "succeeded": {
-          "maximum": 9007199254740991,
-          "minimum": 0,
-          "title": "Succeeded",
-          "type": "integer"
-        },
-        "total": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "title": "Total",
-          "type": "integer"
         }
       },
       "required": [

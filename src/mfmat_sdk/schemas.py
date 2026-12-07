@@ -15,10 +15,14 @@ MAX_DYNAMICS_VIEWS = 64
 MAX_RETURNED_VIEWS = 8
 MAX_BATCH_ITEMS = 16
 MAX_TOP_K = 16
+MAX_BYOD_SERIES = 32
+MAX_BYOD_DECISIONS = 512
+MAX_BYOD_OBSERVATIONS = 2048
 MAX_COUNT = 2**53 - 1
 MAX_VINTAGE = 2**31 - 1
 
 SERIES_KEY_PATTERN = r"^[A-Za-z0-9_.:-]{1,64}$"
+UNIT_LABEL_PATTERN = r"^[A-Za-z0-9_./:%+ -]{1,64}$"
 MATRIX_ID_PATTERN = r"^[a-z0-9][a-z0-9_.-]{1,63}$"
 FACTOR_MATRIX_SCHEMA_VERSION = "mfmat.factor-matrix.v1"
 FUNDAMENTAL_MATRIX_SCHEMA_VERSION = "mfmat.fundamental-matrix.v1"
@@ -102,6 +106,7 @@ DynamicsType = Literal[
 DynamicsScale = Literal["intraday", "daily", "weekly", "monthly", "quarterly", "release_steps"]
 ContextRegime = Literal["baseline", "expansion", "tightening", "stress_volatility", "custom_regime"]
 ReleaseStage = Literal["ga", "preview"]
+ByodRightsBasis = Literal["byod_authorized", "public_stats", "synthetic"]
 PriorityLane = Literal["standard", "priority"]
 SingleToolName = Literal[
     "get_factor_matrix",
@@ -623,6 +628,61 @@ class ExcludedDriverItem(StrictModel):
     status: Literal["stale", "missing"]
 
 
+class CustomerPanelSeriesSpec(StrictModel):
+    """Declared factor and native unit for an ephemeral BYOD customer panel."""
+
+    factor: SeriesKey
+    unit: Annotated[str, Field(min_length=1, max_length=64, pattern=UNIT_LABEL_PATTERN)]
+    max_age_ms: Annotated[StrictInt, Field(ge=1, le=MAX_MS)] | None = None
+
+
+class CustomerPanelObservation(StrictModel):
+    """One point-in-time vintage observation row for an ephemeral BYOD customer panel."""
+
+    factor: SeriesKey
+    observed_ms: BoundedMs
+    published_ms: BoundedMs
+    received_ms: BoundedMs
+    revision: Annotated[StrictInt, Field(ge=0, le=1000)]
+    value: StrictFloat | StrictInt | None
+
+    @model_validator(mode="after")
+    def _validate_causal_clocks(self) -> CustomerPanelObservation:
+        if not (self.observed_ms <= self.published_ms <= self.received_ms):
+            raise ValueError(
+                "Causal timestamp violation in customer_panel (expected observed_ms <= published_ms <= received_ms)"
+            )
+        if isinstance(self.value, (int, float)) and not math.isfinite(float(self.value)):
+            raise ValueError("Observation value must be finite number or null")
+        return self
+
+
+class CustomerPanelInput(StrictModel):
+    """Zero-retention ephemeral BYOD customer panel input evaluated strictly in RAM."""
+
+    rights_basis: ByodRightsBasis
+    scale: DynamicsScale
+    series: list[CustomerPanelSeriesSpec] = Field(..., min_length=2, max_length=MAX_BYOD_SERIES)
+    decisions_ms: list[BoundedMs] = Field(..., min_length=4, max_length=MAX_BYOD_DECISIONS)
+    observations: list[CustomerPanelObservation] = Field(..., min_length=8, max_length=MAX_BYOD_OBSERVATIONS)
+
+    @model_validator(mode="after")
+    def _validate_panel_contract(self) -> CustomerPanelInput:
+        declared = [spec.factor for spec in self.series]
+        if len(set(declared)) != len(declared):
+            raise ValueError("Duplicate factor in customer_panel.series")
+        declared_set = set(declared)
+        prev = -1
+        for ts in self.decisions_ms:
+            if ts <= prev:
+                raise ValueError("customer_panel.decisions_ms must be strictly ascending integers")
+            prev = ts
+        for obs in self.observations:
+            if obs.factor not in declared_set:
+                raise ValueError(f"Observation references undeclared factor: {obs.factor!r}")
+        return self
+
+
 class DynamicsExplanationRequest(StrictModel):
     """Request contract for `explain_multi_dynamics` / `POST /v1/dynamics/explain`."""
 
@@ -635,11 +695,29 @@ class DynamicsExplanationRequest(StrictModel):
     compare_epoch_id: MatrixId | None = None
     compare_view_id: MatrixId | None = None
     as_of_ms: BoundedMs | None = None
+    compare_as_of_ms: BoundedMs | None = None
     horizon: PositiveCount | None = None
     target_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
     driver_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
     top_k: Annotated[StrictInt, Field(ge=1, le=MAX_TOP_K)] = 5
     use_local_llm: StrictBool = False
+    customer_panel: CustomerPanelInput | None = None
+
+    @model_validator(mode="after")
+    def _validate_byod_combinations(self) -> DynamicsExplanationRequest:
+        if self.customer_panel is not None:
+            if self.view_id is not None or self.compare_view_id is not None:
+                raise ValueError("view_id and compare_view_id cannot be combined with customer_panel")
+            if self.scale is not None and self.scale != self.customer_panel.scale:
+                raise ValueError("scale disagrees with customer_panel.scale")
+            eff_as_of = self.customer_panel.decisions_ms[-1] if self.as_of_ms is None else self.as_of_ms
+            if self.compare_as_of_ms is not None and self.compare_as_of_ms >= eff_as_of:
+                raise ValueError("compare_as_of_ms must be strictly earlier than as_of_ms")
+        elif self.compare_as_of_ms is not None:
+            raise ValueError(
+                "compare_as_of_ms is only supported with customer_panel; use compare_epoch_id or compare_view_id"
+            )
+        return self
 
 
 class DynamicsExplanationResponse(StrictModel):

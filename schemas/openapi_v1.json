@@ -162,6 +162,172 @@
         "title": "BatchItemResult",
         "type": "object"
       },
+      "CustomerPanelInput": {
+        "additionalProperties": false,
+        "description": "Zero-retention ephemeral BYOD customer panel input evaluated strictly in RAM.",
+        "properties": {
+          "decisions_ms": {
+            "items": {
+              "maximum": 253402300799999,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "minItems": 4,
+            "title": "Decisions Ms",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerPanelObservation"
+            },
+            "maxItems": 2048,
+            "minItems": 8,
+            "title": "Observations",
+            "type": "array"
+          },
+          "rights_basis": {
+            "enum": [
+              "byod_authorized",
+              "public_stats",
+              "synthetic"
+            ],
+            "title": "Rights Basis",
+            "type": "string"
+          },
+          "scale": {
+            "enum": [
+              "intraday",
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "release_steps"
+            ],
+            "title": "Scale",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerPanelSeriesSpec"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rights_basis",
+          "scale",
+          "series",
+          "decisions_ms",
+          "observations"
+        ],
+        "title": "CustomerPanelInput",
+        "type": "object"
+      },
+      "CustomerPanelObservation": {
+        "additionalProperties": false,
+        "description": "One point-in-time vintage observation row for an ephemeral BYOD customer panel.",
+        "properties": {
+          "factor": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Factor",
+            "type": "string"
+          },
+          "observed_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Observed Ms",
+            "type": "integer"
+          },
+          "published_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Published Ms",
+            "type": "integer"
+          },
+          "received_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "Received Ms",
+            "type": "integer"
+          },
+          "revision": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "factor",
+          "observed_ms",
+          "published_ms",
+          "received_ms",
+          "revision",
+          "value"
+        ],
+        "title": "CustomerPanelObservation",
+        "type": "object"
+      },
+      "CustomerPanelSeriesSpec": {
+        "additionalProperties": false,
+        "description": "Declared factor and native unit for an ephemeral BYOD customer panel.",
+        "properties": {
+          "factor": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Factor",
+            "type": "string"
+          },
+          "max_age_ms": {
+            "anyOf": [
+              {
+                "maximum": 253402300799999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Age Ms"
+          },
+          "unit": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_./:%+ -]{1,64}$",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "factor",
+          "unit"
+        ],
+        "title": "CustomerPanelSeriesSpec",
+        "type": "object"
+      },
       "DynamicsDisclaimer": {
         "additionalProperties": false,
         "description": "Mandatory AI fallibility, non-exact-indicator, and 100% user-liability notice.",
@@ -209,6 +375,20 @@
             ],
             "default": null,
             "title": "As Of Ms"
+          },
+          "compare_as_of_ms": {
+            "anyOf": [
+              {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Compare As Of Ms"
           },
           "compare_epoch_id": {
             "anyOf": [
@@ -258,6 +438,17 @@
             ],
             "default": null,
             "title": "Context Regime"
+          },
+          "customer_panel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerPanelInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "domain_pair": {
             "anyOf": [
@@ -779,7 +970,7 @@
       },
       "EpochContrastView": {
         "additionalProperties": false,
-        "description": "Epoch-vs-epoch (`시점 대비 시점`) shift `delta_values = current - baseline`.",
+        "description": "Epoch-vs-epoch (`\uc2dc\uc810 \ub300\ube44 \uc2dc\uc810`) shift `delta_values = current - baseline`.",
         "properties": {
           "baseline_as_of_ms": {
             "maximum": 253402300799999,
@@ -3099,6 +3290,14 @@
               "X-Catalog-Generation": {
                 "schema": {
                   "type": "integer"
+                }
+              },
+              "X-Data-Retention": {
+                "schema": {
+                  "enum": [
+                    "none"
+                  ],
+                  "type": "string"
                 }
               },
               "X-Engine-Version": {

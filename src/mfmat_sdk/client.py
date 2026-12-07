@@ -171,6 +171,18 @@ def _parse_response(resp: httpx.Response) -> tuple[dict[str, Any], CallReceipt]:
     raise MfmatApiError(resp.status_code, msg)
 
 
+
+def _serialize_explain_request(req: DynamicsExplanationRequest) -> dict[str, Any]:
+    payload = {k: v for k, v in req.model_dump().items() if v is not None}
+    panel = payload.get("customer_panel")
+    if isinstance(panel, dict) and isinstance(panel.get("series"), list):
+        panel["series"] = [
+            {sk: sv for sk, sv in spec.items() if sv is not None}
+            for spec in panel["series"]
+        ]
+    return payload
+
+
 class MfmatClient:
     """Synchronous MFMAT HTTP client supporting multi-scale dynamics, matrices, batch calls, and receipts."""
 
@@ -291,7 +303,7 @@ class MfmatClient:
         return DynamicsExplanationResponse.model_validate(
             self._post(
                 ROUTES["explain_multi_dynamics"],
-                req.model_dump(exclude_none=True),
+                _serialize_explain_request(req),
                 idempotency_key=idempotency_key,
             )
         )
@@ -490,7 +502,7 @@ class AsyncMfmatClient:
         return DynamicsExplanationResponse.model_validate(
             await self._post(
                 ROUTES["explain_multi_dynamics"],
-                req.model_dump(exclude_none=True),
+                _serialize_explain_request(req),
                 idempotency_key=idempotency_key,
             )
         )

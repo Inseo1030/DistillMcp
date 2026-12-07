@@ -814,3 +814,129 @@ def test_clients_accept_wide_factor_requests_and_reject_129_factor_overflow_pre_
         with pytest.raises(ValidationError):
             client.explain_multi_dynamics({"target_factors": too_many})
     assert calls == ["/v1/factors/query", "/v1/dynamics/query"]
+
+
+def test_byod_ephemeral_customer_panel_explain_and_causal_validation():
+    from mfmat_sdk import (
+        CustomerPanelInput,
+        CustomerPanelObservation,
+        CustomerPanelSeriesSpec,
+        DynamicsExplanationRequest,
+    )
+
+    t0 = 1_700_000_000_000
+    step = 7 * 86_400_000
+    decisions = [t0 + idx * step for idx in range(12)]
+    t_prior = decisions[5]
+    t_cur = decisions[11]
+
+    x_rate = [1.0, -1.0, 1.2, -0.8, 0.9, -1.1, 2.0, -2.2, 2.4, -2.1, 2.5, -2.3]
+    y_dur = [-0.2, 0.9, 0.5, -0.7, -0.8, 0.4, -2.1, 2.3, -2.5, 2.0, -2.6, 2.4]
+    y_cyc = [0.9, -0.7, 1.1, -0.9, 0.6, -0.8, -4.2, 4.5, -4.9, 4.3, -5.1, 4.7]
+
+    obs = []
+    for idx, d_ms in enumerate(decisions):
+        for fname, val in (("rate_shock", x_rate[idx]), ("duration_nav", y_dur[idx]), ("cyclical_beta", y_cyc[idx])):
+            obs.append(
+                CustomerPanelObservation(
+                    factor=fname,
+                    observed_ms=d_ms - 3_600_000,
+                    published_ms=d_ms - 1_800_000,
+                    received_ms=d_ms,
+                    revision=0,
+                    value=val,
+                )
+            )
+        if idx < 2:
+            obs.append(
+                CustomerPanelObservation(
+                    factor="stale_feed",
+                    observed_ms=d_ms - 3_600_000,
+                    published_ms=d_ms - 1_800_000,
+                    received_ms=d_ms,
+                    revision=0,
+                    value=None if idx == 0 else 0.5,
+                )
+            )
+    # Post-cutoff revision received after t_cur must have zero effect at as_of_ms=t_cur
+    obs.append(
+        CustomerPanelObservation(
+            factor="duration_nav",
+            observed_ms=decisions[10] - 3_600_000,
+            published_ms=t_cur + 5_000,
+            received_ms=t_cur + 10_000,
+            revision=1,
+            value=99999.0,
+        )
+    )
+
+    panel = CustomerPanelInput(
+        rights_basis="byod_authorized",
+        scale="weekly",
+        series=[
+            CustomerPanelSeriesSpec(factor="rate_shock", unit="bps"),
+            CustomerPanelSeriesSpec(factor="duration_nav", unit="pct_return"),
+            CustomerPanelSeriesSpec(factor="cyclical_beta", unit="pct_return"),
+            CustomerPanelSeriesSpec(factor="stale_feed", unit="index_pts", max_age_ms=2 * step),
+        ],
+        decisions_ms=decisions,
+        observations=obs,
+    )
+    req = DynamicsExplanationRequest(
+        as_of_ms=t_cur,
+        compare_as_of_ms=t_prior,
+        customer_panel=panel,
+        top_k=5,
+    )
+    res = explain_multi_dynamics_local(req)
+    assert res.view_id == "byod_ephemeral_current"
+    assert res.compare_view_id == "byod_ephemeral_prior"
+    assert res.compare_as_of_ms == t_prior
+    assert [(e.driver_factor, e.status) for e in res.excluded_drivers] == [("stale_feed", "stale")]
+
+    panel_no_future = panel.model_copy(update={"observations": obs[:-1]})
+    res_no_future = explain_multi_dynamics_local(
+        req.model_copy(update={"customer_panel": panel_no_future})
+    )
+    assert res == res_no_future
+
+    by_pair = {frozenset((h.target_factor, h.driver_factor)): h for h in res.top_epoch_shifts}
+    inv = by_pair[frozenset(("rate_shock", "duration_nav"))]
+    assert inv.prior_value is not None and inv.prior_value < -0.15
+    assert inv.value < -0.65 and (inv.delta_value or 0.0) < -0.35 and not inv.sign_flipped
+    flip = by_pair[frozenset(("rate_shock", "cyclical_beta"))]
+    assert flip.prior_value is not None and flip.prior_value > 0.50 and flip.value < -0.60 and flip.sign_flipped
+
+    # Causal clock violation rejected before sending
+    with pytest.raises(ValidationError):
+        CustomerPanelObservation(
+            factor="rate_shock",
+            observed_ms=100,
+            published_ms=200,
+            received_ms=150,
+            revision=0,
+            value=1.0,
+        )
+    with pytest.raises(ValidationError):
+        DynamicsExplanationRequest(compare_as_of_ms=1_700_000_000_000)
+
+    # HTTP client preserves required `"value": null` on observation rows while omitting unset top-level fields
+    captured_payloads: list[dict] = []
+
+    def handler(http_req: httpx.Request) -> httpx.Response:
+        body = json.loads(http_req.content)
+        captured_payloads.append(body)
+        return httpx.Response(200, headers={"X-Data-Retention": "none"}, json=res.model_dump())
+
+    with MfmatClient(api_key="test_token", transport=httpx.MockTransport(handler)) as client:
+        wire_res = client.explain_multi_dynamics(req)
+        assert wire_res == res
+        assert client.last_receipt is not None and client.last_receipt.data_retention == "none"
+
+    assert len(captured_payloads) == 1
+    sent = captured_payloads[0]
+    assert "view_id" not in sent
+    assert all("value" in row for row in sent["customer_panel"]["observations"])
+    assert any(row["value"] is None for row in sent["customer_panel"]["observations"])
+    assert "max_age_ms" not in sent["customer_panel"]["series"][0]
+    assert sent["customer_panel"]["series"][3]["max_age_ms"] == 2 * step

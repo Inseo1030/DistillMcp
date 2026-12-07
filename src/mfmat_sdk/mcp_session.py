@@ -106,9 +106,10 @@ def mcp_tool_definitions() -> list[dict[str, Any]]:
         {
             "name": "explain_multi_dynamics",
             "description": (
-                "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics or "
-                "correlation views with attestation evidence IDs, stale/missing exclusions, optional earlier-view "
-                "contrast, and mandatory non-advisory disclaimers."
+                "Produce a grounded, reproducible statistical explanation of frozen multi-scale dynamics, "
+                "correlation views, or zero-retention BYOD partner time-series panels with point-in-time/revision "
+                "verification, attestation evidence IDs, stale/missing exclusions, optional earlier-view contrast, "
+                "and mandatory non-advisory disclaimers."
             ),
             "annotations": _read_only_annotations("Grounded Multi-Scale Dynamics Explanation"),
             "inputSchema": DynamicsExplanationRequest.model_json_schema(),
