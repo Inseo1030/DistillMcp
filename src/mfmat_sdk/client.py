@@ -16,6 +16,8 @@ from .schemas import (
     FactorMatrixSnapshot,
     FundamentalMatrixQueryRequest,
     FundamentalMatrixQueryResponse,
+    DynamicsExplanationRequest,
+    DynamicsExplanationResponse,
     MultiDynamicsQueryRequest,
     MultiDynamicsQueryResponse,
     PointInTimeAuditReport,
@@ -35,6 +37,7 @@ ROUTES = {
     "get_factor_matrix": "/v1/factors/matrix",
     "query_fundamental_matrix": "/v1/factors/query",
     "query_multi_dynamics": "/v1/dynamics/query",
+    "explain_multi_dynamics": "/v1/dynamics/explain",
     "audit_point_in_time": "/v1/quality/point-in-time",
     "audit_split_overlap": "/v1/quality/split-overlap",
     "audit_vintage_asof": "/v1/quality/vintage-asof",
@@ -252,6 +255,22 @@ class MfmatClient:
             self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
         )
 
+    def explain_multi_dynamics(
+        self,
+        request: DynamicsExplanationRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> DynamicsExplanationResponse:
+        """Explain correlations in a catalog view using the REST preview endpoint."""
+        req = request if isinstance(request, DynamicsExplanationRequest) else DynamicsExplanationRequest.model_validate(request)
+        return DynamicsExplanationResponse.model_validate(
+            self._post(
+                ROUTES["explain_multi_dynamics"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
+        )
+
     def audit_point_in_time(
         self,
         request: PointInTimeAuditRequest | dict[str, Any],
@@ -396,6 +415,22 @@ class AsyncMfmatClient:
             payload.pop("max_views", None)
         return MultiDynamicsQueryResponse.model_validate(
             await self._post(ROUTES["query_multi_dynamics"], payload, idempotency_key=idempotency_key)
+        )
+
+    async def explain_multi_dynamics(
+        self,
+        request: DynamicsExplanationRequest | dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+    ) -> DynamicsExplanationResponse:
+        """Explain correlations in a catalog view using the REST preview endpoint."""
+        req = request if isinstance(request, DynamicsExplanationRequest) else DynamicsExplanationRequest.model_validate(request)
+        return DynamicsExplanationResponse.model_validate(
+            await self._post(
+                ROUTES["explain_multi_dynamics"],
+                req.model_dump(exclude_none=True),
+                idempotency_key=idempotency_key,
+            )
         )
 
     async def audit_point_in_time(

@@ -16,6 +16,9 @@ from mfmat_sdk import (
     AgentToolDispatcher,
     AsyncMfmatClient,
     BatchExecuteRequest,
+    DynamicsExplanationRequest,
+    DynamicsExplanationResponse,
+    MANDATORY_AI_DISCLAIMER,
     FundamentalMatrixView,
     LocalDemoMcpServer,
     MfmatAuthError,
@@ -225,6 +228,7 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
         "get_factor_matrix",
         "query_fundamental_matrix",
         "query_multi_dynamics",
+        "explain_multi_dynamics",
         "audit_point_in_time",
         "audit_split_overlap",
         "audit_vintage_asof",
@@ -356,6 +360,84 @@ def test_sync_and_async_client_parity_priority_receipts_and_multi_dynamics():
             c422.audit_point_in_time(clean_pit)
 
 
+def test_grounded_explanation_sync_async_read_evidence_and_status():
+    body = {"view_id": "current_view", "as_of_ms": 2000, "compare_view_id": "earlier_view"}
+    finding = {
+        "evidence_id": "a" * 64,
+        "view_id": "current_view",
+        "epoch_id": "epoch_current",
+        "as_of_ms": 1900,
+        "attestation_id": "b" * 64,
+        "dynamics_type": "pairwise_correlation",
+        "domain_pair": "macro_to_macro",
+        "context_regime": "baseline",
+        "scale": "monthly",
+        "horizon": 1,
+        "target_factor": "prices",
+        "driver_factor": "production",
+        "driver_status": "observed",
+        "target_status": "observed",
+        "value": -0.2,
+        "baseline_view_id": "earlier_view",
+        "baseline_epoch_id": "epoch_earlier",
+        "baseline_as_of_ms": 1800,
+        "baseline_attestation_id": "c" * 64,
+        "baseline_value": 0.3,
+        "delta": -0.5,
+        "direction": "negative",
+        "change": "sign_reversal",
+    }
+    payload = {
+        "schema_version": "mfmat.dynamics-explanation.v1",
+        "status": "ok",
+        "analysis_mode": "llm",
+        "intent": "largest_changes",
+        "as_of_ms": 2000,
+        "findings": [finding],
+        "limitations": ["observational_correlation", "sample_size_unavailable"],
+        "disclaimer": MANDATORY_AI_DISCLAIMER,
+    }
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/v1/dynamics/explain"
+        assert request.method == "POST"
+        assert request.headers["Authorization"] == "Bearer test-secret"
+        assert json.loads(request.content) == body
+        mode = request.headers["Idempotency-Key"]
+        if mode == "trace-1":
+            result = payload
+        else:
+            result = {
+                **payload,
+                "status": "insufficient_evidence",
+                "analysis_mode": "deterministic",
+                "findings": [],
+            }
+        return httpx.Response(200, json=result, headers={"X-Quota-Remaining": "42"})
+
+    transport = httpx.MockTransport(_handler)
+    with MfmatClient(api_key="test-secret", transport=transport) as client:
+        result = client.explain_multi_dynamics(DynamicsExplanationRequest(**body), idempotency_key="trace-1")
+        assert result.analysis_mode == "llm"
+        assert result.findings[0].evidence_id == "a" * 64
+        assert result.findings[0].baseline_as_of_ms == 1800
+        assert result.findings[0].delta == -0.5
+        assert client.last_receipt.quota_remaining == 42
+
+    async def _run_async():
+        async with AsyncMfmatClient(api_key="test-secret", transport=transport) as client:
+            result = await client.explain_multi_dynamics(body, idempotency_key="trace-2")
+            assert result.analysis_mode == "deterministic"
+            assert result.status == "insufficient_evidence"
+            assert result.findings == []
+
+    asyncio.run(_run_async())
+    with pytest.raises(ValidationError, match="later than the requested as-of time"):
+        DynamicsExplanationResponse.model_validate({**payload, "as_of_ms": 1850})
+    with pytest.raises(ValidationError, match="Extra inputs"):
+        DynamicsExplanationRequest.model_validate({**body, "question": "unsupported"})
+
+
 def test_ci_gate_cli_exit_codes_and_step_summary(tmp_path: Path):
     clean_pit, _ = synthetic_point_in_time_cases()
     vintages = synthetic_vintage_asof_cases()
@@ -393,6 +475,7 @@ def test_agent_tool_exports_and_schema_manifests_aligned():
 
     assert sorted(openapi["paths"].keys()) == [
         "/v1/batch",
+        "/v1/dynamics/explain",
         "/v1/dynamics/query",
         "/v1/factors/matrix",
         "/v1/factors/query",

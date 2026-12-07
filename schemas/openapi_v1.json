@@ -190,6 +190,408 @@
         "title": "DynamicsDisclaimer",
         "type": "object"
       },
+      "DynamicsExplanationFinding": {
+        "additionalProperties": false,
+        "description": "One observational finding with the corresponding matrix cell and time. Comparison fields are supplied together for an earlier baseline.",
+        "properties": {
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "attestation_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Attestation Id",
+            "type": "string"
+          },
+          "baseline_as_of_ms": {
+            "anyOf": [
+              {
+                "maximum": 253402300799999,
+                "minimum": 0,
+                "title": "Baseline As Of Ms",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline As Of Ms"
+          },
+          "baseline_attestation_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Attestation Id",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Attestation Id"
+          },
+          "baseline_epoch_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "title": "Baseline Epoch Id",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Epoch Id"
+          },
+          "baseline_value": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Baseline Value",
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Value"
+          },
+          "baseline_view_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+                "title": "Baseline View Id",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline View Id"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sign_reversal",
+                  "stronger",
+                  "weaker",
+                  "unchanged_at_wire_precision"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "context_regime": {
+            "enum": [
+              "baseline",
+              "expansion",
+              "tightening",
+              "stress_volatility",
+              "custom_regime"
+            ],
+            "title": "Context Regime",
+            "type": "string"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "maximum": 2,
+                "minimum": -2,
+                "title": "Delta",
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "direction": {
+            "enum": [
+              "positive",
+              "negative",
+              "zero_at_wire_precision"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "domain_pair": {
+            "enum": [
+              "macro_to_macro",
+              "micro_to_micro",
+              "macro_to_micro",
+              "micro_to_macro",
+              "cross_domain"
+            ],
+            "title": "Domain Pair",
+            "type": "string"
+          },
+          "driver_factor": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Driver Factor",
+            "type": "string"
+          },
+          "driver_status": {
+            "const": "observed",
+            "title": "Driver Status",
+            "type": "string"
+          },
+          "dynamics_type": {
+            "const": "pairwise_correlation",
+            "title": "Dynamics Type",
+            "type": "string"
+          },
+          "epoch_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Epoch Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "horizon": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "scale": {
+            "enum": [
+              "intraday",
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "release_steps"
+            ],
+            "title": "Scale",
+            "type": "string"
+          },
+          "target_factor": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Target Factor",
+            "type": "string"
+          },
+          "target_status": {
+            "anyOf": [
+              {
+                "const": "observed",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Status"
+          },
+          "value": {
+            "maximum": 1,
+            "minimum": -1,
+            "title": "Value",
+            "type": "number"
+          },
+          "view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "view_id",
+          "epoch_id",
+          "as_of_ms",
+          "attestation_id",
+          "dynamics_type",
+          "domain_pair",
+          "context_regime",
+          "scale",
+          "horizon",
+          "target_factor",
+          "driver_factor",
+          "driver_status",
+          "target_status",
+          "value",
+          "baseline_view_id",
+          "baseline_epoch_id",
+          "baseline_as_of_ms",
+          "baseline_attestation_id",
+          "baseline_value",
+          "delta",
+          "direction",
+          "change"
+        ],
+        "title": "DynamicsExplanationFinding",
+        "type": "object"
+      },
+      "DynamicsExplanationRequest": {
+        "additionalProperties": false,
+        "description": "Select a correlation view and the latest allowed snapshot time. Omit unneeded optional selectors.",
+        "properties": {
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "compare_view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "Compare View Id",
+            "type": "string"
+          },
+          "driver_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Driver Factors",
+            "type": "array"
+          },
+          "horizons": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Horizons",
+            "type": "array"
+          },
+          "target_factors": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Target Factors",
+            "type": "array"
+          },
+          "view_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$",
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view_id",
+          "as_of_ms"
+        ],
+        "title": "DynamicsExplanationRequest",
+        "type": "object"
+      },
+      "DynamicsExplanationResponse": {
+        "additionalProperties": false,
+        "description": "Evidence-backed correlation observations with an explicit analysis mode. Findings use distinct evidence IDs and snapshot times at or before the request cutoff.",
+        "properties": {
+          "analysis_mode": {
+            "enum": [
+              "llm",
+              "deterministic"
+            ],
+            "title": "Analysis Mode",
+            "type": "string"
+          },
+          "as_of_ms": {
+            "maximum": 253402300799999,
+            "minimum": 0,
+            "title": "As Of Ms",
+            "type": "integer"
+          },
+          "disclaimer": {
+            "$ref": "#/components/schemas/DynamicsDisclaimer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/DynamicsExplanationFinding"
+            },
+            "maxItems": 3,
+            "title": "Findings",
+            "type": "array"
+          },
+          "intent": {
+            "enum": [
+              "strongest_relationships",
+              "largest_changes"
+            ],
+            "title": "Intent",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "enum": [
+                "observational_correlation",
+                "quantized_model_estimate",
+                "sample_size_unavailable",
+                "catalog_as_of_only"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "mfmat.dynamics-explanation.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_evidence"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "status",
+          "analysis_mode",
+          "intent",
+          "as_of_ms",
+          "findings",
+          "limitations",
+          "disclaimer"
+        ],
+        "title": "DynamicsExplanationResponse",
+        "type": "object"
+      },
       "EpochContrastView": {
         "additionalProperties": false,
         "description": "Epoch-vs-epoch (`\uc2dc\uc810 \ub300\ube44 \uc2dc\uc810`) shift `delta_values = current - baseline`.",
@@ -2061,6 +2463,202 @@
           }
         ],
         "summary": "Execute 1..16 dynamics/matrix queries or audits in one batched request"
+      }
+    },
+    "/v1/dynamics/explain": {
+      "post": {
+        "description": "REST preview. Pass an approved earlier comparison view to inspect changes. An optional model may select findings from the same server-owned evidence used by deterministic selection.",
+        "operationId": "explain_multi_dynamics",
+        "parameters": [
+          {
+            "description": "Optional client retry key (`^[A-Za-z0-9._:/-]{1,128}$`).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,128}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DynamicsExplanationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DynamicsExplanationResponse"
+                }
+              }
+            },
+            "description": "Versioned observations with an explicit selection mode and evidence status",
+            "headers": {
+              "X-AI-Disclaimer": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Engine-Version": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Idempotent-Replay": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Preview-Access": {
+                "schema": {
+                  "enum": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Priority-Lane": {
+                "schema": {
+                  "enum": [
+                    "standard",
+                    "priority"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Quota-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Tenant-Tier": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid idempotency header or JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan capability or preview model access not enabled"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body timed out"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Idempotency-Key reused with mismatched payload"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported request content type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid selector, unavailable comparison, or snapshot later than the cutoff"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate, priority queue, or quota limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service or snapshot unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explain correlation observations from an authorized dynamics view"
       }
     },
     "/v1/dynamics/query": {

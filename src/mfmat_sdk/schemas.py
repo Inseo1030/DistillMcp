@@ -483,6 +483,100 @@ class MultiDynamicsQueryResponse(StrictModel):
     disclaimer: DynamicsDisclaimer
 
 
+class DynamicsExplanationRequest(StrictModel):
+    """Select a correlation view and the latest allowed snapshot time."""
+
+    view_id: MatrixId
+    as_of_ms: BoundedMs
+    compare_view_id: MatrixId | None = None
+    horizons: list[PositiveCount] | None = Field(default=None, min_length=1, max_length=MAX_HORIZONS)
+    target_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+    driver_factors: list[SeriesKey] | None = Field(default=None, min_length=1, max_length=MAX_FACTORS)
+
+
+Correlation = Annotated[StrictFloat | StrictInt, Field(ge=-1, le=1)]
+CorrelationDelta = Annotated[StrictFloat | StrictInt, Field(ge=-2, le=2)]
+
+
+class DynamicsExplanationFinding(StrictModel):
+    """One observational finding with the corresponding matrix cell and time."""
+
+    evidence_id: Sha256Hex
+    view_id: MatrixId
+    epoch_id: MatrixId
+    as_of_ms: BoundedMs
+    attestation_id: Sha256Hex
+    dynamics_type: Literal["pairwise_correlation"]
+    domain_pair: DomainPair
+    context_regime: ContextRegime
+    scale: DynamicsScale
+    horizon: PositiveCount
+    target_factor: SeriesKey
+    driver_factor: SeriesKey
+    driver_status: Literal["observed"]
+    target_status: Literal["observed"] | None
+    value: Correlation
+    baseline_view_id: MatrixId | None
+    baseline_epoch_id: MatrixId | None
+    baseline_as_of_ms: BoundedMs | None
+    baseline_attestation_id: Sha256Hex | None
+    baseline_value: Correlation | None
+    delta: CorrelationDelta | None
+    direction: Literal["positive", "negative", "zero_at_wire_precision"]
+    change: Literal["sign_reversal", "stronger", "weaker", "unchanged_at_wire_precision"] | None
+
+    @model_validator(mode="after")
+    def _validate_comparison(self) -> DynamicsExplanationFinding:
+        compare_fields = (
+            self.baseline_view_id,
+            self.baseline_epoch_id,
+            self.baseline_as_of_ms,
+            self.baseline_attestation_id,
+            self.baseline_value,
+            self.delta,
+            self.change,
+        )
+        if self.baseline_as_of_ms is None:
+            if any(field is not None for field in compare_fields):
+                raise ValueError("Comparison fields must be supplied together")
+        elif any(field is None for field in compare_fields) or self.baseline_as_of_ms >= self.as_of_ms:
+            raise ValueError("Comparison fields require an earlier baseline")
+        return self
+
+
+class DynamicsExplanationResponse(StrictModel):
+    """Evidence-backed correlation observations with an explicit analysis mode."""
+
+    schema_version: Literal["mfmat.dynamics-explanation.v1"]
+    status: Literal["ok", "insufficient_evidence"]
+    analysis_mode: Literal["llm", "deterministic"]
+    intent: Literal["strongest_relationships", "largest_changes"]
+    as_of_ms: BoundedMs
+    findings: list[DynamicsExplanationFinding] = Field(..., max_length=3)
+    limitations: list[Literal[
+        "observational_correlation",
+        "quantized_model_estimate",
+        "sample_size_unavailable",
+        "catalog_as_of_only",
+    ]] = Field(..., min_length=1, max_length=4)
+    disclaimer: DynamicsDisclaimer
+
+    @model_validator(mode="after")
+    def _validate_evidence(self) -> DynamicsExplanationResponse:
+        if (self.status == "ok") != bool(self.findings):
+            raise ValueError("Finding count must agree with status")
+        if self.analysis_mode == "llm" and not self.findings:
+            raise ValueError("Model-assisted results require evidence")
+        if len({finding.evidence_id for finding in self.findings}) != len(self.findings):
+            raise ValueError("Evidence IDs must be unique")
+        for finding in self.findings:
+            if finding.as_of_ms > self.as_of_ms:
+                raise ValueError("Finding is later than the requested as-of time")
+            if (finding.baseline_as_of_ms is not None) != (self.intent == "largest_changes"):
+                raise ValueError("Comparison fields must agree with intent")
+        return self
+
+
 class PointInTimeRow(StrictModel):
     observed_ms: BoundedMs
     published_ms: BoundedMs

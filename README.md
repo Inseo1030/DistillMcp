@@ -27,6 +27,18 @@
 | `audit_vintage_asof` | `/v1/quality/vintage-asof` | `source_basis`, `availability_basis` (`published` / `received`), `as_of_ms`, `rows` | Verdict `{status: "PASS" \| "FAIL" \| "UNKNOWN", future_rows, future_revision_rows, superseded_revision_rows, ambiguous_precision_rows, passed}` |
 | `batch_execute` | `/v1/batch` | `requests` (`1..16` items of `{id, tool, params}`) | Multi-request batch envelope `{total, succeeded, failed, results}` |
 
+## Grounded correlation explanations (REST preview)
+
+An authenticated preview deployment can return dated observations for a correlation
+view. Use `MfmatClient.explain_multi_dynamics` or
+`AsyncMfmatClient.explain_multi_dynamics` with `view_id` and `as_of_ms`.
+Discover view IDs with `query_multi_dynamics`, and pass an approved, earlier
+`compare_view_id` in the same scale and context to inspect changes.
+Each finding includes the coefficient, factor pair, horizon, evidence ID, and
+snapshot attestation. The response identifies model-assisted selection and
+deterministic selection, and reports when no usable evidence is available.
+See the [REST schema](schemas/openapi_v1.json) for the response and errors.
+
 ## Quickstart (Zero API Key — 100% Synthetic Local Preview)
 
 ```sh
