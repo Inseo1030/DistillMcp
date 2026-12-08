@@ -582,6 +582,7 @@ def test_harness_planning_summarization_compliance_and_cli(tmp_path: Path):
     })
     summary = summarize_dynamics_view(dyn_res.matched_views[0], horizon=1, top_k=3)
     assert summary.observed_pair_count == 6 and len(summary.top_epoch_shifts) == 3
+    assert summary.top_negative_couplings == summary.top_negative_hedges
 
     ok_note = f"Quantized dynamics note without recommendations.\n{MANDATORY_FOOTER_KO}"
     assert enforce_non_advisory_compliance(ok_note).passed is True
@@ -589,6 +590,12 @@ def test_harness_planning_summarization_compliance_and_cli(tmp_path: Path):
     bad_note = f"Strong buy signal! 목표가 상향. {MANDATORY_FOOTER_KO}"
     bad_rep = enforce_non_advisory_compliance(bad_note)
     assert bad_rep.passed is False and len(bad_rep.violations) >= 2
+    for indirect_note in (
+        f"풋옵션을 활용한 헤지 포지션 구축 권고. {MANDATORY_FOOTER_KO}",
+        f"현재 저평가 구간이므로 포트폴리오 편입 제안. {MANDATORY_FOOTER_KO}",
+        f"Suggest overweight exposure and a put hedge position. {MANDATORY_FOOTER_KO}",
+    ):
+        assert enforce_non_advisory_compliance(indirect_note).passed is False
 
     view_file = tmp_path / "dyn_view.json"
     view_file.write_text(json.dumps(dyn_res.model_dump()), encoding="utf-8")
