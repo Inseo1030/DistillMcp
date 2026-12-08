@@ -18,7 +18,9 @@ from .client import (
     MfmatClient,
     MfmatForbiddenError,
     MfmatUnavailableError,
+    MAX_TEMPORAL_REQUEST_BYTES,
     MfmatValidationError,
+    permits_large_temporal_request,
 )
 from .schemas import (
     BatchExecuteRequest,
@@ -52,6 +54,7 @@ from .synthetic import (
 )
 
 MAX_STDIO_BYTES = 128 * 1024
+MAX_TEMPORAL_STDIO_BYTES = MAX_TEMPORAL_REQUEST_BYTES
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 
 
@@ -423,6 +426,17 @@ class LocalDemoMcpServer:
         return session.handle(rpc)
 
 
+def _permits_large_mcp_call(message: Any) -> bool:
+    if not isinstance(message, dict) or message.get("method") != "tools/call":
+        return False
+    params = message.get("params")
+    return (
+        isinstance(params, dict)
+        and isinstance(params.get("name"), str)
+        and permits_large_temporal_request(params["name"], params.get("arguments"))
+    )
+
+
 def serve_stdio(
     incoming: BinaryIO,
     outgoing: BinaryIO,
@@ -430,15 +444,15 @@ def serve_stdio(
     session: MfmatMcpSession,
 ) -> None:
     while True:
-        line = incoming.readline(MAX_STDIO_BYTES + 2)
+        line = incoming.readline(MAX_TEMPORAL_STDIO_BYTES + 2)
         if not line:
             return
         record = line.removesuffix(b"\n").removesuffix(b"\r")
         if not record.strip():
             continue
-        if len(record) > MAX_STDIO_BYTES:
+        if len(record) > MAX_TEMPORAL_STDIO_BYTES:
             while line and not line.endswith(b"\n"):
-                line = incoming.readline(MAX_STDIO_BYTES + 2)
+                line = incoming.readline(MAX_TEMPORAL_STDIO_BYTES + 2)
             response: dict[str, Any] | None = _rpc_error(None, -32600, "Message too large")
         else:
             try:
@@ -446,11 +460,14 @@ def serve_stdio(
             except (ValueError, UnicodeDecodeError, RecursionError):
                 response = _rpc_error(None, -32700, "Invalid JSON")
             else:
-                try:
-                    response = session.handle(message)
-                except Exception:
-                    req_id = message.get("id") if isinstance(message, dict) else None
-                    response = _rpc_error(req_id if type(req_id) in (int, str) else None, -32603, "Internal error")
+                if len(record) > MAX_STDIO_BYTES and not _permits_large_mcp_call(message):
+                    response = _rpc_error(None, -32600, "Message too large")
+                else:
+                    try:
+                        response = session.handle(message)
+                    except Exception:
+                        req_id = message.get("id") if isinstance(message, dict) else None
+                        response = _rpc_error(req_id if type(req_id) in (int, str) else None, -32603, "Internal error")
         if response is not None:
             outgoing.write(json.dumps(response, separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n")
             outgoing.flush()

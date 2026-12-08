@@ -6,7 +6,9 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator
 
-MAX_ROWS = 1000
+MAX_SPLIT_ROWS = 1_000
+MAX_TEMPORAL_ROWS = 10_000
+MAX_ROWS = MAX_SPLIT_ROWS  # Backward-compatible alias for split-overlap combined row cap
 MAX_MS = 253_402_300_799_999  # Last millisecond in UTC year 9999.
 MAX_HORIZONS = 32
 MAX_FACTORS = 128
@@ -503,7 +505,7 @@ class PointInTimeRow(StrictModel):
 class PointInTimeAuditRequest(StrictModel):
     source_basis: AuditSourceBasis
     as_of_ms: BoundedMs
-    rows: list[PointInTimeRow] = Field(..., min_length=1, max_length=MAX_ROWS)
+    rows: list[PointInTimeRow] = Field(..., min_length=1, max_length=MAX_TEMPORAL_ROWS)
 
 
 class PointInTimeAuditReport(StrictModel):
@@ -523,13 +525,13 @@ class SplitOverlapAuditRequest(StrictModel):
     source_basis: AuditSourceBasis
     validation_start_ms: BoundedMs
     embargo_ms: BoundedMs
-    train: list[SplitSpanRow] = Field(..., min_length=1, max_length=MAX_ROWS)
-    validation: list[SplitSpanRow] = Field(..., min_length=1, max_length=MAX_ROWS)
+    train: list[SplitSpanRow] = Field(..., min_length=1, max_length=MAX_SPLIT_ROWS)
+    validation: list[SplitSpanRow] = Field(..., min_length=1, max_length=MAX_SPLIT_ROWS)
 
     @model_validator(mode="after")
     def _check_combined_row_limit(self) -> SplitOverlapAuditRequest:
-        if len(self.train) + len(self.validation) > MAX_ROWS:
-            raise ValueError(f"Combined train and validation rows cannot exceed {MAX_ROWS}")
+        if len(self.train) + len(self.validation) > MAX_SPLIT_ROWS:
+            raise ValueError(f"Combined train and validation rows cannot exceed {MAX_SPLIT_ROWS}")
         return self
 
 
@@ -559,7 +561,7 @@ class VintageAsOfAuditRequest(StrictModel):
     source_basis: AuditSourceBasis
     availability_basis: AvailabilityBasis
     as_of_ms: BoundedMs
-    rows: list[VintageAsOfRow] = Field(..., min_length=1, max_length=MAX_ROWS)
+    rows: list[VintageAsOfRow] = Field(..., min_length=1, max_length=MAX_TEMPORAL_ROWS)
 
 
 class VintageAsOfAuditReport(StrictModel):

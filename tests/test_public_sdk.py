@@ -940,3 +940,122 @@ def test_byod_ephemeral_customer_panel_explain_and_causal_validation():
     assert any(row["value"] is None for row in sent["customer_panel"]["observations"])
     assert "max_age_ms" not in sent["customer_panel"]["series"][0]
     assert sent["customer_panel"]["series"][3]["max_age_ms"] == 2 * step
+
+
+def test_10k_row_temporal_audits_rest_mcp_stdio_and_batch_envelope_guards():
+    from mfmat_sdk import MAX_SPLIT_ROWS, MAX_TEMPORAL_ROWS
+
+    assert MAX_TEMPORAL_ROWS == 10_000
+    assert MAX_SPLIT_ROWS == 1_000
+
+    pit_rows_10k = [
+        {"observed_ms": 1_000 + i * 10, "published_ms": 1_002 + i * 10, "received_ms": 1_005 + i * 10}
+        for i in range(10_000)
+    ]
+    # Mark final row as future receipt (> as_of_ms) to verify exact 10,000th-row scanning
+    as_of_ms = 1_005 + 9_998 * 10
+    pit_req = PointInTimeAuditRequest.model_validate(
+        {"source_basis": "authorized", "as_of_ms": as_of_ms, "rows": pit_rows_10k}
+    )
+    from mfmat_sdk import evaluate_point_in_time_local
+
+    pit_rep = evaluate_point_in_time_local(pit_req)
+    assert pit_rep.total_rows == 10_000
+    assert pit_rep.visible_rows == 9_999
+    assert pit_rep.future_rows == 1
+    assert pit_rep.passed is False
+
+    # 10,001 rows rejected pre-send
+    with pytest.raises(ValidationError):
+        PointInTimeAuditRequest.model_validate(
+            {"source_basis": "authorized", "as_of_ms": as_of_ms, "rows": pit_rows_10k + [pit_rows_10k[-1]]}
+        )
+
+    # Vintage 10,000 rows (> 2 MiB JSON payload) succeeds over HTTP client & MCP stdio (> 128 KiB allowed up to 4 MiB)
+    vin_rows_10k = [
+        {
+            "series_key": f"macro_series_{i % 64:02d}",
+            "observed_ms": 10_000 + (i // 2) * 60_000,
+            "vintage_seq": i % 2,
+            "published_ms": 10_000 + (i // 2) * 60_000 + (1_000 if i % 2 == 0 else 2_000),
+            "received_ms": 10_000 + (i // 2) * 60_000 + (1_500 if i % 2 == 0 else 2_500),
+            "precision": "ms",
+            "selected": (i % 2 == 1),
+        }
+        for i in range(10_000)
+    ]
+    vin_req = VintageAsOfAuditRequest.model_validate(
+        {
+            "source_basis": "authorized",
+            "availability_basis": "received",
+            "as_of_ms": 10_000 + 6_000 * 60_000,
+            "rows": vin_rows_10k,
+        }
+    )
+    vin_rep = evaluate_vintage_asof_local(vin_req)
+    assert vin_rep.total_rows == 10_000 and vin_rep.passed is True
+
+    def mock_handler(http_req: httpx.Request) -> httpx.Response:
+        assert len(http_req.content) > 128 * 1024
+        if http_req.url.path == "/v1/quality/vintage-asof":
+            return httpx.Response(200, json=vin_rep.model_dump())
+        if http_req.url.path == "/v1/batch":
+            return httpx.Response(
+                200,
+                json={
+                    "total": 2,
+                    "succeeded": 2,
+                    "failed": 0,
+                    "results": [
+                        {"id": "b1", "tool": "audit_point_in_time", "ok": True, "status": 200, "result": pit_rep.model_dump()},
+                        {"id": "b2", "tool": "audit_point_in_time", "ok": True, "status": 200, "result": pit_rep.model_dump()},
+                    ],
+                },
+            )
+        return httpx.Response(200, json=pit_rep.model_dump())
+
+    with MfmatClient(api_key="tok", transport=httpx.MockTransport(mock_handler)) as client:
+        assert client.audit_vintage_asof(vin_req) == vin_rep
+        # Temporal-only batch <= 10,000 combined rows (> 128 KiB) is permitted
+        b_ok = BatchExecuteRequest.model_validate(
+            {
+                "requests": [
+                    {"id": "b1", "tool": "audit_point_in_time", "params": {"source_basis": "synthetic", "as_of_ms": as_of_ms, "rows": pit_rows_10k[:5000]}},
+                    {"id": "b2", "tool": "audit_point_in_time", "params": {"source_basis": "synthetic", "as_of_ms": as_of_ms, "rows": pit_rows_10k[5000:]}},
+                ]
+            }
+        )
+        assert client.batch_execute(b_ok).succeeded == 2
+
+        # Temporal-only batch > 10,000 combined rows & > 128 KiB is rejected pre-send with 413
+        b_too_many = BatchExecuteRequest.model_validate(
+            {
+                "requests": [
+                    {"id": "b1", "tool": "audit_point_in_time", "params": {"source_basis": "synthetic", "as_of_ms": as_of_ms, "rows": pit_rows_10k[:6000]}},
+                    {"id": "b2", "tool": "audit_point_in_time", "params": {"source_basis": "synthetic", "as_of_ms": as_of_ms, "rows": pit_rows_10k[:4001]}},
+                ]
+            }
+        )
+        with pytest.raises(MfmatValidationError) as exc_info:
+            client.batch_execute(b_too_many)
+        assert exc_info.value.status_code == 413
+
+    # MCP stdio accepts 10,000-row audit_point_in_time (> 128 KiB) and rejects > 128 KiB non-temporal calls
+    rpc_ok = {
+        "jsonrpc": "2.0",
+        "id": 101,
+        "method": "tools/call",
+        "params": {"name": "audit_point_in_time", "arguments": pit_req.model_dump()},
+    }
+    rpc_bad_non_temporal = {
+        "jsonrpc": "2.0",
+        "id": 102,
+        "method": "tools/call",
+        "params": {"name": "get_factor_matrix", "arguments": {"pad": "x" * (140 * 1024)}},
+    }
+    in_buf = io.BytesIO((json.dumps(rpc_ok) + "\n" + json.dumps(rpc_bad_non_temporal) + "\n").encode("utf-8"))
+    out_buf = io.BytesIO()
+    serve_stdio(in_buf, out_buf, session=MfmatMcpSession(demo_local=True, strict_init=False))
+    lines = [json.loads(ln) for ln in out_buf.getvalue().decode("utf-8").splitlines()]
+    assert lines[0]["id"] == 101 and lines[0]["result"]["structuredContent"]["total_rows"] == 10_000
+    assert lines[1]["error"]["code"] == -32600 and lines[1]["error"]["message"] == "Message too large"

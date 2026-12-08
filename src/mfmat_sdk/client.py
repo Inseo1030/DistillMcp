@@ -9,6 +9,8 @@ from typing import Any
 import httpx
 
 from .schemas import (
+    MAX_BATCH_ITEMS,
+    MAX_TEMPORAL_ROWS,
     BatchExecuteRequest,
     BatchExecuteResponse,
     CallReceipt,
@@ -33,6 +35,8 @@ from .schemas import (
 from .synthetic import decode_strict_json
 
 MAX_REQUEST_BYTES = 128 * 1024
+MAX_TEMPORAL_REQUEST_BYTES = 4 * 1024 * 1024
+TEMPORAL_AUDIT_TOOLS = ("audit_point_in_time", "audit_vintage_asof")
 DEFAULT_BASE_URL = "http://127.0.0.1:8765"
 _IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
 
@@ -99,10 +103,33 @@ def _resolve_token(api_key: str | None) -> str:
     return os.getenv("MFMAT_API_TOKEN") or os.getenv("MFMAT_QUALITY_TOKEN") or ""
 
 
-def _encode_body(payload: dict[str, Any]) -> bytes:
+def permits_large_temporal_request(name_or_path: str, payload: Any) -> bool:
+    """Permit up to 4 MiB only for direct 10,000-row temporal audits or temporal-only batches (<= 10,000 combined rows)."""
+    if name_or_path in (*TEMPORAL_AUDIT_TOOLS, "/v1/quality/point-in-time", "/v1/quality/vintage-asof"):
+        return True
+    if name_or_path not in ("batch_execute", "/v1/batch") or not isinstance(payload, dict):
+        return False
+    items = payload.get("requests")
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_BATCH_ITEMS:
+        return False
+    total_rows = 0
+    for item in items:
+        if not isinstance(item, dict) or item.get("tool") not in TEMPORAL_AUDIT_TOOLS:
+            return False
+        params = item.get("params")
+        rows = params.get("rows") if isinstance(params, dict) else None
+        if not isinstance(rows, list):
+            return False
+        total_rows += len(rows)
+    return total_rows <= MAX_TEMPORAL_ROWS
+
+
+def _encode_body(payload: dict[str, Any], *, path: str = "") -> bytes:
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8")
-    if len(raw) > MAX_REQUEST_BYTES:
-        raise MfmatValidationError(413, "Request payload exceeds 128 KiB limit")
+    max_bytes = MAX_TEMPORAL_REQUEST_BYTES if permits_large_temporal_request(path, payload) else MAX_REQUEST_BYTES
+    if len(raw) > max_bytes:
+        limit_label = "4 MiB" if max_bytes == MAX_TEMPORAL_REQUEST_BYTES else "128 KiB"
+        raise MfmatValidationError(413, f"Request payload exceeds {limit_label} limit")
     return raw
 
 
@@ -209,7 +236,7 @@ class MfmatClient:
         self._client.close()
 
     def _post(self, path: str, payload: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
-        body = _encode_body(payload)
+        body = _encode_body(payload, path=path)
         headers = _build_headers(self.api_key, idempotency_key=idempotency_key)
         resp = self._client.post(path, content=body, headers=headers)
         parsed, receipt = _parse_response(resp)
@@ -408,7 +435,7 @@ class AsyncMfmatClient:
         await self._client.aclose()
 
     async def _post(self, path: str, payload: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
-        body = _encode_body(payload)
+        body = _encode_body(payload, path=path)
         headers = _build_headers(self.api_key, idempotency_key=idempotency_key)
         resp = await self._client.post(path, content=body, headers=headers)
         parsed, receipt = _parse_response(resp)
