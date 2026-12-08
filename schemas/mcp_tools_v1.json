@@ -2228,7 +2228,7 @@
           "items": {
             "$ref": "#/$defs/PointInTimeRow"
           },
-          "maxItems": 1000,
+          "maxItems": 10000,
           "minItems": 1,
           "title": "Rows",
           "type": "array"
@@ -2543,7 +2543,7 @@
           "items": {
             "$ref": "#/$defs/VintageAsOfRow"
           },
-          "maxItems": 1000,
+          "maxItems": 10000,
           "minItems": 1,
           "title": "Rows",
           "type": "array"
