@@ -1,8 +1,8 @@
 # Legal, Regulatory, AI-Fallibility & Data-Confidentiality Charter (`MFMAT`)
 
-**Product**: MFMAT (*Multi-Fundamental Matrix*) Public SDK, CI Gate & MCP Bridge (`mfmat-sdk` `v0.5.0`)  
+**Product**: MFMAT (*Multi-Fundamental Matrix*) Public SDK, CI Gate & MCP Bridge (`mfmat-sdk` `v0.8.7`)  
 **Operational Scope**: Approximate Non-Advisory Statistical Dynamics & Timestamp Hygiene Utility  
-**Data Handling**: Bounded Non-Personal Metadata (`<= 128 KiB`, `Cache-Control: no-store`, Zero Row Retention)
+**Data Handling**: Bounded Non-Personal Metadata (`<= 4 MiB` / `10,000` rows for temporal audits; `<= 128 KiB` for matrix queries; `Cache-Control: no-store`, Zero Row Retention)
 
 ## 1. AI Fallibility, Non-Exact Indicator & 100% User Liability Notice
 

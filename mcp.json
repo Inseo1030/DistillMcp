@@ -2,7 +2,7 @@
   "schema_version": "mcp-registry/v1",
   "name": "mfmat",
   "title": "MFMAT: Multi-Scale Fundamental Dynamics & Point-in-Time Audits",
-  "version": "0.6.0",
+  "version": "0.8.7",
   "license": "Apache-2.0",
   "legal_classification": "non-advisory-approximate-statistical-and-timing-utility",
   "data_retention": "none-no-store",

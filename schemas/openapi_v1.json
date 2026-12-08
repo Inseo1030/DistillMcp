@@ -3005,7 +3005,7 @@
       "url": "https://www.apache.org/licenses/LICENSE-2.0"
     },
     "title": "MFMAT (Multi-Fundamental Matrix) REST API",
-    "version": "0.6.0"
+    "version": "0.8.7"
   },
   "openapi": "3.1.0",
   "paths": {

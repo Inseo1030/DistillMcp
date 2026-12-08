@@ -1,4 +1,4 @@
-# MFMAT R&D Sponsorship & Early-Access Priority Program (`v0.5.0`)
+# MFMAT R&D Sponsorship & Early-Access Priority Program (`v0.8.7`)
 
 <div align="center">
   <img src="assets/brand/banner.svg" alt="MFMAT — Multi-Fundamental Matrix" width="720" />
