@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title"><title id="title">MFMAT: MF 모노그램과 2×2 행렬</title><rect width="96" height="96" rx="21" fill="#101d2e"/><path d="M16 62V34l10 13 10-13v28M47 62V34h16M47 47h13" fill="none" stroke="#7affd0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="#7affd0"><rect x="70" y="37" width="7" height="7" rx="1"/><rect x="80" y="37" width="7" height="7" rx="1" opacity=".64"/><rect x="70" y="47" width="7" height="7" rx="1" opacity=".64"/><rect x="80" y="47" width="7" height="7" rx="1" fill="#ffc78b"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">MFMAT Monogram and Matrix Mark</title>
+  <rect width="96" height="96" rx="12" fill="#151A24"/>
+  <rect x="3" y="3" width="90" height="90" rx="9" fill="none" stroke="#2D3748" stroke-width="1"/>
+  <path d="M16 64V32l11 14 11-14v32M48 64V32h17M48 47h13" fill="none" stroke="#F1F5F9" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="70" y="32" width="10" height="10" fill="#3B82F6"/>
+  <rect x="82" y="32" width="4" height="10" fill="#94A3B8" opacity="0.45"/>
+  <rect x="70" y="46" width="10" height="18" fill="none" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="82" y="46" width="4" height="18" fill="#94A3B8" opacity="0.25"/>
+</svg>

@@ -1,6 +1,6 @@
 """Apache-2.0 Python SDK, CI Gate & MCP Bridge for MFMAT (Multi-Fundamental Matrix)."""
 
-__version__ = "0.6.0"
+__version__ = "0.8.7"
 
 from .agent_tools import (
     AgentToolDispatcher,

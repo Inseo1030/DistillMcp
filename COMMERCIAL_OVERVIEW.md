@@ -1,29 +1,27 @@
-# MFMAT Enterprise, Sponsorship & Staged Commercialization Overview (`v0.5.0`)
+# MFMAT Institutional Deployment, Sponsorship & Commercial Overview (`v0.8.7`)
 
-<div align="center">
-  <img src="assets/brand/banner.svg" alt="MFMAT — Multi-Fundamental Matrix" width="720" />
-</div>
+![MFMAT Architecture Banner](assets/brand/banner.svg)
 
-**MFMAT (*Multi-Fundamental Matrix*)** is built primarily for **licensed financial institutions (asset managers, broker-dealers, banks, futures houses, and registered advisory/discretionary firms — specifically their Quant, Risk, and Model-Risk-Management [MRM] divisions)** as well as **financial data & AI agent infrastructure teams** to query **quantized multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`), and epoch-vs-epoch (`시점 대비 시점`) fundamental dynamics**, execute **multi-request batches**, and enforce **point-in-time & vintage CI gates**.
+**MFMAT (*Multi-Fundamental Matrix*)** is engineered for **licensed financial institutions (asset managers, broker-dealers, banks, futures houses, and registered investment advisory or discretionary firms, specifically their Quant, Risk, and Model Risk Management [MRM] teams)** as well as **financial AI and data pipeline engineering teams** to enforce **10,000-row point-in-time and vintage revision CI gates** and query **quantized `128 x 128` multi-scale, epoch-contrast (`시점 대비 시점`) statistical dynamics** with zero data retention.
 
-> **Important Disclaimer**: All MFMAT matrices and dynamics outputs are approximate AI/statistical estimates that **can make mistakes and are NOT exact indicators** or investment advice. **100% of all investment, trading, and decision-making risks and liabilities rest solely with the user.** Internal training dataset compositions remain proprietary trade secrets (public-domain statistics are referenced only at a high level during offline validation).
+> **Mandatory Non-Advisory & Fallibility Notice**: All MFMAT matrices and dynamics outputs are approximate AI/statistical estimates that **can make mistakes and are NOT exact indicators** or investment advice. **100% of all investment, trading, and operational decision risks and liabilities rest solely with the user.** Internal model architectures and training pipelines remain proprietary trade secrets.
 
-## 1. Access & Funding Tracks (`v0.5.0`)
+## 1. Deployment & Access Tracks (`mfmat-sdk v0.8.7`)
 
-| Track | Scope & Credentials | Priority & Early-Access Rights |
+| Track | Scope & Delivery | Operational & Security Profile |
 |---|---|---|
-| **1. Open-Source SDK & CI Gate (`Apache-2.0`)** | `mfmat-sdk` (`v0.5.0`), `mfmat-ci-gate`, GitHub Action (`Inseo1030/MFMAT@main`), `--demo-local` synthetic MCP preview | Zero credentials required; unlimited offline synthetic evaluation |
-| **2. R&D Sponsorship (`GitHub Sponsors`)** | Community (`$9`), Supporter (`$29`), and Priority Preview Sponsor (`$99`) tiers ([`SPONSORSHIP.md`](SPONSORSHIP.md)) | `$99` tier unlocks **multi-tokens (up to 3)**, **`priority` concurrency lane**, and **`release_stage="preview"` upcoming multi-dynamics access** upon pilot activation |
-| **3. Stage 1 B2B Founding Design Partner** | Direct B2B licensing order form + tax invoice (30–60 day pilot; up to 10 rotatable multi-tokens + `/v1/batch`) | **30–60 day earliest preview access**, top `priority` queue weight, custom multi-scale schema & timestamp-leakage engineering validation (strictly non-advisory; zero individualized asset valuation, portfolio weighting, or two-way investment counseling), and **12-Month Founding Rate Lock** |
-| **4. Enterprise Air-Gapped Runtime** | Hardened (`-OO` bytecode), signed, non-root (`uid=65532`) zero-external-dependency wheel / container (`127.0.0.1` / VPC-isolated) | Full on-premise multi-dynamics & audit deployment with zero external network egress |
+| **1. Open-Source SDK & CI Gate (`Apache-2.0`)** | `mfmat-sdk` (`v0.8.7`), `mfmat-ci-gate`, `mfmat-harness`, GitHub Action (`Inseo1030/MFMAT@main`), `--demo-local` synthetic MCP bridge | Zero credentials required; unlimited offline synthetic evaluation and schema validation |
+| **2. Developer & R&D Team Plans / Sponsors** | Team CI Hygiene, Pro Multi-Matrix, and GitHub Sponsors tiers ([`SPONSORSHIP.md`](SPONSORSHIP.md)) | Scoped rotatable tokens, hard quota caps (zero surprise overage charges), `/v1/batch`, and dedicated `priority` concurrency lanes on upper tiers |
+| **3. Stage 1 B2B Design Partner PoC (30-60 Days)** | Written B2B software license order form + electronic tax invoice for R&D network (`연구개발망`) evaluation | Up to **10 rotatable multi-tokens**, `15,000` monthly audits/queries, `10,000`-row (`4 MiB`) batch parity, schema & lag-hygiene engineering support (strictly non-advisory), and **12-Month Founding Rate Lock** |
+| **4. Enterprise Air-Gapped On-Premise Container** | Signed 14-file pure-Python-stdlib wheel (`-OO` bytecode), rootless read-only container (`uid=65532`, `cap_drop: [ALL]`), frozen `128 x 128` snapshots | Zero external PyPI dependencies, zero outbound network egress (`internal: true`), optional internal loopback explainer (`127.0.0.1`), clearing on-premise non-outsourcing criteria (`비조치의견서 240002`) |
 
-## 2. Staged Commercial Rollout Roadmap
+## 2. Regulatory & Security Controls Summary
 
-1. **Stage 0 — Pre-Launch IP & Entity Readiness**: KIPRIS Class 9 (SDK) & Class 42 (SaaS/API) `MFMAT` trademark clearance/filing, sole-proprietorship software registration, and dedicated TLS domain setup.
-2. **Stage 1 — Design-Partner B2B Validation (First 30–60 Days)**: Onboard 3 institutional quant/MRM divisions at licensed financial firms (or financial AI/data infrastructure teams; strictly excluding B2C retail and non-financial corporate investment advisory) via written B2B software/data licensing order forms and tax invoices to validate recurring CI gate & multi-dynamics usage (`>= 2/3` teams) and paid conversion (`>= 1` team).
-3. **Stage 2–3 — Standard SaaS Plans & Enterprise VPC Expansion**: Introduce transparent KRW/global developer plans (non-advisory timestamp validation & approximate statistical dynamics utility; zero investment advice, zero custody, zero surprise overage charges) alongside annual air-gapped enterprise licenses.
+1. **Network Separation & On-Premise Readiness**: Designed for self-hosted installation inside a financial institution's R&D network (`전자금융감독규정 제15조 제1항 단서`) or fully air-gapped internal data center without third-party cloud data-processing delegation (`금융위·금감원 비조치의견서 240002`).
+2. **Zero Retention (`0 Bytes`)**: Every response enforces `X-Data-Retention: none` and `Cache-Control: no-store`. Ephemeral BYOD `customer_panel` observations and timestamp audit payloads are processed strictly in RAM and discarded immediately.
+3. **Capital Markets Act (`자본시장법`) Non-Advisory Separation**: Individual security recommendations, target prices, portfolio weights, and interactive investment counseling are structurally excluded and blocked by `enforce_non_advisory_compliance`.
 
-## 3. Inquiries & Evaluation
+## 3. Technical Evaluation & Inquiries
 
-- **Offline Technical Evaluation**: Run `examples/01_factor_matrix_quickstart.py` through `08_multiscale_epoch_dynamics_and_disclaimer.py`.
-- **Sponsorship & B2B Pilot Contact**: See [`SPONSORSHIP.md`](SPONSORSHIP.md), open an inquiry on [GitHub Issues (`Inseo1030/MFMAT`)](https://github.com/Inseo1030/MFMAT/issues), or sponsor [`@Inseo1030`](https://github.com/sponsors/Inseo1030).
+- **Offline SDK & Compliance Check**: Run `examples/01_factor_matrix_quickstart.py` through `examples/09_grounded_explainer_and_compliance_harness.py`.
+- **Institutional PoC & Licensing Inquiries**: Open an issue at [GitHub Issues (`Inseo1030/MFMAT`)](https://github.com/Inseo1030/MFMAT/issues), review [`SPONSORSHIP.md`](SPONSORSHIP.md), or contact `엠에프매트(MFMAT)` (`inseotropy@gmail.com`).

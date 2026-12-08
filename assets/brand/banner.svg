@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs><pattern id="g" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#7affd0" stroke-opacity=".12"/></pattern><linearGradient id="bg"><stop stop-color="#0d1a2b"/><stop offset="1" stop-color="#18333d"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><rect x="25" y="30" width="1150" height="570" rx="24" fill="url(#g)"/><g fill="none" stroke="#7affd0"><path d="M30 100 C 240 100, 290 420, 440 193 S 530 193, 586 193" stroke-width="2" opacity="0.53"/><path d="M30 200 C 240 200, 290 320, 440 247 S 530 247, 586 247" stroke-width="2" opacity="0.53"/><path d="M30 300 C 240 300, 290 220, 440 301 S 530 301, 586 301" stroke-width="5" opacity="1"/><path d="M30 400 C 240 400, 290 120, 440 355 S 530 355, 586 355" stroke-width="2" opacity="0.53"/><path d="M30 500 C 240 500, 290 20, 440 409 S 530 409, 586 409" stroke-width="2" opacity="0.53"/><path d="M610 76v465" stroke-width="3" stroke-dasharray="6 11"/></g><rect x="635" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.26" stroke="#7affd0" stroke-opacity=".26"/><rect x="708" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.65" stroke="#7affd0" stroke-opacity=".26"/><rect x="781" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.18" stroke="#7affd0" stroke-opacity=".26"/><rect x="854" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.42" stroke="#7affd0" stroke-opacity=".26"/><rect x="927" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.79" stroke="#7affd0" stroke-opacity=".26"/><rect x="1000" y="135" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.13" stroke="#7affd0" stroke-opacity=".26"/><rect x="635" y="214" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.18" stroke="#7affd0" stroke-opacity=".26"/><rect x="708" y="214" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.42" stroke="#7affd0" stroke-opacity=".26"/><rect x="781" y="214" width="60" height="61" rx="8" fill="#ffc78b" fill-opacity="0.79" stroke="#7affd0" stroke-opacity=".26"/><rect x="854" y="214" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.13" stroke="#7affd0" stroke-opacity=".26"/><rect x="927" y="214" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.26" stroke="#7affd0" stroke-opacity=".26"/><rect x="1000" y="214" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.65" stroke="#7affd0" stroke-opacity=".26"/><rect x="635" y="293" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.79" stroke="#7affd0" stroke-opacity=".26"/><rect x="708" y="293" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.13" stroke="#7affd0" stroke-opacity=".26"/><rect x="781" y="293" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.26" stroke="#7affd0" stroke-opacity=".26"/><rect x="854" y="293" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.65" stroke="#7affd0" stroke-opacity=".26"/><rect x="927" y="293" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.18" stroke="#7affd0" stroke-opacity=".26"/><rect x="1000" y="293" width="60" height="61" rx="8" fill="#ffc78b" fill-opacity="0.42" stroke="#7affd0" stroke-opacity=".26"/><rect x="635" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.26" stroke="#7affd0" stroke-opacity=".26"/><rect x="708" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.65" stroke="#7affd0" stroke-opacity=".26"/><rect x="781" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.18" stroke="#7affd0" stroke-opacity=".26"/><rect x="854" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.42" stroke="#7affd0" stroke-opacity=".26"/><rect x="927" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.79" stroke="#7affd0" stroke-opacity=".26"/><rect x="1000" y="372" width="60" height="61" rx="8" fill="#7affd0" fill-opacity="0.13" stroke="#7affd0" stroke-opacity=".26"/><path d="M623 120h-12v330h12m444-330h12v330h-12" fill="none" stroke="#7affd0" stroke-width="3" opacity=".7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">MFMAT: Institutional Point-in-Time Leakage Gate and 128x128 Multi-Dynamics Engine</title>
+  <rect width="1200" height="630" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="1152" height="582" fill="none" stroke="#D8E0EA" stroke-width="1.5"/>
+  <line x1="24" y1="96" x2="1176" y2="96" stroke="#D8E0EA" stroke-width="1"/>
+  <rect x="56" y="46" width="10" height="28" fill="#1D4ED8"/>
+  <text x="80" y="68" font-family="Inter, DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#141923">MFMAT</text>
+  <text x="184" y="67" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="500" fill="#526075">Apache-2.0 Python SDK, 10,000-Row Temporal Audit Gate &amp; MCP 2025-11-25 Bridge</text>
+  <text x="1140" y="67" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#334155">v0.8.7</text>
+
+  <text x="56" y="176" font-family="Inter, DejaVu Sans, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="#141923">Zero-Retention Point-in-Time Audits</text>
+  <text x="56" y="232" font-family="Inter, DejaVu Sans, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="#141923">&amp; 128x128 Multi-Fundamental Dynamics</text>
+  <text x="56" y="282" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" fill="#334155">Deterministic look-ahead / vintage revision checks and quantized multi-scale statistical couplings.</text>
+
+  <!-- Architecture Trio: Input Clocks -> Cutoff Gate -> Graphite Receipt -->
+  <rect x="56" y="330" width="330" height="226" fill="#F1F5F9" stroke="#D8E0EA" stroke-width="1.5"/>
+  <text x="80" y="368" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#141923">1. Causal Timestamp Clocks</text>
+  <text x="80" y="404" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#334155">observed_ms  &lt;= published_ms</text>
+  <text x="80" y="430" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#334155">published_ms &lt;= received_ms</text>
+  <text x="80" y="456" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#1D4ED8">received_ms  &lt;= as_of_ms</text>
+  <line x1="80" y1="482" x2="362" y2="482" stroke="#D8E0EA" stroke-width="1"/>
+  <text x="80" y="512" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" fill="#526075">Up to 10,000 rows (4 MiB) per call</text>
+  <text x="80" y="534" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" fill="#526075">S1 lag, S2 revision, S3 precision</text>
+
+  <line x1="386" y1="443" x2="432" y2="443" stroke="#1D4ED8" stroke-width="2.5"/>
+  <polygon points="432,437 444,443 432,449" fill="#1D4ED8"/>
+
+  <rect x="446" y="330" width="310" height="226" fill="#F8FAFC" stroke="#141923" stroke-width="1.8"/>
+  <text x="470" y="368" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#141923">2. Clean-Room &amp; Air-Gap Gate</text>
+  <text x="470" y="404" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#334155">0 Bytes disk/log retention</text>
+  <text x="470" y="430" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#334155">187.4 ms p95 (10k vintage)</text>
+  <text x="470" y="456" font-family="DejaVu Sans Mono, monospace" font-size="14.5" fill="#334155">enforce_non_advisory</text>
+  <line x1="470" y1="482" x2="732" y2="482" stroke="#D8E0EA" stroke-width="1"/>
+  <text x="470" y="512" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" fill="#526075">REST v1 + MCP stdio parity</text>
+  <text x="470" y="534" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" fill="#526075">In-RAM BYOD customer_panel</text>
+
+  <line x1="756" y1="443" x2="802" y2="443" stroke="#1D4ED8" stroke-width="2.5"/>
+  <polygon points="802,437 814,443 802,449" fill="#1D4ED8"/>
+
+  <rect x="816" y="330" width="328" height="226" fill="#151A24"/>
+  <text x="840" y="368" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#F1F5F9">3. Attested Matrix Output</text>
+  <text x="840" y="404" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#93C5FD">X-Data-Retention: none</text>
+  <text x="840" y="430" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#F1F5F9">delta_values: cur - prior</text>
+  <text x="840" y="456" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#F1F5F9">quantization: 1e-4 step</text>
+  <line x1="840" y1="482" x2="1120" y2="482" stroke="#2D3748" stroke-width="1"/>
+  <text x="840" y="512" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#94A3B8">HMAC-SHA256 attestation_id</text>
+  <text x="840" y="534" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#94A3B8">Non-advisory disclaimer</text>
+</svg>

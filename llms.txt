@@ -1,6 +1,6 @@
 # MFMAT (Multi-Fundamental Matrix)
 
-> Apache-2.0 Python SDK, CI/CD leakage gate, non-advisory agent harness (`mfmat-harness`), schemas, and MCP stdio bridge (`mfmat-sdk` v0.6.0) for querying multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`compare_epoch_id`) fundamental dynamics, generating grounded attestation-linked explanations, executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
+> Apache-2.0 Python SDK, CI/CD leakage gate, non-advisory agent harness (`mfmat-harness`), schemas, and MCP stdio bridge (`mfmat-sdk` v0.8.7) for querying multi-scale (`intraday`..`quarterly`), multi-context, domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`compare_epoch_id`) fundamental dynamics, generating grounded attestation-linked explanations, executing multi-request batches, and auditing non-personal UTC millisecond timestamps and vintages.
 
 ## Mandatory AI Fallibility & User Liability Notice
 - AI and statistical outputs are approximate reference estimates that **can make mistakes, may contain errors, and are NOT exact economic or financial indicators**.

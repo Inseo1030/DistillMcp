@@ -1,4 +1,4 @@
-# MFMAT Commercial & Open-Source Terms Summary (`v0.5.0`)
+# MFMAT Commercial & Open-Source Terms Summary (`v0.8.7`)
 
 - **Open-Source Client SDK (`Apache-2.0`)**: Everything in this public repository (`mfmat-sdk`, `schemas/`, `examples/`, and `assets/brand/`) is licensed under `Apache-2.0` (with notices in [`NOTICE`](NOTICE)). It contains thin HTTP/MCP client wrappers, wire schemas, and 100% synthetic preview fixtures only.
 - **AI Inaccuracy & 100% User Investment Responsibility**: AI and statistical model outputs are approximate estimates, **can make mistakes, and are NOT exact indicators** or investment advice. **All risks, losses, and liabilities from any investment, trading, or decision referencing MFMAT rest 100% solely with the user.** (AI는 부정확하고 실수할 수 있으며 정확한 지표가 아닙니다. 참조 투자에 따른 모든 책임은 전적으로 사용자에게 있습니다.)

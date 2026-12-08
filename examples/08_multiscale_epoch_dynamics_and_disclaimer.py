@@ -44,7 +44,7 @@ def main() -> None:
         return httpx.Response(
             200,
             headers={
-                "X-Engine-Version": "0.5.0",
+                "X-Engine-Version": "0.8.7",
                 "X-Request-SHA256": hashlib.sha256(req.content).hexdigest(),
                 "X-AI-Disclaimer": (
                     "Approximate AI/statistical estimate; may contain errors and is not an exact indicator. "

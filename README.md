@@ -1,47 +1,56 @@
-<div align="center">
-  <img src="assets/brand/wordmark.svg" alt="MFMAT — Multi-Fundamental Matrix" width="440" />
-  <h3>여러 펀더멘털, 한 장의 행렬로.<br/><sub>Multi-Scale, Multi-Context &amp; Epoch-Contrast Fundamental Dynamics and Point-in-Time Timing Audits</sub></h3>
-  <p>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/SDK_License-Apache--2.0-0B1323?labelColor=0B1323&color=7AFFD0" alt="Apache-2.0" /></a>
-    <a href="mcp.json"><img src="https://img.shields.io/badge/MCP-2025--11--25-0B1323?labelColor=0B1323&color=7AFFD0" alt="MCP 2025-11-25" /></a>
-    <a href="SPONSORSHIP.md"><img src="https://img.shields.io/badge/R%26D_Sponsors-Early_Access_%26_Priority_Lane-0B1323?labelColor=0B1323&color=FFC78B" alt="Sponsorship & Priority Access" /></a>
-  </p>
-  <img src="assets/brand/brand-hero.webp" alt="MFMAT Input Series -> Cutoff Boundary -> Signed Factor Matrix" width="760" />
-</div>
+![MFMAT: Multi-Fundamental Matrix](assets/brand/wordmark.svg)
 
-> **IMPORTANT AI INACCURACY & INVESTMENT LIABILITY NOTICE (필독 면책 고지)**  
-> - **AI & Statistical Fallibility**: All matrices, correlations, slopes, and multi-dynamics outputs are approximate AI/statistical model estimates. **AI and statistical models are not accurate, can make mistakes, and may contain errors, omissions, lag, or regime distortion. None of these outputs are exact economic or financial indicators.**  
-> - **Zero Investment Advice / 100% User Responsibility**: Nothing in MFMAT constitutes financial, investment, legal, or trading advice, asset valuation, or buy/sell signals. **All risks, losses, and legal or financial responsibilities arising from any investment, trading, or operational decision that references MFMAT outputs rest 100% solely with the user.**
+# MFMAT: Multi-Scale Fundamental Dynamics & Point-in-Time Leakage Audit SDK
 
-**MFMAT (*Multi-Fundamental Matrix*)** is an Apache-2.0 Python SDK, CI/CD leakage gate, clean-room compliance harness (`mfmat-harness`), schema suite, and Model Context Protocol (MCP) stdio bridge (`mfmat-sdk` `v0.6.0`) for querying **multi-scale (`intraday` to `quarterly`), multi-context (`baseline`, `expansion`, `tightening`, `stress_volatility`), domain-agnostic (`macro:macro`, `micro:micro`, `macro:micro`, `micro:macro`, `cross_domain`), and epoch-vs-epoch (`시점 대비 시점`) fundamental dynamics**, generating **grounded explanations**, executing **batched multi-requests**, and auditing non-personal dataset timestamps and vintages.
+[![SDK License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-141923?style=flat-square&labelColor=141923&color=1D4ED8)](LICENSE)
+[![SDK Version: v0.8.7](https://img.shields.io/badge/mfmat--sdk-v0.8.7-141923?style=flat-square&labelColor=141923&color=334155)](pyproject.toml)
+[![MCP Protocol: 2025-11-25](https://img.shields.io/badge/MCP-2025--11--25-141923?style=flat-square&labelColor=141923&color=334155)](mcp.json)
+[![Public SDK CI](https://github.com/Inseo1030/MFMAT/actions/workflows/sdk-ci.yml/badge.svg)](https://github.com/Inseo1030/MFMAT/actions/workflows/sdk-ci.yml)
+
+> **IMPORTANT AI INACCURACY & INVESTMENT LIABILITY NOTICE (필독 면책 고지)**
+> - **AI & Statistical Fallibility**: All matrices, correlations, slopes, and multi-dynamics outputs are approximate AI/statistical model estimates. **AI and statistical models are not accurate, can make mistakes, and may contain errors, omissions, lag, or regime distortion. None of these outputs are exact economic or financial indicators.**
+> - **Zero Investment Advice / 100% User Responsibility**: Nothing in MFMAT constitutes financial, investment, legal, or trading advice, individualized asset valuation, portfolio weighting, or buy/sell signals. **All risks, losses, and legal or financial responsibilities arising from any investment, trading, or operational decision that references MFMAT outputs rest 100% solely with the user.**
+
+**MFMAT (*Multi-Fundamental Matrix*)** is an `Apache-2.0` Python SDK (`mfmat-sdk` `v0.8.7`), CI/CD dataset leakage gate (`mfmat-ci-gate`), deterministic non-advisory compliance harness (`mfmat-harness`), wire-schema suite, and Model Context Protocol (`MCP 2025-11-25`) stdio bridge built for **quantitative research, risk engineering, and Model Risk Management (MRM) pipelines at licensed financial institutions and data infrastructure teams**.
+
+![MFMAT Architecture Flow](assets/brand/brand-hero.webp)
+
+## Why Institutional Quant & MRM Teams Use MFMAT
+
+| Engineering Pillar | Verified Capability (`mfmat-sdk v0.8.7`) |
+|---|---|
+| **10,000-Row Temporal & Vintage CI Gate** | Single-transaction point-in-time (`observed <= published <= received <= as_of`) and vintage revision (`S1` publication lag, `S2` post-cutoff revision leak, `S3` date-precision ambiguity) audits up to **`10,000` rows (`4 MiB`)** with full `REST v1` and `MCP stdio` parity (`p95 <= 187.4 ms` on local loopback). |
+| **128 x 128 Multi-Scale & Epoch-Contrast Matrix** | Query `4`-decimal quantized slopes, `[-1, +1]` pairwise correlations, lead-lag elasticities, and dispersion couplings across `intraday` to `quarterly` scales, four context regimes, and **epoch-vs-epoch structural shifts (`delta_values = current - baseline`)**. |
+| **Zero-Retention Ephemeral BYOD Panel (`0 Bytes`)** | Pass authorized in-memory `customer_panel` series with causal `observed_ms / published_ms / received_ms` clocks and `compare_as_of_ms` cutoffs; evaluated strictly in RAM (`X-Data-Retention: none`, `Cache-Control: no-store`) with zero disk or log persistence. |
+| **Air-Gapped & Regulatory Boundary Enforcement** | Built to clear Korean financial network-separation (`전자금융감독규정 제15조`) and on-premise non-outsourcing criteria (`비조치의견서 240002`), paired with a deterministic Capital Markets Act (`자본시장법`) non-advisory text filter (`enforce_non_advisory_compliance`). |
 
 ## 8-Tool Service Surface (`MCP 2025-11-25` & `REST v1`)
 
 | MCP Tool | REST Endpoint (`POST`) | Input Scope | Output Summary |
 |---|---|---|---|
-| `query_multi_dynamics` | `/v1/dynamics/query` | `domain_pair` (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`), `dynamics_type` (`directional_slope`, `pairwise_correlation`, `lead_lag_elasticity`, `dispersion_coupling`), `scales` (`intraday`..`quarterly`), `context_regime`, `epoch_id`, `compare_epoch_id`, `horizons`, `target_factors`, `driver_factors` | Quantized (`4`-decimal) multi-scale views + **epoch-vs-epoch structural shift (`delta_values = current - baseline`)** + mandatory `disclaimer` |
-| `explain_multi_dynamics` | `/v1/dynamics/explain` | View/domain/regime/epoch filters, optional `compare_epoch_id`/`compare_view_id`, `horizon`, `top_k` (`1..16`), `use_local_llm` | Grounded attestation `evidence_id` highlights, stale/missing exclusions, epoch shifts, limitations, and mandatory `disclaimer` |
-| `query_fundamental_matrix` | `/v1/factors/query` | Optional `matrix_id`, `relation_type`, `horizons`, `row_factors`, `col_factors` | Sliced `mfmat.fundamental-matrix.v1` slope or `[-1, +1]` correlation view (`preview` models gated to priority sponsors/partners) |
+| `query_multi_dynamics` | `/v1/dynamics/query` | `domain_pair` (`macro_to_macro`, `micro_to_micro`, `macro_to_micro`, `micro_to_macro`, `cross_domain`), `dynamics_type` (`directional_slope`, `pairwise_correlation`, `lead_lag_elasticity`, `dispersion_coupling`), `scales` (`intraday`..`quarterly`), `context_regime`, `epoch_id`, `compare_epoch_id`, `horizons`, `target_factors` (`<=128`), `driver_factors` (`<=128`) | Quantized (`4`-decimal) multi-scale views + **epoch-vs-epoch shift (`delta_values`)** + HMAC `attestation_id` + mandatory `disclaimer` |
+| `explain_multi_dynamics` | `/v1/dynamics/explain` | Catalog view filters or ephemeral `customer_panel` (`as_of_ms`, `compare_as_of_ms`), `horizon`, `top_k` (`1..16`), `use_local_llm` | Grounded `evidence_id` highlights, stale/missing driver exclusions, top epoch shifts, sign-flip flags, and mandatory `disclaimer` |
+| `query_fundamental_matrix` | `/v1/factors/query` | Optional `matrix_id`, `relation_type`, `horizons`, `row_factors` (`<=128`), `col_factors` (`<=128`) | Sliced `mfmat.fundamental-matrix.v1` slope or `[-1, +1]` correlation view (`preview` views gated to authorized tiers) |
 | `get_factor_matrix` | `/v1/factors/matrix` | Empty JSON `{}` | Frozen `mfmat.factor-matrix.v1` baseline slope snapshot |
-| `audit_point_in_time` | `/v1/quality/point-in-time` | `source_basis`, `as_of_ms`, `rows` (`observed_ms`, `published_ms`, `received_ms`) | Aggregate counts `{total_rows, visible_rows, future_rows, invalid_order_rows, passed}` |
-| `audit_split_overlap` | `/v1/quality/split-overlap` | `source_basis`, `validation_start_ms`, `embargo_ms`, `train`, `validation` | Aggregate counts `{train_rows, validation_rows, train_boundary_rows, train_embargo_rows, overlap_pairs, passed}` |
-| `audit_vintage_asof` | `/v1/quality/vintage-asof` | `source_basis`, `availability_basis` (`published` / `received`), `as_of_ms`, `rows` | Verdict `{status: "PASS" \| "FAIL" \| "UNKNOWN", future_rows, future_revision_rows, superseded_revision_rows, ambiguous_precision_rows, passed}` |
-| `batch_execute` | `/v1/batch` | `requests` (`1..16` items of `{id, tool, params}`) | Multi-request batch envelope `{total, succeeded, failed, results}` |
+| `audit_point_in_time` | `/v1/quality/point-in-time` | `source_basis`, `as_of_ms`, `rows` (`1..10,000` items of `observed_ms`, `published_ms`, `received_ms`) | Aggregate verdict `{total_rows, visible_rows, future_rows, invalid_order_rows, passed}` |
+| `audit_split_overlap` | `/v1/quality/split-overlap` | `source_basis`, `validation_start_ms`, `embargo_ms`, `train`, `validation` (`<=1,000` combined rows) | Aggregate verdict `{train_rows, validation_rows, train_boundary_rows, train_embargo_rows, overlap_pairs, passed}` |
+| `audit_vintage_asof` | `/v1/quality/vintage-asof` | `source_basis`, `availability_basis` (`published` / `received`), `as_of_ms`, `rows` (`1..10,000` items) | Verdict `{status: "PASS" \| "FAIL" \| "UNKNOWN", future_rows, future_revision_rows, superseded_revision_rows, ambiguous_precision_rows, passed}` |
+| `batch_execute` | `/v1/batch` | `requests` (`1..16` items of `{id, tool, params}`, up to `10,000` combined temporal rows) | Multi-request batch envelope `{total, succeeded, failed, results}` |
 
-Operational `GET` endpoints on the REST server and SDK client (`MfmatClient` / `AsyncMfmatClient`): `GET /healthz` (`healthz()`), `GET /readyz` (`readyz()`), and authenticated `GET /v1/tenant/usage` (`get_tenant_usage()`), plus `X-Catalog-Generation` receipt headers for zero-downtime catalog reload tracking.
+Operational `GET` probes on `MfmatClient` and `AsyncMfmatClient`: `GET /healthz` (`healthz()`), `GET /readyz` (`readyz()`), and authenticated `GET /v1/tenant/usage` (`get_tenant_usage()`), returning `X-Catalog-Generation`, `X-Data-Retention: none`, and `X-AI-Disclaimer` receipt headers.
 
-## Quickstart (Zero API Key — 100% Synthetic Local Preview)
+## Quickstart (Zero API Key, 100% Synthetic Offline Evaluation)
 
 ```sh
-python -m pip install .
+python -m pip install -e ".[dev]"
+python -B -m pytest -W error -q tests
 python examples/01_factor_matrix_quickstart.py
 python examples/06_vintage_revision_and_ci_gate.py
-python examples/07_cross_fundamental_correlation_and_batch.py
 python examples/08_multiscale_epoch_dynamics_and_disclaimer.py
 python examples/09_grounded_explainer_and_compliance_harness.py
 ```
 
-Register the local MCP preview bridge in your MCP client:
+### Register Local MCP Server (`Claude Code`, `Codex`, `Cursor`, `Gemini`)
 
 ```json
 {
@@ -54,22 +63,24 @@ Register the local MCP preview bridge in your MCP client:
 }
 ```
 
-## GitHub Actions CI/CD Leakage Gate (`mfmat-ci-gate`)
+### GitHub Actions CI/CD Dataset Leakage Gate (`mfmat-ci-gate`)
 
 ```yaml
-- name: Audit dataset timestamps & vintages
+- name: Audit dataset point-in-time & vintage integrity
   uses: Inseo1030/MFMAT@main
   with:
     input: ci/mfmat_audit_suite.json
     demo-local: "true"
 ```
 
-## Multi-Scale, Multi-Context & Epoch-vs-Epoch (`시점 대비 시점`) Queries
-
-Query `macro_to_macro`, `micro_to_micro`, or cross-domain dynamics across multiple scales (`intraday`, `daily`, `weekly`, `monthly`, `quarterly`) and compare structural shifts between two points in time (`epoch_id` vs `compare_epoch_id`):
+### Python SDK: Epoch-vs-Epoch (`시점 대비 시점`) & Non-Advisory Harness
 
 ```python
-from mfmat_sdk import query_multi_dynamics_local
+from mfmat_sdk import (
+    MANDATORY_FOOTER_KO,
+    enforce_non_advisory_compliance,
+    query_multi_dynamics_local,
+)
 
 resp = query_multi_dynamics_local({
     "domain_pair": "macro_to_macro",
@@ -80,19 +91,25 @@ resp = query_multi_dynamics_local({
     "horizons": [1],
 })
 view = resp.matched_views[0]
-print("Current slope:", f"{view.cell(1, 'yield_change_index', 'liquidity_index'):+.4f}")
-print("Epoch delta  :", f"{view.delta_cell(1, 'yield_change_index', 'liquidity_index'):+.4f}")
-print("Disclaimer   :", resp.disclaimer.user_liability)
+note = (
+    f"Yield-to-liquidity slope: {view.cell(1, 'yield_change_index', 'liquidity_index'):+.4f} "
+    f"(delta {view.delta_cell(1, 'yield_change_index', 'liquidity_index'):+.4f}).\n"
+    f"{MANDATORY_FOOTER_KO}"
+)
+assert enforce_non_advisory_compliance(note).passed is True
 ```
 
-## Training Data Confidentiality, Anti-Reverse-Engineering & Sponsorship
+## Clean-Room Boundary, Documentation & Institutional Onboarding
 
-- **Clean-Room & Training Data Policy**: This public repository contains **thin client schemas and 100% synthetic preview fixtures only**. Proprietary model architectures, training pipelines, feature recipes, and internal datasets are strictly confidential and never published. Certain offline macro-dynamics validations referenced public-domain statistical releases (including U.S. Bureau of Labor Statistics publications, which do not endorse derived analyses) at a high level only. Reverse engineering, decompilation, and systematic model extraction against proprietary MFMAT serving endpoints or snapshots are prohibited ([`TERMS_SUMMARY.md`](TERMS_SUMMARY.md)).
-- **R&D Sponsorship & Priority Preview Access**: Support ongoing R&D via [`SPONSORSHIP.md`](SPONSORSHIP.md) / [GitHub Sponsors (`@Inseo1030`)](https://github.com/sponsors/Inseo1030) or onboard as a B2B Design Partner ([`COMMERCIAL_OVERVIEW.md`](COMMERCIAL_OVERVIEW.md)) for multi-token credentials, reserved `priority` concurrency lanes, and early access to upcoming `release_stage="preview"` models.
+- **Clean-Room & Trade-Secret Policy**: This public repository distributes **thin HTTP/MCP client wrappers, strict wire schemas, and 100% synthetic preview fixtures only (`PUBLIC_RELEASE_MANIFEST.json`)**. Core offline estimation pipelines, model weights, internal feature compositions, and the hardened 14-file zero-dependency serving wheel (`mfmat-quality-api`) remain proprietary trade secrets licensed under separate B2B agreements ([`TERMS_SUMMARY.md`](TERMS_SUMMARY.md), [`COMPLIANCE.md`](COMPLIANCE.md)).
+- **Enterprise PoC & R&D Sponsorship**:
+  - Institutional R&D network pilots (30-60 day Design Partner PoC) & air-gapped on-premise containers: [`COMMERCIAL_OVERVIEW.md`](COMMERCIAL_OVERVIEW.md)
+  - Open-source R&D sponsorship & priority preview lanes: [`SPONSORSHIP.md`](SPONSORSHIP.md) and [GitHub Sponsors (`@Inseo1030`)](https://github.com/sponsors/Inseo1030)
+  - Machine-readable index for coding agents: [`llms.txt`](llms.txt), [`schemas/openapi_v1.json`](schemas/openapi_v1.json), [`schemas/mcp_tools_v1.json`](schemas/mcp_tools_v1.json)
 
 ## 한국어 요약 및 필수 법적 고지 (Korean Overview & Disclaimer)
 
-**MFMAT(Multi-Fundamental Matrix)**는 매크로:매크로, 마이크로:마이크로, 매크로:마이크로, 마이크로:매크로 및 임의 이종 펀더멘털 간 역학 관계를 **다중 스케일(`intraday`~`quarterly`)**, **다중 맥락(`baseline`, `expansion`, `tightening`, `stress_volatility`)**, 그리고 **시점 대비 시점(`compare_epoch_id` 구조 변화량 `delta_values`)**으로 질의·설명하고, 비개인 시각·빈티지 누수를 점검하는 **Apache-2.0 Python SDK · CI 게이트 · 컴플라이언스 하네스(`mfmat-harness`) · MCP 브리지(`mfmat-sdk` `v0.6.0`)**입니다.
+**엠에프매트(MFMAT, Multi-Fundamental Matrix)**는 인허가 금융회사(자산운용사, 증권사, 은행, 선물사, 등록 투자자문 및 일임사)의 퀀트운용 및 모델위험관리(MRM) 파이프라인과 금융 데이터 인프라 팀을 위해 설계된 **시점 및 빈티지 미래참조 누수 감사(단일 트랜잭션 최대 `10,000`행, `4 MiB`) 및 다중 스케일(`intraday`~`quarterly`), 시점 대비 시점(`delta_values`) 128축 멀티역학 통계 조회용 `Apache-2.0` Python SDK, CI 게이트, 비자문 컴플라이언스 하네스(`mfmat-harness`), MCP 브리지(`mfmat-sdk` `v0.8.7`)**입니다.
 
-1. **AI 부정확성 및 투자 책임 100% 사용자 귀속**: 본 서비스의 모든 행렬·상관·멀티역학 산출물은 AI 및 통계 추정 모델이 생성한 근사 참고치로서 **정확하지 않으며 언제든 실수·오류·지연·왜곡을 포함할 수 있습니다.** 이는 확정적·정확한 경제·금융 지표나 투자자문·매매신호가 아니며, **해당 결과를 참조하여 행하는 모든 투자 및 의사결정에 대한 손실과 법적·경제적 책임은 전적으로 사용자 본인에게 있습니다.**
-2. **핵심 기술 및 학습데이터 비공개 원칙**: 본 공개 저장소에는 얇은 클라이언트 SDK와 100% 합성(`synthetic`) 예시만 포함됩니다. 코어 모델 구조·가중치 및 공개할 이유가 없는 내부 학습데이터 구성·전처리 방식은 영업비밀로서 공개하지 않으며(일부 오프라인 검증 과정에서 미국 노동통계국 등 공개 공공 통계를 일정 수준 참고함; 해당 기관은 파생 분석을 보증하지 않음), 상용 엔드포인트·패키지에 대한 리버스엔지니어링 및 모델 추출 시도는 금지됩니다.
+1. **AI 부정확성 및 투자 책임 100% 사용자 귀속**: 본 소프트웨어의 모든 행렬, 상관, 기울기 및 멀티역학 산출물은 AI 및 통계 추정 모델이 생성한 근사 참고치로서 **정확하지 않으며 언제든 실수, 오류, 지연, 체제 왜곡을 포함할 수 있습니다.** 이는 확정적 경제 및 금융 지표나 투자자문, 매매신호가 아니며, **해당 결과를 참조하여 행하는 모든 투자 및 운용 의사결정에 따른 손실과 법적, 경제적 책임은 100% 전적으로 사용자 본인(도입 기관)에게 귀속됩니다.**
+2. **클린룸 공개 원칙 및 역공학 금지**: 본 공개 저장소에는 클라이언트 스키마와 100% 합성(`synthetic`) 검증 픽스처만 포함됩니다. 오프라인 모델 구조, 가중치 및 내부 학습 파이프라인은 영업비밀로서 공개하지 않으며(일부 오프라인 거시 검증 시 미국 노동통계국 등 공개 공공 통계를 상위 수준에서 참고함, 해당 기관은 파생 분석을 보증하지 않음), 상용 서빙 런타임 및 스냅샷에 대한 역공학, 디컴파일 및 반복 질의 기반 모델 추출 시도는 엄격히 금지됩니다.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mfmat-sdk"
-version = "0.6.0"
+version = "0.8.7"
 description = "Apache-2.0 Python SDK, CI/CD gate, schemas, compliance harness, and MCP bridge for MFMAT (Multi-Fundamental Matrix): multi-scale, multi-context & epoch-contrast fundamental dynamics, grounded explainers, correlation matrices, and point-in-time / vintage audits."
 readme = "README.md"
 requires-python = ">=3.10"
