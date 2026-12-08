@@ -827,6 +827,7 @@ class DynamicsViewSummary(StrictModel):
     observed_pair_count: BoundedCount
     excluded_drivers: list[ExcludedDriverItem]
     top_positive_comovements: list[DynamicsPairMetric]
+    top_negative_couplings: list[DynamicsPairMetric] = Field(default_factory=list)
     top_negative_hedges: list[DynamicsPairMetric]
     top_epoch_shifts: list[EpochShiftMetric]
     regime_sign_flips: list[EpochShiftMetric]

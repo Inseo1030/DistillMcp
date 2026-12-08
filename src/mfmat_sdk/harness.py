@@ -91,7 +91,9 @@ _COMPLIANCE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "advisory_directive_en",
         re.compile(
             r"\b(?:strong\s+buy|strong\s+sell|buy\s+signal|sell\s+signal|go\s+long|go\s+short|"
-            r"overweight\s+rating|underweight\s+rating|price\s+target|"
+            r"overweight\s+(?:rating|exposure)|underweight\s+(?:rating|exposure)|price\s+target|"
+            r"accumulate\s+shares|trim\s+exposure|rebalance\s+into|recommended\s+hedge|put\s+hedge\s+position|"
+            r"undervalued\s+opportunity|overvalued\s+asset|"
             r"recommend(?:ed|s|ing)?\s+(?:buying|selling|longing|shorting|a\s+position))\b",
             re.IGNORECASE,
         ),
@@ -100,7 +102,10 @@ _COMPLIANCE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "advisory_directive_ko",
         re.compile(
             r"(?:강력\s*매수|매수\s*추천|매도\s*추천|매수\s*의견|매도\s*의견|목표\s*주가|목표가|"
-            r"비중\s*확대|비중\s*축소|신규\s*매수\s*권고|청산\s*권고|"
+            r"비중\s*(?:확대|축소|상향|하향)|신규\s*매수\s*권고|청산\s*권고|"
+            r"포트폴리오\s*(?:편입|교체|리밸런싱)\s*(?:권고|권장|추천|제안)|"
+            r"(?:선물|풋\s*옵션|콜\s*옵션|옵션|국채)(?:을|를)?\s*(?:활용한\s*)?(?:헤지|헷지)\s*(?:포지션|구축|진입)\s*(?:권고|권장|추천|제안)?|"
+            r"(?:저평가|고평가)\s*(?:구간|영역|매력|종목|상태)|(?:상승|하락)\s*여력\s*[0-9]+|"
             r"종목\s*추천(?!\s*[·/]?\s*매매신호가\s*아니)|매매\s*신호(?!\s*[은는이가]?\s*아니))"
         ),
     ),
@@ -303,6 +308,7 @@ def summarize_dynamics_view(
         observed_pair_count=len(pairs),
         excluded_drivers=excluded,
         top_positive_comovements=positives,
+        top_negative_couplings=negatives,
         top_negative_hedges=negatives,
         top_epoch_shifts=top_shifts,
         regime_sign_flips=sign_flips,
