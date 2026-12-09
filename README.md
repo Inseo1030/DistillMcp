@@ -9,7 +9,7 @@
 
 > **IMPORTANT AI INACCURACY & INVESTMENT LIABILITY NOTICE (필독 면책 고지)**
 > - **AI & Statistical Fallibility**: All matrices, correlations, slopes, and multi-dynamics outputs are approximate AI/statistical model estimates. **AI and statistical models are not accurate, can make mistakes, and may contain errors, omissions, lag, or regime distortion. None of these outputs are exact economic or financial indicators.**
-> - **Zero Investment Advice / 100% User Responsibility**: Nothing in MFMAT constitutes financial, investment, legal, or trading advice, individualized asset valuation, portfolio weighting, or buy/sell signals. **All risks, losses, and legal or financial responsibilities arising from any investment, trading, or operational decision that references MFMAT outputs rest 100% solely with the user.**
+> - **Not Investment Advice**: MFMAT does not provide individualized asset valuation, portfolio weights, or buy/sell signals. Responsibilities are governed by applicable law and any applicable agreement.
 
 **MFMAT (*Multi-Fundamental Matrix*)** is an `Apache-2.0` Python SDK (`mfmat-sdk` `v0.8.7`), CI/CD dataset leakage gate (`mfmat-ci-gate`), deterministic non-advisory compliance harness (`mfmat-harness`), wire-schema suite, and Model Context Protocol (`MCP 2025-11-25`) stdio bridge built for **quantitative research, risk engineering, and Model Risk Management (MRM) pipelines at licensed financial institutions and data infrastructure teams**.
 
@@ -19,10 +19,10 @@
 
 | Engineering Pillar | Verified Capability (`mfmat-sdk v0.8.7`) |
 |---|---|
-| **10,000-Row Temporal & Vintage CI Gate** | Single-transaction point-in-time (`observed <= published <= received <= as_of`) and vintage revision (`S1` publication lag, `S2` post-cutoff revision leak, `S3` date-precision ambiguity) audits up to **`10,000` rows (`4 MiB`)** with full `REST v1` and `MCP stdio` parity (`p95 <= 187.4 ms` on local loopback). |
+| **10,000-Row Temporal & Vintage CI Gate** | Point-in-time and vintage revision audits support up to **10,000 rows**, with a configured **4 MiB** request cap. The vintage audit measured **p95 187.4 ms** in a local REST loopback test (10,000 rows, 2.17 MiB, concurrency 3). This measurement does not cover a 4 MiB request, MCP stdio, or customer-network latency. |
 | **128 x 128 Multi-Scale & Epoch-Contrast Matrix** | Query `4`-decimal quantized slopes, `[-1, +1]` pairwise correlations, lead-lag elasticities, and dispersion couplings across `intraday` to `quarterly` scales, four context regimes, and **epoch-vs-epoch structural shifts (`delta_values = current - baseline`)**. |
-| **Zero-Retention Ephemeral BYOD Panel (`0 Bytes`)** | Pass authorized in-memory `customer_panel` series with causal `observed_ms / published_ms / received_ms` clocks and `compare_as_of_ms` cutoffs; evaluated strictly in RAM (`X-Data-Retention: none`, `Cache-Control: no-store`) with zero disk or log persistence. |
-| **Air-Gapped & Regulatory Boundary Enforcement** | Built to clear Korean financial network-separation (`전자금융감독규정 제15조`) and on-premise non-outsourcing criteria (`비조치의견서 240002`), paired with a deterministic Capital Markets Act (`자본시장법`) non-advisory text filter (`enforce_non_advisory_compliance`). |
+| **In-Memory Customer Panel Processing** | The supplied runtime processes authorized `customer_panel` rows in memory and returns `X-Data-Retention: none` and `Cache-Control: no-store`. Verify logging and storage separately in the institution's deployment. |
+| **Institution-Operated Deployment** | Supports offline and institution-operated deployment. The institution reviews network separation, cloud use, outsourcing, and required controls against the actual deployment and data flows. [FSC opinion 240002](https://better.fsc.go.kr/fsc_new/replyCase/OpinionDetail.do?muGpNo=75&muNo=86&opinionIdx=2139&stNo=11) addresses a particular web service; it is not a determination about MFMAT. |
 
 ## 8-Tool Service Surface (`MCP 2025-11-25` & `REST v1`)
 
@@ -111,5 +111,5 @@ assert enforce_non_advisory_compliance(note).passed is True
 
 **엠에프매트(MFMAT, Multi-Fundamental Matrix)**는 인허가 금융회사(자산운용사, 증권사, 은행, 선물사, 등록 투자자문 및 일임사)의 퀀트운용 및 모델위험관리(MRM) 파이프라인과 금융 데이터 인프라 팀을 위해 설계된 **시점 및 빈티지 미래참조 누수 감사(단일 트랜잭션 최대 `10,000`행, `4 MiB`) 및 다중 스케일(`intraday`~`quarterly`), 시점 대비 시점(`delta_values`) 128축 멀티역학 통계 조회용 `Apache-2.0` Python SDK, CI 게이트, 비자문 컴플라이언스 하네스(`mfmat-harness`), MCP 브리지(`mfmat-sdk` `v0.8.7`)**입니다.
 
-1. **AI 부정확성 및 투자 책임 100% 사용자 귀속**: 본 소프트웨어의 모든 행렬, 상관, 기울기 및 멀티역학 산출물은 AI 및 통계 추정 모델이 생성한 근사 참고치로서 **정확하지 않으며 언제든 실수, 오류, 지연, 체제 왜곡을 포함할 수 있습니다.** 이는 확정적 경제 및 금융 지표나 투자자문, 매매신호가 아니며, **해당 결과를 참조하여 행하는 모든 투자 및 운용 의사결정에 따른 손실과 법적, 경제적 책임은 100% 전적으로 사용자 본인(도입 기관)에게 귀속됩니다.**
+1. **통계 추정치와 이용 범위**: 행렬·상관·기울기 등은 연구용 근사치로서 오류나 지연이 있을 수 있으며, 확정 지표나 투자자문·매매신호가 아닙니다. 책임 범위는 적용 법령과 개별 계약에 따릅니다.
 2. **클린룸 공개 원칙 및 역공학 금지**: 본 공개 저장소에는 클라이언트 스키마와 100% 합성(`synthetic`) 검증 픽스처만 포함됩니다. 오프라인 모델 구조, 가중치 및 내부 학습 파이프라인은 영업비밀로서 공개하지 않으며(일부 오프라인 거시 검증 시 미국 노동통계국 등 공개 공공 통계를 상위 수준에서 참고함, 해당 기관은 파생 분석을 보증하지 않음), 상용 서빙 런타임 및 스냅샷에 대한 역공학, 디컴파일 및 반복 질의 기반 모델 추출 시도는 엄격히 금지됩니다.
